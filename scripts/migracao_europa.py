@@ -35,6 +35,11 @@ DE ONDE VEM CADA COISA (API de disseminação do Eurostat, JSON-stat)
     conferida em 2024 contra Eurostat (nama_10_gdp, P51G, PC_GDP).
   - Henley & Partners / New World Wealth (2025): migração líquida de milionários.
   - HMRC (GOV.UK NONDOMTABLES.ods): contribuintes non-dom no Reino Unido (2008–2025).
+  - Gasto público sem o militar (1880 em diante): FMI (Public Finances in Modern
+    History, API datamapper "exp") menos gasto militar de Barnum et al. (Global
+    Military Spending Dataset, até 2019) emendado pela variação do SIPRI; UE = 12
+    países ponderados pelo PIB do Maddison Project; EUA antes de 1929 = receita total
+    de Wallis (2000, JEP, Tabela 1), em pontos.
 """
 import csv
 import datetime
@@ -85,6 +90,28 @@ BLANCHARD_2004 = {
     "EU15": {"1970": (69, 65, 101), "2000": (70, 91, 77)},
     "FRA": {"1970": (73, 73, 99), "2000": (71, 105, 67)},
 }
+
+# Gasto público sem o militar (% do PIB), EUA x UE desde 1880.
+IMF_EXP = "https://www.imf.org/external/datamapper/api/v1/exp"   # FMI, Public Finances in Modern History
+# Grupo fixo da UE com série desde 1880 (FMI): soma ~85% do PIB da UE-27 hoje.
+UE_1880 = ["AUT", "BEL", "DNK", "FIN", "FRA", "DEU", "GRC", "ITA", "NLD", "PRT", "ESP", "SWE"]
+OWID_NOME = {"AUT": "Austria", "BEL": "Belgium", "DNK": "Denmark", "FIN": "Finland", "FRA": "France",
+             "DEU": "Germany", "GRC": "Greece", "ITA": "Italy", "NLD": "Netherlands", "PRT": "Portugal",
+             "ESP": "Spain", "SWE": "Sweden", "USA": "United States"}
+COBERTURA_MIN_UE = 0.80   # ano da UE só entra se os países com dado somam >= 80% do PIB do grupo
+# Quebra de cobertura no FMI: Alemanha salta de 17,6% (1912) para 37,7% do PIB (1913)
+# e some até 1925. Fica fora da média (conferido em 29/11/2026).
+EXCLUIR_FMI = {("DEU", 1913)}
+# Guerras mundiais: o gasto total (FMI) e o militar (Barnum et al.) não são compatíveis
+# (nos EUA, 1943 a 1945 daria gasto civil perto de 1% do PIB). Ficam fora dos dois lados.
+GUERRAS = set(range(1914, 1919)) | set(range(1939, 1946))
+# Wallis (2000), "American Government Finance in the Long Run: 1790 to 1990", JEP 14(1), Tabela 1:
+# receita total do governo (federal + estadual + local) em % do PNB. Não existe série de gasto
+# total dos EUA antes de 1929 no FMI; receita é o substituto (Wallis: "revenues track
+# expenditures very closely"). Valores publicados, fixos (29/11/2026), não mudam.
+WALLIS_2000_TOTAL = {1880: 5.7, 1890: 6.4, 1900: 7.2}
+WALLIS_2000_NIVEIS = {1902: (3.0, 0.8, 4.0, 7.8), 1913: (2.4, 0.9, 4.2, 7.5),
+                      1922: (5.8, 1.7, 5.2, 12.6), 1927: (4.7, 2.1, 6.0, 12.8)}   # federal, estadual, local, total
 
 AZUL, VERMELHO, VERDE = "#4F81BD", "#C0504D", "#9BBB59"
 AZUL_ESCURO, AZUL_CLARO, VINHO, LARANJA, AMARELO, BRANCO = "#1F497D", "#8EB4E3", "#632523", "#F79646", "#FFFF00", "#FFFFFF"
@@ -779,6 +806,85 @@ TERR_OWID = [("IT", "Italy", "Itália"), ("FR", "France", "França"),
 ROT_PIR = ROT_FAIXAS[:15] + ["75+"]
 
 
+def carregar_gasto_civil():
+    """Gasto público total menos gasto militar, % do PIB.
+
+    Retorna (eua, eua_wallis, ue, cobertura): {ano: valor} e {ano: (fração do PIB coberta, n)}.
+    Total: FMI (Public Finances in Modern History). Militar: Barnum et al. (Global Military
+    Spending Dataset) até 2019; de 2020 em diante, o nível de 2019 desse banco corrigido pela
+    variação do SIPRI (os dois têm níveis diferentes, então não se emendam direto).
+    Pesos da UE: PIB em PPC do Maddison Project (último ano dele repetido depois).
+    """
+    # FMI: sem cabeçalho (com User-Agent próprio responde 403)
+    exp = json.loads(baixar(IMF_EXP).decode("utf-8"))["values"]["exp"]
+    gmsd = owid("military-spending-as-a-share-of-gdp-gmsd", "milexgdp")
+    sipri = owid("military-spending-as-a-share-of-gdp-sipri", "share_gdp")
+    pib = owid("gdp-maddison-project-database", "gdp")
+    ult_pib = max(int(y) for (e, y) in pib if e == "United States")
+    conferir(ult_pib >= 2022, "Maddison sem 2022 (último %d)" % ult_pib)
+
+    def mil(cc, ano):
+        ent = OWID_NOME[cc]
+        if ano <= 2019:
+            v = gmsd.get((ent, str(ano)))
+            if v is None and cc == "AUT" and ano <= 1918:
+                v = gmsd.get(("Austria-Hungary", str(ano)))   # Áustria antes de 1919
+            return v
+        base, s0, s1 = gmsd.get((ent, "2019")), sipri.get((ent, "2019")), sipri.get((ent, str(ano)))
+        if None in (base, s0, s1):
+            return None
+        conferir(0.4 < base / s0 < 1.3, "GMSD/SIPRI 2019 fora do esperado em %s: %.2f" % (cc, base / s0))
+        return base * s1 / s0
+
+    def civil(cc, ano):
+        if (cc, ano) in EXCLUIR_FMI or ano in GUERRAS:
+            return None
+        t, m = exp.get(cc, {}).get(str(ano)), mil(cc, ano)
+        if t is None or m is None:
+            return None
+        conferir(t - m > 0, "gasto civil negativo em %s %d (total %.1f, militar %.1f)" % (cc, ano, t, m))
+        return t - m
+
+    ultimo = max(int(y) for y, v in exp["USA"].items() if v is not None)
+    eua = {a: civil("USA", a) for a in range(1929, ultimo + 1)}
+    eua = {a: v for a, v in eua.items() if v is not None}
+    conferir(min(eua) == 1929 and len(eua) == ultimo - 1928 - len([a for a in GUERRAS if a >= 1929]),
+             "EUA com buraco no FMI após 1929")
+
+    # Wallis: total = federal + estadual + local (tolerância de arredondamento da tabela)
+    for a, (fed, est, loc, tot) in WALLIS_2000_NIVEIS.items():
+        conferir(abs(fed + est + loc - tot) <= 0.15, "Wallis %d não fecha: %.1f" % (a, fed + est + loc))
+    wallis = dict(WALLIS_2000_TOTAL)
+    wallis.update({a: t[3] for a, t in WALLIS_2000_NIVEIS.items()})
+    eua_wallis = {}
+    for a, rec in sorted(wallis.items()):
+        m = mil("USA", a)
+        conferir(m is not None, "sem gasto militar dos EUA em %d" % a)
+        eua_wallis[a] = rec - m
+
+    ue, cobertura = {}, {}
+    for a in range(1880, ultimo + 1):
+        pesos = {cc: pib.get((OWID_NOME[cc], str(min(a, ult_pib)))) for cc in UE_1880}
+        total_pib = sum(p for p in pesos.values() if p)
+        com = [(civil(cc, a), pesos[cc]) for cc in UE_1880 if pesos[cc]]
+        com = [(v, p) for v, p in com if v is not None]
+        if not com:
+            continue
+        cob = sum(p for _, p in com) / total_pib
+        if cob < COBERTURA_MIN_UE:
+            continue
+        ue[a] = sum(v * p for v, p in com) / sum(p for _, p in com)
+        cobertura[a] = (cob, len(com))
+    conferir(min(ue) == 1880 and max(ue) == ultimo, "UE fora do intervalo (%d..%d)" % (min(ue), max(ue)))
+    conferir(all(cobertura[a][1] == 12 for a in range(1960, ultimo + 1)), "UE sem os 12 países depois de 1960")
+    # segunda fonte: o total do FMI dos EUA no último ano contra a cópia do OWID (mesmo banco, outra entrega)
+    owid_exp = owid("historical-gov-spending-gdp", "expenditure")
+    v_owid = owid_exp.get(("United States", str(ultimo)))
+    conferir(v_owid is not None and abs(v_owid - exp["USA"][str(ultimo)]) < 1.0,
+             "FMI x OWID EUA %d: %s x %.2f" % (ultimo, v_owid, exp["USA"][str(ultimo)]))
+    return eua, eua_wallis, ue, cobertura
+
+
 def main():
     geos = [g for g, _ in TERR]
     pop_t, _ = eurostat("demo_pjan", ["geo", "time"], geo=geos, age="TOTAL", sex="T")
@@ -1099,7 +1205,8 @@ def main():
             novos_n, base = [flu_idade[(g, f)] for f in FAIXAS], None
         else:              # a UE-27 não publica: soma dos países que publicam todas as faixas
             com = [p for p in UE if all((p, f) in flu_idade for f in FAIXAS)]
-            conferir(len(com) >= 20, "UE-27 com poucos países publicando idade: %d" % len(com))
+            # 19 desde 29/11/2026: a Lituânia deixou de publicar a faixa 85+ de 2024 (buraco, não zero)
+            conferir(len(com) >= 19, "UE-27 com poucos países publicando idade: %d" % len(com))
             novos_n = [sum(flu_idade[(p, f)] for p in com) for f in FAIXAS]
             base = com
         novos = dist(novos_n)
@@ -2008,8 +2115,48 @@ def main():
         ],
     )
 
+    # Gasto público sem o militar, EUA x UE (1880 em diante)
+    civ_eua, civ_wallis, civ_ue, civ_cob = carregar_gasto_civil()
+    ult_civ = max(civ_ue)
+    print("  Gasto civil %% PIB %d: UE %.1f%%, EUA %.1f%%, diferença %.1f p.p.; UE 1880 %.1f%%; Wallis EUA 1927 %.1f%%"
+          % (ult_civ, civ_ue[ult_civ], civ_eua[ult_civ], civ_ue[ult_civ] - civ_eua[ult_civ],
+             civ_ue[1880], civ_wallis[1927]))
+    print("  Gasto civil: anos da UE fora por cobertura < %d%%: %s"
+          % (COBERTURA_MIN_UE * 100, ", ".join(str(a) for a in range(1880, ult_civ + 1) if a not in civ_ue)))
+    dif_civ = {a: civ_ue[a] - civ_eua[a] for a in civ_ue if a in civ_eua}
+    dif_wallis = {a: civ_ue[a] - v for a, v in civ_wallis.items() if a in civ_ue}
+
+    def _s_civ(mapa, nome, cor, largura=4.5, rotulo=True):
+        return dict(nome=nome, cor=cor, largura=largura, rotulo=rotulo,
+                    dados=[["%d-01" % a, round(mapa[a], 1)] for a in sorted(mapa)])
+
+    def _p_civ(mapa, nome, cor):
+        return dict(nome=nome, cor=cor, tipo="pontos", forma="losango",
+                    dados=[["%d-01" % a, round(mapa[a], 1)] for a in sorted(mapa)])
+
+    g_gasto_civil = dict(
+        id="migracao-gasto-publico-civil",
+        titulo="Gasto público sem o gasto militar: EUA x UE (1880–%d)" % ult_civ,
+        subtitulo="Despesa total do governo menos defesa, %% do PIB; UE = 12 países ponderados pelo PIB; sem as guerras mundiais e os anos com dados para menos de %d%% do grupo" % (COBERTURA_MIN_UE * 100),
+        unidade="pct1", buracoMax=12,
+        fonte="FMI (Public Finances in Modern History), Barnum et al. (Global Military Spending Dataset) e SIPRI via Our World in Data, Maddison Project, Wallis (2000) e FtM",
+        variantes=[
+            dict(rot="EUA x UE (% do PIB)", eixo=dict(zero=True),
+                 series=[
+                     _s_civ(civ_ue, "UE (12 países)", AZUL),
+                     _s_civ(civ_eua, "EUA", BRANCO, 5.0),
+                     _p_civ(civ_wallis, "EUA antes de 1929 (receita total, Wallis)", BRANCO),
+                 ]),
+            dict(rot="Diferença: UE menos EUA (p.p.)", unidade="pp", eixo=dict(zero=True),
+                 series=[
+                     _s_civ(dif_civ, "UE menos EUA", VERMELHO),
+                     _p_civ(dif_wallis, "UE menos EUA antes de 1929 (Wallis)", VERMELHO),
+                 ]),
+        ],
+    )
+
     doc = dict(assunto="Migração na Europa", grupo="Análises Variadas",
-               fonte="Eurostat, OCDE, Statistics Denmark, ONU (via OWID), UNU-WIDER, QoG (Alesina), Penn World Table 11.0, Banco Mundial, Henley & Partners, HMRC e FtM",
+               fonte="Eurostat, OCDE, FMI, SIPRI, Statistics Denmark, ONU (via OWID), UNU-WIDER, QoG (Alesina), Penn World Table 11.0, Maddison Project, Banco Mundial, Henley & Partners, HMRC e FtM",
                referencia="2025-12", atualizado=hoje, formato="artigo",
                secoes=[dict(titulo="Fronteiras abertas ou Estado de bem-estar? O dilema de Friedman", texto="", fontes=[], figuras=[],
                             graficos=[g_satisfacao]),
@@ -2040,6 +2187,7 @@ def main():
                        dict(titulo="", texto="", fontes=[], figuras=[], graficos=[g_dinamarca]),
                        dict(titulo="O aperto político: diversidade e vontade de redistribuir", texto="", fontes=[], figuras=[],
                             graficos=[g_diversidade_tax]),
+                       dict(titulo="", texto="", fontes=[], figuras=[], graficos=[g_gasto_civil]),
                        dict(titulo="O outro lado da equação: o sistema europeu e a defasagem frente aos EUA", texto="", fontes=[], figuras=[],
                             graficos=[g_pib_mundial_ppp]),
                        dict(titulo="", texto="", fontes=[], figuras=[], graficos=[g_pib_pc_eua]),

@@ -73,7 +73,7 @@ E aqui está a grande aposta demográfica: quem chega é muito mais jovem do que
 
 ##
 
-Na idade média, a diferença na **UE-27** passa de **12 anos**: **31,6 anos** entre os novos imigrantes contra **44,1 anos** na população residente. Na Alemanha, são **29,6** contra **44,8**; na Itália, **31,7** contra **46,8**.
+Na idade média, a diferença na **UE-27** passa de **12 anos**: **31,4 anos** entre os novos imigrantes contra **44,1 anos** na população residente. Na Alemanha, são **29,6** contra **44,8**; na Itália, **31,7** contra **46,8**.
 
 ##
 
@@ -104,6 +104,8 @@ Nos estudos de Alberto Alesina, Johann Harnoss e Hillel Rapoport (2018) e de Ale
 No saldo, em 28 países europeus (Alesina, Harnoss e Rapoport, 2018), cada **+1 ponto percentual** na parcela de estrangeiros reduz o apoio dos nativos à redistribuição em apenas **~0,2%** (até **~0,3%** entre quem já rejeita imigrantes), um efeito **10 a 15 vezes menor** que o da recessão de 2008 e 2009 (+3 p.p.). O impacto negativo pesa mais quando os imigrantes vêm de países mais pobres ou culturalmente distantes, mas é parcialmente compensado quando são qualificados: aí os nativos escolarizados do setor privado passam a apoiar **mais** redistribuição (**+0,1%** por +1 p.p. na qualificação relativa).
 
 Isso também corrige uma leitura comum do gráfico da OCDE abaixo. A fracionalização étnica histórica tem correlação negativa com a carga tributária entre os 38 países da OCDE (**r = -0,31**, puxada por casos como os EUA), mas **dentro da Europa** a diversidade étnica em si pouco explica as atitudes, e a clivagem relevante é entre nativos e imigrantes. Já o sinal positivo na segunda aba (**r = +0,27** com nascidos no exterior em 2024) reflete causalidade reversa: países ricos, com Estados sociais já grandes, atraíram mais imigrantes antes.
+
+##
 
 ## O outro lado da equação: o sistema europeu e a defasagem frente aos EUA
 parte: Metade 2: O sistema europeu, os nórdicos e a lição dos EUA
