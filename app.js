@@ -1557,14 +1557,70 @@
 
   // "quadros": {ano: {pontos, reta, legenda}} faz uma dispersão por ano; o ano
   // vem da barra abaixo do gráfico (cartao.ano) e o título troca o anoPadrao
-  // pelo ano escolhido. "pontoPadrao" completa cada ponto (cor, opacidade) e
+  // pelo ano escolhido. "regioes" filtra os pontos por região (cartao.regiao),
+  // recalcula a reta de tendência e a legenda, ajusta os eixos e rotula os
+  // países que couberem. "pontoPadrao" completa cada ponto (cor, opacidade) e
   // "dicaModelo" monta a caixa do mouse: linhas com {campo} ou {campo:casas}.
+  function pontosDaRegiao(pontos, regId) {
+    if (!regId || regId === "todas") return pontos || [];
+    return (pontos || []).filter(function (p) { return regId === "ocde" ? !!p.ocde : p.reg === regId; });
+  }
   function quadroDispersao(cartao) {
-    var g0 = graficoDe(cartao);
-    if (!g0.quadros) return g0;
-    var ano = cartao.ano && g0.quadros[cartao.ano] ? cartao.ano : g0.anoPadrao;
-    return Object.assign({}, g0, g0.quadros[ano], { anoAtual: ano,
-      titulo: ano === g0.anoPadrao ? g0.titulo : String(g0.titulo).replace(new RegExp(g0.anoPadrao + "(?!.*" + g0.anoPadrao + ")"), ano) });
+    var g0 = graficoDe(cartao), g = g0;
+    if (g0.quadros) {
+      var ano = cartao.ano && g0.quadros[cartao.ano] ? cartao.ano : g0.anoPadrao;
+      g = Object.assign({}, g0, g0.quadros[ano], { anoAtual: ano,
+        titulo: ano === g0.anoPadrao ? g0.titulo : String(g0.titulo).replace(new RegExp(g0.anoPadrao + "(?!.*" + g0.anoPadrao + ")"), ano) });
+    }
+    var regId = cartao.regiao;
+    if (!regId || regId === "todas" || !g.regioes) return g;
+    var regObj = g.regioes.filter(function (r) { return r.id === regId; })[0];
+    var filtrados = pontosDaRegiao(g.pontos, regId);
+    if (!filtrados.length) return g;
+    var autoRot = filtrados.length <= 35;
+    var pts = filtrados.map(function (p) {
+      var q = Object.assign({}, p);
+      if (autoRot && !q.rot && q.n) q.rot = q.n;
+      return q;
+    });
+    var logX = !!(g.eixoX || {}).log;
+    var tx = function (v) { return logX ? Math.log(v) / Math.LN10 : v; };
+    var reta = null, rVal = null;
+    if (pts.length >= 3) {
+      var n = pts.length, sx = 0, sy = 0;
+      pts.forEach(function (p) { sx += tx(p.x); sy += p.y; });
+      var mx = sx / n, my = sy / n, sxx = 0, syy = 0, sxy = 0;
+      pts.forEach(function (p) {
+        var dx = tx(p.x) - mx, dy = p.y - my;
+        sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+      });
+      if (sxx > 0 && syy > 0) {
+        var b = sxy / sxx, a = my - b * mx;
+        rVal = sxy / Math.sqrt(sxx * syy);
+        var xsR = pts.map(function (p) { return p.x; });
+        reta = { a: a, b: b, de: Math.min.apply(null, xsR), ate: Math.max.apply(null, xsR),
+                 cor: (g.reta && g.reta.cor) || "#FFFFFF" };
+      }
+    }
+    var dest = pts.filter(function (p) { return p.destaque; })[0];
+    var corPad = (g.pontoPadrao && g.pontoPadrao.cor) || "#8a8a86";
+    var nomeReg = regObj ? regObj.rot : regId;
+    var leg = dest
+      ? [{ rot: dest.rot || dest.n || "Brasil", cor: dest.cor || "#C0504D" },
+         { rot: "Demais países (" + (pts.length - 1) + ")", cor: corPad }]
+      : [{ rot: nomeReg + " (" + pts.length + " países)", cor: corPad }];
+    if (reta && rVal !== null) {
+      leg.push({ rot: "Tendência linear (r = " + nf(2).format(rVal).replace("-", "\u2212") + ")", cor: "linha:" + reta.cor });
+    }
+    var exNovo = Object.assign({}, g.eixoX);
+    delete exNovo.min; delete exNovo.max;
+    var eyNovo = Object.assign({}, g.eixoY);
+    delete eyNovo.min; delete eyNovo.max;
+    if (pts.some(function (p) { return p.y < 0; })) eyNovo.zero = false;
+    return Object.assign({}, g, {
+      pontos: pts, reta: reta, legenda: leg, eixoX: exNovo, eixoY: eyNovo,
+      subtitulo: (g.subtitulo ? g.subtitulo + " · " : "") + nomeReg,
+    });
   }
   function linhasDica(g, p) {
     if (!g.dicaModelo) return p.dica ? [p.dica] : [];
@@ -1593,9 +1649,15 @@
     if (logX) {
       var lo = g.eixoX.min !== undefined ? g.eixoX.min : Math.min.apply(null, xs) / 1.15;
       var hi = g.eixoX.max !== undefined ? g.eixoX.max : Math.max.apply(null, xs) * 1.15, tk = [];
-      for (var e10 = Math.floor(tx(lo)); e10 <= Math.ceil(tx(hi)); e10++) {
-        [1, 2, 5].forEach(function (d) { var t = d * Math.pow(10, e10); if (t >= lo && t <= hi) tk.push(t); });
+      function ticksLog(mults) {
+        var out = [];
+        for (var e10 = Math.floor(tx(lo)); e10 <= Math.ceil(tx(hi)); e10++) {
+          mults.forEach(function (d) { var t = d * Math.pow(10, e10); if (t >= lo && t <= hi) out.push(t); });
+        }
+        return out;
       }
+      tk = ticksLog([1, 2, 5]);
+      if (tk.length < 3) tk = ticksLog([1, 1.5, 2, 3, 5, 7]);
       ex = { min: tx(lo), max: tx(hi), passo: 1, ticks: tk };
     } else {
       ex = escalaY(Math.min.apply(null, xs), Math.max.apply(null, xs), Object.assign({ zero: false }, g.eixoX));
@@ -1614,7 +1676,9 @@
                                                      "text-anchor": "end", "dominant-baseline": "central" }));
     });
     ex.ticks.forEach(function (t) {
-      svg.appendChild(el("line", { x1: X(t), x2: X(t), y1: y0, y2: y1, stroke: pal.grade, "stroke-width": 1 }));
+      var ehZeroX = !logX && t === 0 && ex.min < 0 && ex.max > 0;
+      svg.appendChild(el("line", { x1: X(t), x2: X(t), y1: y0, y2: y1, stroke: ehZeroX ? (pal.zero || pal.texto) : pal.grade,
+                                   "stroke-width": ehZeroX ? 1.5 : 1 }));
       svg.appendChild(texto(Fx.eixo(t, ex.passo), { x: X(t), y: y1 + fs * 1.3, "font-size": fs, fill: pal.texto,
                                                      "text-anchor": "middle" }));
     });
@@ -1648,7 +1712,10 @@
       return !caixas.some(function (c) { return b.x < c.x + c.w && c.x < b.x + b.w && b.y < c.y + c.h && c.y < b.y + b.h; });
     }
     var posRot = {};
-    pts.map(function (p, k) { return k; }).sort(function (a, b) { return (pts[b].destaque ? 1 : 0) - (pts[a].destaque ? 1 : 0); })
+    pts.map(function (p, k) { return k; }).sort(function (a, b) {
+      var d = (pts[b].destaque ? 1 : 0) - (pts[a].destaque ? 1 : 0);
+      return d || (pts[b].raio || 0) - (pts[a].raio || 0);
+    })
       .forEach(function (k) {
         var p = pts[k];
         if (!p.rot) return;
@@ -1723,22 +1790,37 @@
   }
 
   // A barra de anos da dispersão com "quadros": arrastar escolhe o ano, e o
-  // botão anima de um ano para o outro até o último.
+  // botão anima de um ano para o outro até o último. Atualiza quando a variante
+  // muda para uma faixa de anos diferente (ex.: GFS 2010–2024 vs ICSD 2001–2019).
   function controlesAno(cartao) {
-    var anos = Object.keys(graficoDe(cartao).quadros).sort();
-    if (!cartao.ano) cartao.ano = graficoDe(cartao).anoPadrao;
     var box = html("div", { "class": "ano-controles" });
     var play = html("button", { type: "button", "class": "btn", texto: "▶ Animar" });
-    var r = html("input", { type: "range", min: 0, max: anos.length - 1, step: 1, value: Math.max(0, anos.indexOf(cartao.ano)),
-                            "aria-label": "Ano" });
-    var rot = html("span", { "class": "ano-rotulo", texto: cartao.ano });
-    var timer = null;
+    var pontaIni = html("span", { "class": "ano-ponta" });
+    var r = html("input", { type: "range", min: 0, max: 0, step: 1, value: 0, "aria-label": "Ano" });
+    var pontaFim = html("span", { "class": "ano-ponta" });
+    var rot = html("span", { "class": "ano-rotulo" });
+    var anos = [], timer = null;
+    function parar() { if (timer) { clearInterval(timer); timer = null; } play.textContent = "▶ Animar"; }
+    function sincronizar(forcarPadrao) {
+      parar();
+      var g = graficoDe(cartao);
+      if (!g.quadros) { box.hidden = true; return; }
+      box.hidden = false;
+      anos = Object.keys(g.quadros).sort();
+      if (forcarPadrao || !cartao.ano || !g.quadros[cartao.ano]) cartao.ano = g.anoPadrao;
+      r.max = anos.length - 1;
+      var k = Math.max(0, anos.indexOf(cartao.ano));
+      r.value = k;
+      pontaIni.textContent = anos[0];
+      pontaFim.textContent = anos[anos.length - 1];
+      rot.textContent = cartao.ano;
+    }
     function ir(k) {
       cartao.ano = anos[k]; r.value = k; rot.textContent = anos[k];
+      if (cartao.atualizarRegioes) cartao.atualizarRegioes();
       desenhar(cartao, true);
       if (visor && visor.cartao === cartao && !visor.box.hidden) pintarVisor();
     }
-    function parar() { if (timer) { clearInterval(timer); timer = null; } play.textContent = "▶ Animar"; }
     r.addEventListener("input", function () { parar(); ir(+r.value); });
     play.addEventListener("click", function () {
       if (timer) { parar(); return; }
@@ -1753,10 +1835,58 @@
       }, 700);
     });
     box.appendChild(play);
-    box.appendChild(html("span", { "class": "ano-ponta", texto: anos[0] }));
+    box.appendChild(pontaIni);
     box.appendChild(r);
-    box.appendChild(html("span", { "class": "ano-ponta", texto: anos[anos.length - 1] }));
+    box.appendChild(pontaFim);
     box.appendChild(rot);
+    cartao.atualizarAnos = function () { sincronizar(true); };
+    sincronizar(false);
+    return box;
+  }
+
+  // Botões de região na dispersão: filtra os pontos (ex.: América Latina),
+  // recalcula a reta e a legenda e esconde regiões com menos de 3 países.
+  function regioesDisponiveis(cartao) {
+    var g0 = graficoDe(cartao), regs = g0.regioes || [];
+    var pts = g0.quadros ? (g0.quadros[cartao.ano && g0.quadros[cartao.ano] ? cartao.ano : g0.anoPadrao] || {}).pontos : g0.pontos;
+    return regs.filter(function (rg) {
+      return rg.id === "todas" || pontosDaRegiao(pts, rg.id).length >= 3;
+    });
+  }
+  function controlesRegiao(cartao) {
+    var regs = cartao.grafico.regioes || [];
+    cartao.regiao = cartao.regiao || "todas";
+    var box = html("div", { "class": "regiao-controles" });
+    box.appendChild(html("span", { "class": "regiao-rotulo", texto: "Região:" }));
+    var grupo = html("div", { "class": "periodos", role: "group", "aria-label": "Região de " + cartao.grafico.titulo });
+    var botoes = {};
+    function pintarBotoes() {
+      Object.keys(botoes).forEach(function (id) {
+        botoes[id].setAttribute("aria-pressed", String(id === cartao.regiao));
+      });
+    }
+    cartao.atualizarRegioes = function () {
+      var vis = {};
+      regioesDisponiveis(cartao).forEach(function (rg) { vis[rg.id] = true; });
+      if (!vis[cartao.regiao]) cartao.regiao = "todas";
+      Object.keys(botoes).forEach(function (id) { botoes[id].hidden = !vis[id]; });
+      pintarBotoes();
+    };
+    cartao.trocarRegiao = function (id) {
+      cartao.regiao = id;
+      pintarBotoes();
+      desenhar(cartao, true);
+      if (visor && visor.cartao === cartao && !visor.box.hidden) { montarRecortesDoVisor(); pintarVisor(); }
+      repintarApresentacao(cartao, true);
+    };
+    regs.forEach(function (rg) {
+      var b = html("button", { type: "button", texto: rg.rot, "aria-pressed": String(rg.id === cartao.regiao) });
+      b.addEventListener("click", function () { cartao.trocarRegiao(rg.id); });
+      botoes[rg.id] = b;
+      grupo.appendChild(b);
+    });
+    box.appendChild(grupo);
+    cartao.atualizarRegioes();
     return box;
   }
 
@@ -3466,36 +3596,48 @@
   }
 
   // Os recortes do cartão, também no visor (em tela cheia não há outro jeito
-  // de trocar). trocarVariante repinta o cartão e o visor.
+  // de trocar). trocarVariante e trocarRegiao repintam o cartão e o visor.
   function montarRecortesDoVisor() {
     var box = visor.recortes, c = visor.cartao, vs = c.grafico.variantes;
+    var regs = c.grafico.regioes ? regioesDisponiveis(c) : null;
     box.innerHTML = "";
-    box.hidden = !vs;
-    if (!vs) return;
-    // muitos recortes, ou de nome comprido, quebrariam a barra em duas linhas
-    // por cima do título: aí vira uma lista suspensa
-    var texto = vs.reduce(function (n, v) { return n + v.rot.length; }, 0);
-    if (vs.length > 3 || texto > 70) {
-      var sel = html("select", { "class": "visor-btn visor-select", "aria-label": "Recorte do gráfico" });
-      vs.forEach(function (v, k) {
-        var o = html("option", { value: String(k), texto: v.rot });
-        if (k === (c.variante || 0)) o.selected = true;
-        sel.appendChild(o);
-      });
-      sel.addEventListener("click", function (ev) { ev.stopPropagation(); });
-      sel.addEventListener("change", function () { c.trocarVariante(+sel.value); });
-      box.appendChild(sel);
-      return;
+    box.hidden = !vs && !(regs && regs.length > 1);
+    if (box.hidden) return;
+    if (vs) {
+      var texto = vs.reduce(function (n, v) { return n + v.rot.length; }, 0);
+      if (vs.length > 3 || texto > 70 || regs) {
+        var sel = html("select", { "class": "visor-btn visor-select", "aria-label": "Recorte do gráfico" });
+        vs.forEach(function (v, k) {
+          var o = html("option", { value: String(k), texto: v.rot });
+          if (k === (c.variante || 0)) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("click", function (ev) { ev.stopPropagation(); });
+        sel.addEventListener("change", function () { c.trocarVariante(+sel.value); });
+        box.appendChild(sel);
+      } else {
+        vs.forEach(function (v, k) {
+          var b = html("button", { type: "button", "class": "visor-btn", texto: v.rot, "aria-pressed": String(k === (c.variante || 0)) });
+          b.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            c.trocarVariante(k);
+            Array.prototype.forEach.call(box.children, function (x, j) { x.setAttribute("aria-pressed", String(j === k)); });
+          });
+          box.appendChild(b);
+        });
+      }
     }
-    vs.forEach(function (v, k) {
-      var b = html("button", { type: "button", "class": "visor-btn", texto: v.rot, "aria-pressed": String(k === (c.variante || 0)) });
-      b.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        c.trocarVariante(k);
-        Array.prototype.forEach.call(box.children, function (x, j) { x.setAttribute("aria-pressed", String(j === k)); });
+    if (regs && regs.length > 1) {
+      var selR = html("select", { "class": "visor-btn visor-select", "aria-label": "Região do gráfico" });
+      regs.forEach(function (rg) {
+        var o = html("option", { value: rg.id, texto: rg.id === "todas" ? "Região: Todas" : rg.rot });
+        if (rg.id === (c.regiao || "todas")) o.selected = true;
+        selR.appendChild(o);
       });
-      box.appendChild(b);
-    });
+      selR.addEventListener("click", function (ev) { ev.stopPropagation(); });
+      selR.addEventListener("change", function () { c.trocarRegiao(selR.value); });
+      box.appendChild(selR);
+    }
   }
 
   // Os cartões que abrem no visor, na ordem da página (tabela não abre: não
@@ -4182,9 +4324,11 @@
         Array.prototype.forEach.call(grupoVar.children, function (x, j) {
           x.setAttribute("aria-pressed", String(j === k));
         });
+        if (cartao.atualizarAnos) cartao.atualizarAnos();
+        if (cartao.atualizarRegioes) cartao.atualizarRegioes();
         montarPeriodos();
         desenhar(cartao, true);
-        if (visor && visor.cartao === cartao && !visor.box.hidden) pintarVisor();
+        if (visor && visor.cartao === cartao && !visor.box.hidden) { montarRecortesDoVisor(); pintarVisor(); }
         repintarApresentacao(cartao, true);
       };
       g.variantes.forEach(function (v, k) {
@@ -4365,6 +4509,7 @@
     }
     ferramentas.appendChild(acoes);
     raiz.appendChild(ferramentas);
+    if (g.tipo === "dispersao" && g.regioes) raiz.appendChild(controlesRegiao(cartao));
 
     cartao.frame = html("div", { "class": "frame" });
     if (g._comentarios && g.tipo !== "comunicados") {
@@ -5026,8 +5171,9 @@
       })).join("\r\n")], { type: "text/csv;charset=utf-8" }), nomeArquivo(cartao, "csv"));
     }
     if (g.tipo === "dispersao") {
-      return salvar(new Blob(["\ufeff" + ["item;x;y;y_ate"].concat((g.pontos || []).map(function (q) {
-        return [q.rot || "", q.x, q.y, q.ate === undefined ? "" : q.ate].map(function (v) {
+      var gd = quadroDispersao(cartao);
+      return salvar(new Blob(["\ufeff" + ["item;x;y;y_ate"].concat((gd.pontos || []).map(function (q) {
+        return [q.n || q.rot || "", q.x, q.y, q.ate === undefined ? "" : q.ate].map(function (v) {
           return String(v).replace(".", ",").replace(/;/g, ","); }).join(";");
       })).join("\r\n")], { type: "text/csv;charset=utf-8" }), nomeArquivo(cartao, "csv"));
     }

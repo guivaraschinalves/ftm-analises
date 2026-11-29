@@ -1030,9 +1030,13 @@ body.apres-aberta { overflow: hidden; }
 
 /* barra de anos da dispersão com "quadros" */
 .ano-controles { display: flex; align-items: center; gap: 12px; padding: 10px 16px 4px; }
+.ano-controles[hidden] { display: none; }
 .ano-controles input[type="range"] { flex: 1; accent-color: var(--accent); min-width: 120px; }
 .ano-controles .ano-ponta { font-size: 13px; color: var(--ink-2); }
 .ano-controles .ano-rotulo { font-weight: 600; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.regiao-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 0 14px 10px; }
+.regiao-controles .regiao-rotulo { font-size: 13px; color: var(--ink-2); }
+@media (max-width: 720px) { .regiao-controles { padding: 0 10px 8px; } }
 
 /* ---------- página inicial (só com data-inicio, no ftm.app.br) ---------- */
 .inicio { margin-bottom: 30px; }
