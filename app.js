@@ -1568,6 +1568,33 @@
     // "ocde" e grupos extras (ex.: "brics", marcado no ponto em "grupo") cruzam as regiões
     return (pontos || []).filter(function (p) { return regId === "ocde" ? !!p.ocde : (p.reg === regId || p.grupo === regId); });
   }
+  // beta incompleta regularizada I_x(a, b) (fração contínua de Lentz), para o p da t de Student
+  function betaReg(a, b, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    if (x > (a + 1) / (a + b + 2)) return 1 - betaReg(b, a, 1 - x);
+    var lg = function (z) {   // log da função gama (Lanczos)
+      var c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+      var y = z, t = z + 5.5, ser = 1.000000000190015;
+      t -= (z + 0.5) * Math.log(t);
+      for (var j = 0; j < 6; j++) ser += c[j] / ++y;
+      return -t + Math.log(2.5066282746310005 * ser / z);
+    };
+    var frente = Math.exp(lg(a + b) - lg(a) - lg(b) + a * Math.log(x) + b * Math.log(1 - x));
+    var tiny = 1e-300, c = 1, d = 1 - (a + b) * x / (a + 1);
+    d = 1 / (Math.abs(d) > tiny ? d : tiny);
+    var h = d;
+    for (var m = 1; m < 300; m++) {
+      var m2 = 2 * m, nums = [m * (b - m) * x / ((a + m2 - 1) * (a + m2)), -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1))];
+      for (var k = 0; k < 2; k++) {
+        d = 1 + nums[k] * d; d = 1 / (Math.abs(d) > tiny ? d : tiny);
+        c = 1 + nums[k] / c; c = Math.abs(c) > tiny ? c : tiny;
+        h *= d * c;
+      }
+      if (Math.abs(d * c - 1) < 1e-12) break;
+    }
+    return frente * h / a;
+  }
   function quadroDispersao(cartao) {
     var g0 = graficoDe(cartao), g = g0;
     if (g0.quadros) {
@@ -1601,6 +1628,16 @@
       if (sxx > 0 && syy > 0) {
         var b = sxy / sxx, a = my - b * mx;
         rVal = sxy / Math.sqrt(sxx * syy);
+        // "pRobusto": p bicaudal da inclinação com erro-padrão HC3 (robusto à heterocedasticidade), t com n - 2 g.l.
+        if (g.pRobusto && n >= 4) {
+          var vHC3 = 0;
+          pts.forEach(function (p) {
+            var dx = tx(p.x) - mx, e = ty(p.y) - a - b * tx(p.x), h = 1 / n + dx * dx / sxx;
+            vHC3 += dx * dx * Math.pow(e / (1 - h), 2);
+          });
+          vHC3 /= sxx * sxx;
+          if (vHC3 > 0) { var tR = b / Math.sqrt(vHC3), gl = n - 2; var pRob = betaReg(gl / 2, 0.5, gl / (gl + tR * tR)); }
+        }
         var xsR = pts.map(function (p) { return p.x; });
         reta = { a: a, b: b, de: Math.min.apply(null, xsR), ate: Math.max.apply(null, xsR),
                  cor: (g.reta && g.reta.cor) || "#FFFFFF" };
@@ -1614,7 +1651,8 @@
          { rot: "Demais países (" + (pts.length - 1) + ")", cor: corPad }]
       : [{ rot: nomeReg + " (" + pts.length + " países)", cor: corPad }];
     if (reta && rVal !== null) {
-      leg.push({ rot: "Tendência linear (r = " + nf(2).format(rVal).replace("-", "\u2212") + ")", cor: "linha:" + reta.cor });
+      var txtP = pRob === undefined ? "" : "; p robusto " + (pRob < 0.01 ? "< 0,01" : "= " + nf(2).format(pRob));
+      leg.push({ rot: "Tendência linear (r = " + nf(2).format(rVal).replace("-", "\u2212") + txtP + ")", cor: "linha:" + reta.cor });
     }
     var exNovo = Object.assign({}, g.eixoX);
     delete exNovo.min; delete exNovo.max;

@@ -718,6 +718,58 @@ def aposentadorias():
     return [g_rank, g_paises, g_medias]
 
 
+def _beta_reg(a, b, x):
+    """Beta incompleta regularizada I_x(a, b) (fração contínua de Lentz, como no Numerical Recipes)."""
+    if x <= 0 or x >= 1:
+        return 0.0 if x <= 0 else 1.0
+    frente = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1 - x))
+    if x > (a + 1) / (a + b + 2):
+        return 1 - _beta_reg(b, a, 1 - x)
+    tiny = 1e-300
+    c, d = 1.0, 1 - (a + b) * x / (a + 1)
+    d = 1 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 300):
+        m2 = 2 * m
+        for num in (m * (b - m) * x / ((a + m2 - 1) * (a + m2)), -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1))):
+            d = 1 + num * d
+            d = 1 / (d if abs(d) > tiny else tiny)
+            c = 1 + num / c
+            c = c if abs(c) > tiny else tiny
+            h *= d * c
+        if abs(d * c - 1) < 1e-12:
+            break
+    return frente * h / a
+
+
+def p_robusto(xs, ys, log_x=True, log_y=False):
+    """p bicaudal da inclinação com erro-padrão robusto à heterocedasticidade (HC3) e t de Student, n - 2 g.l."""
+    tx = [math.log10(x) if log_x else x for x in xs]
+    ty = [math.log10(y) if log_y else y for y in ys]
+    n = len(tx)
+    mx, my = sum(tx) / n, sum(ty) / n
+    sxx = sum((x - mx) ** 2 for x in tx)
+    b = sum((x - mx) * (y - my) for x, y in zip(tx, ty)) / sxx
+    a = my - b * mx
+    v = sum((x - mx) ** 2 * ((y - a - b * x) / (1 - 1 / n - (x - mx) ** 2 / sxx)) ** 2 for x, y in zip(tx, ty)) / sxx ** 2
+    t = b / math.sqrt(v)
+    gl = n - 2
+    return _beta_reg(gl / 2, 0.5, gl / (gl + t * t)), t
+
+
+def rot_tendencia(r, p=None):
+    txt = "Tendência linear (r = %s" % br(r, 2).replace("-", "−")
+    if p is not None:
+        txt += "; p robusto %s" % ("< 0,01" if p < 0.01 else "= " + br(p, 2))
+    return txt + ")"
+
+
+NOTA_ROBUSTO = (" O p da legenda testa se a inclinação da reta é diferente de zero com erro-padrão robusto à "
+                "heterocedasticidade (HC3), porque a dispersão dos pontos muda ao longo do eixo horizontal; p acima "
+                "de 0,05 quer dizer que a reta não é estatisticamente significativa a 5%. Ao filtrar uma região, r e p "
+                "são recalculados só com os países dela.")
+
+
 def ols_xy(xs, ys, log_x=True, log_y=False):
     """Mínimos quadrados de y (ou log10(y)) sobre x (ou log10(x)): (a, b, r, ep_b)."""
     tx = [math.log10(x) if log_x else x for x in xs]
@@ -824,7 +876,7 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         return p
 
     def montar_variante_anual(rot, serie_y, anos_v, ano_padrao, filtro, rot_y, zero_y=True, fixar_y=True, titulo_v=None,
-                              imprime_tag="", log_y=False, nota_fn=None, extra_fn=None, unid="% do PIB"):
+                              imprime_tag="", log_y=False, nota_fn=None, extra_fn=None, unid="% do PIB", robusto=False):
         def paises_em(ano):
             return sorted(c for c in serie_y if ano in serie_y[c] and ano in ppc.get(c, {})
                           and ano in pop.get(c, {}) and ano in pppgdp.get(c, {}) and c in NOMES and filtro(c, ano))
@@ -836,6 +888,9 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
             xs = [ppc[c][ano] for c in lista]
             ys = [serie_y[c][ano] for c in lista]
             a, b, r, ep_b = ols_xy(xs, ys, log_x=True, log_y=log_y)
+            p_rob = p_robusto(xs, ys, log_x=True, log_y=log_y)[0] if robusto else None
+            if imprime_tag and ano == ano_padrao and robusto:
+                print("  %s (%s): t clássico %.2f, p robusto (HC3) %.4f" % (imprime_tag, ano, b / ep_b, p_rob))
             if imprime_tag and ano == ano_padrao:
                 bx, by = ppc[DESTAQUE][ano], serie_y[DESTAQUE][ano]
                 n_latam = sum(1 for c in lista if reg[c] == "latam")
@@ -849,7 +904,7 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
             pontos.sort(key=lambda q: 1 if q.get("destaque") else 0)
             quadros[ano] = dict(
                 legenda=[dict(rot="Brasil", cor=VERMELHO), dict(rot="Demais países (%d)" % (len(lista) - 1), cor=CINZA),
-                         dict(rot="Tendência linear (r = %s)" % br(r, 2).replace("-", "−"), cor="linha:" + BRANCO)],
+                         dict(rot=rot_tendencia(r, p_rob), cor="linha:" + BRANCO)],
                 pontos=pontos,
                 reta=dict(a=round(a, 4), b=round(b, 4), de=round(min(xs), 0), ate=round(max(xs), 0), cor=BRANCO),
             )
@@ -974,6 +1029,9 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         xs = [cresc[c] for c in lista]
         ys = [inv_med[c] for c in lista]
         a, b, r, ep_b = ols_xy(xs, ys, log_x=False)
+        p_rob = p_robusto(xs, ys, log_x=False)[0]
+        if imprime_tag:
+            print("  %s: t clássico %.2f, p robusto (HC3) %.4f" % (imprime_tag, b / ep_b, p_rob))
         if imprime_tag:
             n_latam = sum(1 for c in lista if reg[c] == "latam")
             print("  %s (%s-%s, %d países, %d Latam): r = %+.2f; Brasil inv %.2f%%, cresc %+.1f%% (%.2f%% a.a.)"
@@ -991,7 +1049,7 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         return dict(
             rot=rot,
             legenda=[dict(rot="Brasil", cor=VERMELHO), dict(rot="Demais países (%d)" % (len(lista) - 1), cor=CINZA),
-                     dict(rot="Tendência linear (r = %s)" % br(r, 2).replace("-", "−"), cor="linha:" + BRANCO)],
+                     dict(rot=rot_tendencia(r, p_rob), cor="linha:" + BRANCO)],
             pontos=pontos,
             reta=dict(a=round(a, 4), b=round(b, 4), de=round(min(xs), 1), ate=round(max(xs), 1), cor=BRANCO),
             eixoX=dict(unidade="pct1", log=False,
@@ -1017,7 +1075,8 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
               "internacionais constantes; 2013 a 2023 no GFS e 2009 a 2019 no ICSD, conferida contra a variação em "
               "moeda local constante NGDPRPC). Ambos os eixos ficam em escala linear por haver valores negativos de "
               "crescimento e, no GFS, de investimento líquido de vendas de terras em Singapura. Reta por mínimos "
-              "quadrados simples (mesmo peso por país). Regiões pela classificação do Banco Mundial."),
+              "quadrados simples (mesmo peso por país). Regiões pela classificação do Banco Mundial." + NOTA_ROBUSTO),
+        pRobusto=True,
         fonte="FMI (GFS, ICSD e World Economic Outlook) e FtM",
         pontoPadrao=dict(cor=CINZA, opacidade=0.55),
         regioes=REGIOES_DISP,
@@ -1082,11 +1141,12 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
     vr1 = montar_variante_anual(
         "Países com 1 milhão de habitantes ou mais", razao, anos_icsd, ANO_ICSD_FIM,
         lambda c, a: pop[c][a] >= 1e6, rot_y_razao, zero_y=False, fixar_y=False, log_y=True,
-        nota_fn=nota_razao, extra_fn=extra_razao, unid="% do privado", imprime_tag="Razão pub/priv ICSD (≥1M)")
+        nota_fn=nota_razao, extra_fn=extra_razao, unid="% do privado", imprime_tag="Razão pub/priv ICSD (≥1M)",
+        robusto=True)
     vr2 = montar_variante_anual(
         "Todos os países (inclui microestados)", razao, anos_icsd, ANO_ICSD_FIM,
         lambda c, a: True, rot_y_razao, zero_y=False, fixar_y=False, log_y=True,
-        nota_fn=nota_razao, extra_fn=extra_razao, unid="% do privado")
+        nota_fn=nota_razao, extra_fn=extra_razao, unid="% do privado", robusto=True)
     g_razao = dict(
         id="investimento-publico-privado-pib-per-capita",
         tipo="dispersao",
@@ -1103,8 +1163,9 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
               "ajustada sobre o logaritmo das duas variáveis. Na caixa, as participações no PIB estão em preços correntes "
               "(podem diferir um pouco das do gráfico de investimento público, em preços de 2017). Regiões pela "
               "classificação do Banco Mundial."
-              % (br(med_abs_wb, 1), ANO_ICSD_FIM)),
+              % (br(med_abs_wb, 1), ANO_ICSD_FIM)) + NOTA_ROBUSTO,
         fonte="FMI (ICSD e World Economic Outlook), Banco Mundial e FtM",
+        pRobusto=True,
         pontoPadrao=dict(cor=CINZA, opacidade=0.55),
         regioes=REGIOES_DISP,
         dicaModelo=["{n}", "Investimento público: {y:1}% do privado",
