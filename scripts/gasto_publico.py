@@ -84,6 +84,10 @@ import os
 import sys
 import time
 import urllib.request
+import zipfile
+import io
+import re
+import xml.etree.ElementTree as ET
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 SAIDA = os.path.join(RAIZ, "dados", "gasto-publico.json")
@@ -110,6 +114,38 @@ REGIOES_DISP = [
     dict(id="afr", rot="África Subsaariana"),
     dict(id="ocde", rot="OCDE"),
 ]
+# Política industrial: Juhász, Lane, Oehlsen e Pérez (2025), "Measuring Industrial Policy: A Text-Based
+# Approach", medidas do Global Trade Alert classificadas por um modelo BERT (D_IP_bert_3 = 1).
+JLOP = "https://raw.githubusercontent.com/industrialpolicygroup/IndustrialPolicyData/main/data/JLOP_2025.xlsx"
+ANO_PI_X = "2025"   # PIB per capita do eixo X (como no gráfico de referência)
+# nome do país na base -> ISO3; só medidas de um único país (as conjuntas, com "&", ficam fora)
+JLOP_ISO = {
+    "Algeria": "DZA", "Angola": "AGO", "Argentina": "ARG", "Armenia": "ARM", "Australia": "AUS", "Austria": "AUT",
+    "Azerbaijan": "AZE", "Bangladesh": "BGD", "Belarus": "BLR", "Belgium": "BEL", "Bolivia": "BOL",
+    "Bosnia & Herzegovina": "BIH", "Botswana": "BWA", "Brazil": "BRA", "Bulgaria": "BGR", "Cambodia": "KHM",
+    "Canada": "CAN", "Chile": "CHL", "China": "CHN", "Colombia": "COL", "Congo": "COG", "Croatia": "HRV",
+    "Cyprus": "CYP", "Czechia": "CZE", "Denmark": "DNK", "DR Congo": "COD", "Ecuador": "ECU", "Egypt": "EGY",
+    "Estonia": "EST", "Ethiopia": "ETH", "Faroe Islands": "FRO", "Finland": "FIN", "France": "FRA", "Gabon": "GAB",
+    "Germany": "DEU", "Ghana": "GHA", "Greece": "GRC", "Hong Kong": "HKG", "Hungary": "HUN", "Iceland": "ISL",
+    "India": "IND", "Indonesia": "IDN", "Iran": "IRN", "Ireland": "IRL", "Israel": "ISR", "Italy": "ITA",
+    "Jamaica": "JAM", "Japan": "JPN", "Jordan": "JOR", "Kazakhstan": "KAZ", "Kenya": "KEN", "Latvia": "LVA",
+    "Lithuania": "LTU", "Luxembourg": "LUX", "Malaysia": "MYS", "Malta": "MLT", "Mexico": "MEX", "Moldova": "MDA",
+    "Montenegro": "MNE", "Morocco": "MAR", "Mozambique": "MOZ", "Myanmar": "MMR", "Nepal": "NPL",
+    "Netherlands": "NLD", "New Zealand": "NZL", "Nigeria": "NGA", "North Macedonia": "MKD", "Norway": "NOR",
+    "Oman": "OMN", "Pakistan": "PAK", "Panama": "PAN", "Peru": "PER", "Philippines": "PHL", "Poland": "POL",
+    "Portugal": "PRT", "Puerto Rico": "PRI", "Qatar": "QAT", "Republic of Korea": "KOR", "Romania": "ROU",
+    "Russia": "RUS", "Rwanda": "RWA", "Saudi Arabia": "SAU", "Serbia": "SRB", "Singapore": "SGP",
+    "Slovakia": "SVK", "Slovenia": "SVN", "South Africa": "ZAF", "Spain": "ESP", "Sri Lanka": "LKA",
+    "Sweden": "SWE", "Switzerland": "CHE", "Taiwan": "TWN", "Tanzania": "TZA", "Thailand": "THA",
+    "Tunisia": "TUN", "Turkey": "TUR", "Ukraine": "UKR", "United Arab Emirates": "ARE", "United Kingdom": "GBR",
+    "United States of America": "USA", "Uzbekistan": "UZB", "Venezuela": "VEN", "Vietnam": "VNM",
+    "Zimbabwe": "ZWE",
+}
+# blocos e organismos multilaterais: não são um país e ficam fora da contagem nacional
+JLOP_FORA = {"Afreximbank", "African Development Bank", "EC", "EU", "East African Community",
+             "Eurasian Development Bank", "Eurasian Economic Union", "SACU"}
+# BRICS (membros plenos e a Arábia Saudita, listada pelo bloco) e a Turquia, como no gráfico de referência
+BRICS_TUR = {"BRA", "RUS", "IND", "CHN", "ZAF", "EGY", "ETH", "IRN", "ARE", "IDN", "SAU", "TUR"}
 # três economias do WEO que não vêm com região na tabela de países do Banco Mundial
 REG_EXTRA = {"KOS": "eur", "TWN": "asia", "WBG": "mena"}
 OWID = "https://ourworldindata.org/grapher/historical-gov-spending-gdp.csv?v=1&csvType=full&useColumnShortNames=true"
@@ -282,6 +318,61 @@ def gfs_soo(indicador, inicio=ANO_GFS_INI):
 def icsd_serie(indicador, inicio=ANO_ICSD_INI):
     """{país: {ano: valor}} do FMI ICSD (Investment and Capital Stock Dataset)."""
     return _parse_imf_simples(API_ICSD + "*.%s.A?startPeriod=%s" % (indicador, inicio))
+
+
+def ler_xlsx(conteudo):
+    """Linhas da primeira planilha de um .xlsx como lista de dicts (só biblioteca padrão)."""
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    z = zipfile.ZipFile(io.BytesIO(conteudo))
+    textos = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(ns + "si"):
+            textos.append("".join(t.text or "" for t in si.iter(ns + "t")))
+    planilha = sorted(n for n in z.namelist() if n.startswith("xl/worksheets/sheet"))[0]
+
+    def coluna(ref):
+        n = 0
+        for ch in re.match(r"[A-Z]+", ref).group():
+            n = n * 26 + ord(ch) - 64
+        return n - 1
+    linhas = []
+    for row in ET.fromstring(z.read(planilha)).iter(ns + "row"):
+        r = {}
+        for c in row.iter(ns + "c"):
+            v, t = c.find(ns + "v"), c.get("t")
+            if t == "inlineStr":
+                r[coluna(c.get("r"))] = "".join(x.text or "" for x in c.iter(ns + "t"))
+            elif v is not None:
+                r[coluna(c.get("r"))] = textos[int(v.text)] if t == "s" else v.text
+        linhas.append(r)
+    cab = [linhas[0].get(i) for i in range(max(linhas[0]) + 1)]
+    return [{cab[i]: r.get(i) for i in range(len(cab))} for r in linhas[1:]]
+
+
+def politica_industrial():
+    """{iso3: número de medidas de política industrial, 2010 a 2022} e o total de linhas IP conferido."""
+    linhas = ler_xlsx(baixar(JLOP))
+    conferir(len(linhas) > 40000, "JLOP com poucas linhas (%d)" % len(linhas))
+    conferir(len({r["MeasureID"] for r in linhas}) == len(linhas), "JLOP: MeasureID repetido")
+    anos = set()
+    cont, n_ip, n_conj, n_bloco = {}, 0, 0, 0
+    for r in linhas:
+        flags = [int(float(r[k])) for k in ("D_IP_bert_3", "D_OTHER_INTENTION_bert_3", "D_NOT_ENOUGH_INFO_bert_3")]
+        conferir(sum(flags) == 1, "JLOP: medida %s sem exatamente uma classe" % r["MeasureID"])
+        anos.add(r["AnnouncedYear"])
+        if flags[0] != 1:
+            continue
+        n_ip += 1
+        nome = (r["CountryImposing_cleaned"] or "").strip()
+        if nome in JLOP_FORA:
+            n_bloco += 1
+        elif "&" in nome and nome not in JLOP_ISO:
+            n_conj += 1
+        else:
+            conferir(nome in JLOP_ISO, "JLOP: país sem código ISO: %r" % nome)
+            cont[JLOP_ISO[nome]] = cont.get(JLOP_ISO[nome], 0) + 1
+    conferir(sum(cont.values()) + n_conj + n_bloco == n_ip, "JLOP: soma por país não fecha")
+    return cont, n_ip, n_conj, n_bloco, min(anos), max(anos)
 
 
 def regioes_wb():
@@ -1024,7 +1115,79 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
     for k in ("legenda", "eixoX", "eixoY", "pontos", "reta"):
         g_razao[k] = vr1[k]
 
-    return [g_social, g_inv, g_inv10, g_razao]
+    # Gráfico E: medidas de política industrial (Juhász et al., 2010 a 2022) vs PIB per capita em PPC
+    pi, n_ip, n_conj, n_bloco, ano_pi0, ano_pi1 = politica_industrial()
+    print("  Política industrial (JLOP %s-%s): %d medidas IP; %d de um só país, %d conjuntas e %d de blocos "
+          "fora; Brasil %d, EUA %d" % (ano_pi0, ano_pi1, n_ip, sum(pi.values()), n_conj, n_bloco,
+                                       pi.get(DESTAQUE, 0), pi.get("USA", 0)))
+    y_pib = ANO_PI_X
+
+    def variante_pi(rot, filtro, imprime_tag=""):
+        lista = sorted(c for c in pi if y_pib in ppc.get(c, {}) and y_pib in pop.get(c, {})
+                       and y_pib in pppgdp.get(c, {}) and c in NOMES and c in reg and filtro(c))
+        conferir(len(lista) >= 60 and DESTAQUE in lista, "%s: amostra pequena (%d países)" % (rot, len(lista)))
+        xs = [ppc[c][y_pib] for c in lista]
+        ys = [pi[c] for c in lista]
+        a, b, r, ep_b = ols_xy(xs, ys, log_x=True, log_y=True)
+        if imprime_tag:
+            sem_weo = sorted(c for c in pi if y_pib not in ppc.get(c, {}))
+            print("  %s (%d países, %d Latam, %d BRICS+Turquia): log10(medidas) = %.2f + %.2f·log10(PIB pc), r = %+.2f; "
+                  "Brasil %d contra %.0f da reta; sem PIB per capita no WEO: %s"
+                  % (imprime_tag, len(lista), sum(1 for c in lista if reg[c] == "latam"),
+                     sum(1 for c in lista if c in BRICS_TUR), a, b, r, pi[DESTAQUE],
+                     10 ** (a + b * math.log10(ppc[DESTAQUE][y_pib])), ", ".join(sem_weo) or "nenhum"))
+        pontos = []
+        for c in sorted(lista, key=lambda k: -pppgdp[k][y_pib]):
+            extra = dict(grupo="brics") if c in BRICS_TUR else None
+            pontos.append(ponto_meta(c, y_pib, round(ppc[c][y_pib], 0), pi[c],
+                                     nota_br="%s medidas" % br(pi[c], 0), extra=extra))
+        pontos.sort(key=lambda q: 1 if q.get("destaque") else 0)
+        return dict(
+            rot=rot,
+            legenda=[dict(rot="Brasil", cor=VERMELHO), dict(rot="Demais países (%d)" % (len(lista) - 1), cor=CINZA),
+                     dict(rot="Tendência linear (r = %s)" % br(r, 2).replace("-", "−"), cor="linha:" + BRANCO)],
+            pontos=pontos,
+            reta=dict(a=round(a, 4), b=round(b, 4), de=round(min(xs), 0), ate=round(max(xs), 0), cor=BRANCO),
+            eixoX=dict(unidade="usd", log=True, min=round(min(xs) / 1.15, 0), max=round(max(xs) * 1.15, 0),
+                       rot="PIB per capita em %s (US$ internacionais em PPC, escala logarítmica)" % y_pib),
+            eixoY=dict(unidade="n", log=True, zero=False,
+                       rot="Medidas de política industrial, %s a %s (escala logarítmica)" % (ano_pi0, ano_pi1)),
+        )
+
+    vp1 = variante_pi("Países com 1 milhão de habitantes ou mais", lambda c: pop[c][y_pib] >= 1e6,
+                      imprime_tag="Política industrial (≥1M)")
+    vp2 = variante_pi("Todos os países (inclui microestados)", lambda c: True, imprime_tag="Política industrial (todos)")
+    g_pi = dict(
+        id="politica-industrial-pib-per-capita",
+        tipo="dispersao",
+        titulo="Política industrial vs PIB per capita",
+        subtitulo="Número de medidas de política industrial (%s a %s) e PIB per capita em PPC (%s); bolha pelo PIB"
+        % (ano_pi0, ano_pi1, y_pib),
+        nota=("Medidas de política industrial anunciadas de %s a %s, segundo Juhász, Lane, Oehlsen e Pérez (2025, "
+              "\"Measuring Industrial Policy: A Text-Based Approach\"), que classificam com um modelo de linguagem "
+              "(BERT) o texto das medidas comerciais do Global Trade Alert; entram as marcadas como política "
+              "industrial (D_IP_bert_3). Conta só as medidas de um único país: %s medidas conjuntas de dois ou mais "
+              "países e %s de blocos e organismos (União Europeia, União Econômica Eurasiática, SACU e bancos "
+              "multilaterais) ficam fora. É o número de medidas, não o valor gasto, e depende da cobertura do Global "
+              "Trade Alert, maior nas economias grandes. Países sem nenhuma medida na base não aparecem (não são "
+              "tratados como zero; a escala logarítmica não comporta o zero). PIB per capita em PPC (PPPPC) e PIB em "
+              "PPC (PPPGDP, tamanho da bolha) de %s no WEO de set/2026, como no gráfico de referência. Os dois eixos "
+              "estão em escala logarítmica, e a reta é ajustada sobre o logaritmo das duas variáveis. BRICS + "
+              "Turquia: Brasil, Rússia, Índia, China, África do Sul, Egito, Etiópia, Irã, Emirados Árabes, Indonésia, "
+              "Arábia Saudita e Turquia. Regiões pela classificação do Banco Mundial."
+              % (ano_pi0, ano_pi1, br(n_conj, 0), br(n_bloco, 0), y_pib)),
+        fonte="Juhász, Lane, Oehlsen e Pérez (2025), Global Trade Alert, FMI (World Economic Outlook) e FtM",
+        pontoPadrao=dict(cor=CINZA, opacidade=0.55),
+        regioes=REGIOES_DISP + [dict(id="brics", rot="BRICS + Turquia")],
+        dicaModelo=["{n}", "Medidas de política industrial (%s a %s): {y:0}" % (ano_pi0, ano_pi1),
+                    "PIB per capita (PPC, %s): US$ {x:0}" % y_pib,
+                    "PIB (PPC): US$ {pib:0} bilhões", "População: {pop:1} milhões"],
+        variantes=[vp1, vp2],
+    )
+    for k in ("legenda", "eixoX", "eixoY", "pontos", "reta"):
+        g_pi[k] = vp1[k]
+
+    return [g_social, g_inv, g_inv10, g_razao, g_pi]
 
 
 def main():

@@ -1565,7 +1565,8 @@
   // "dicaModelo" monta a caixa do mouse: linhas com {campo} ou {campo:casas}.
   function pontosDaRegiao(pontos, regId) {
     if (!regId || regId === "todas") return pontos || [];
-    return (pontos || []).filter(function (p) { return regId === "ocde" ? !!p.ocde : p.reg === regId; });
+    // "ocde" e grupos extras (ex.: "brics", marcado no ponto em "grupo") cruzam as regiões
+    return (pontos || []).filter(function (p) { return regId === "ocde" ? !!p.ocde : (p.reg === regId || p.grupo === regId); });
   }
   function quadroDispersao(cartao) {
     var g0 = graficoDe(cartao), g = g0;
