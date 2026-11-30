@@ -114,6 +114,12 @@ REGIOES_DISP = [
     dict(id="afr", rot="África Subsaariana"),
     dict(id="ocde", rot="OCDE"),
 ]
+# IBGE (Contas Nacionais) para completar o Brasil depois do último ano da OCDE: consumo do governo
+# pela tabela sinótica 5 (até o último ano do SCN) e investimento do governo geral (S.13, P.51) pelas
+# Contas Econômicas Integradas, publicadas até a edição de 2021. As duas são a mesma fonte da OCDE.
+IBGE_FTP = "https://ftp.ibge.gov.br/Contas_Nacionais/Sistema_de_Contas_Nacionais/"
+IBGE_TAB05 = IBGE_FTP + "2024/tabelas_ods/sinoticas/tab05.ods"
+IBGE_CEI = IBGE_FTP + "2021/tabelas_ods/contas_economicas_integradas/contas_economicas_integradas_2000a2021.zip"
 # Política industrial: Juhász, Lane, Oehlsen e Pérez (2025), "Measuring Industrial Policy: A Text-Based
 # Approach", medidas do Global Trade Alert classificadas por um modelo BERT (D_IP_bert_3 = 1).
 JLOP = "https://raw.githubusercontent.com/industrialpolicygroup/IndustrialPolicyData/main/data/JLOP_2025.xlsx"
@@ -349,6 +355,60 @@ def ler_xlsx(conteudo):
     return [{cab[i]: r.get(i) for i in range(len(cab))} for r in linhas[1:]]
 
 
+def ler_ods(conteudo):
+    """{nome da planilha: [linhas]} de um .ods (só biblioteca padrão); células vazias viram None."""
+    t = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
+    tx = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
+    of = "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}"
+    raiz = ET.fromstring(zipfile.ZipFile(io.BytesIO(conteudo)).read("content.xml"))
+    out = {}
+    for tb in raiz.iter(t + "table"):
+        linhas = []
+        for row in tb.iter(t + "table-row"):
+            cel = []
+            for c in row:
+                if c.tag not in (t + "table-cell", t + "covered-table-cell"):
+                    continue
+                v = c.get(of + "value")
+                if v is None:
+                    v = " ".join("".join(p.itertext()) for p in c.iter(tx + "p")) or None
+                cel.extend([v] * min(int(c.get(t + "number-columns-repeated", "1")), 50))
+            while cel and cel[-1] is None:
+                cel.pop()
+            if cel:
+                linhas.append(cel)
+        out[tb.get(t + "name")] = linhas
+    return out
+
+
+def carregar_ibge_br():
+    """{"P3": {ano: R$}, "P51G": {ano: R$}} do governo geral do Brasil nas Contas Nacionais do IBGE."""
+    out = {"P3": {}, "P51G": {}}
+    # consumo do governo: tabela 5, colunas "AAAA valor corrente" (milhões de R$)
+    linhas = ler_ods(baixar(IBGE_TAB05))["Plan1"]
+    cab = next(l for l in linhas if any(re.match(r"\d{4} valor corrente", str(x or "")) for x in l))
+    gov = next(l for l in linhas if l and str(l[0] or "").strip() == "Despesa de consumo do governo")
+    desloc = len(gov) - len(cab)   # o rótulo da linha pode não ter célula no cabeçalho: alinha pela direita
+    for i, h in enumerate(cab):
+        m = re.match(r"(\d{4}) valor corrente", str(h or ""))
+        if m:
+            out["P3"][m.group(1)] = float(gov[i + desloc]) * 1e6
+    # investimento do governo geral: CEI de cada ano, linha P.51, coluna S.13
+    z = zipfile.ZipFile(io.BytesIO(baixar(IBGE_CEI)))
+    for nome in z.namelist():
+        m = re.match(r"CEI(\d{4})\.ods$", nome)
+        if not m:
+            continue
+        cei = ler_ods(z.read(nome))["CEI"]
+        cab = next(l for l in cei if any("S.13" in str(x or "") for x in l))
+        col = next(i for i, x in enumerate(cab) if "S.13" in str(x or ""))
+        p51 = next(l for l in cei if len(l) > 11 and l[10] == "P.51")
+        conferir(p51[11] == "Formação bruta de capital fixo" and "Governo" in cab[col], "CEI %s: layout mudou" % m.group(1))
+        out["P51G"][m.group(1)] = float(p51[col]) * 1e6
+    conferir(len(out["P3"]) >= 20 and len(out["P51G"]) >= 20, "IBGE: séries curtas")
+    return out
+
+
 def politica_industrial():
     """{iso3: número de medidas de política industrial, 2010 a 2022} e o total de linhas IP conferido."""
     linhas = ler_xlsx(baixar(JLOP))
@@ -493,6 +553,23 @@ def historico(gasto):
                   for c, n in HIST],
     )
 
+    # Brasil: completa a OCDE com o IBGE (mesma fonte), depois de conferir os anos em comum
+    ibge = carregar_ibge_br()
+    completados = {}
+    for t in ("P3", "P51G"):
+        serie = ocde.setdefault(("BRA", t), {})
+        comuns = [y for y in ibge[t] if y in serie]
+        conferir(len(comuns) >= 15, "IBGE e OCDE com poucos anos em comum em %s" % t)
+        for y in comuns:
+            conferir(abs(ibge[t][y] / serie[y] - 1) <= 0.001,
+                     "IBGE e OCDE divergem no Brasil, %s %s (%.0f x %.0f)" % (t, y, ibge[t][y], serie[y]))
+        novos = sorted((y for y in ibge[t] if y not in serie and y > max(serie)), key=int)
+        for y in novos:
+            serie[y] = ibge[t][y]
+        completados[t] = novos
+        print("  IBGE x OCDE, Brasil %s: %d anos iguais (%s a %s); completados pelo IBGE: %s"
+              % (t, len(comuns), min(comuns), max(comuns), ", ".join(novos) or "nenhum"))
+
     # 2) consumo e investimento em % do PIB (OCDE / PIB do Banco Mundial)
     cons, inv = {}, {}
     for c, nome in HIST:
@@ -516,12 +593,15 @@ def historico(gasto):
         subtitulo="Contas nacionais: consumo final do governo (o G do PIB pela ótica da demanda) e formação bruta "
                   "de capital fixo",
         unidade="%", buracoMax=12,
-        fonte="OCDE (contas do governo geral), Banco Mundial e FtM",
+        fonte="OCDE e IBGE (contas do governo geral), Banco Mundial e FtM",
         nota=("Consumo do governo (P3): salários dos servidores, compras de bens e serviços e a depreciação do "
               "capital público, menos o que o governo vende, mais os bens e serviços que entrega às famílias (como "
               "remédios e serviços de saúde comprados do setor privado). Investimento (P51G): obras, equipamentos e "
               "softwares do governo geral. Os dois em moeda local, divididos pelo PIB nominal do Banco Mundial. Na "
-              "China, as contas da OCDE vão até 2023; no Brasil, o investimento vai até 2020."),
+              "China, as contas da OCDE vão até 2023. No Brasil, a OCDE foi completada com as Contas Nacionais do "
+              "IBGE, a mesma fonte e idênticas a ela nos anos em comum: o consumo até %s e o investimento até %s, "
+              "último ano das Contas Econômicas Integradas publicadas."
+              % (max(cons["BRA"], key=int), max(inv["BRA"], key=int))),
         variantes=[dict(rot="Consumo do governo", series=linhas(cons)),
                    dict(rot="Investimento do governo", series=linhas(inv))],
     )
