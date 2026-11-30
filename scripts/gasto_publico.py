@@ -1256,22 +1256,51 @@ def main():
                       ate=round(max(ppc[c][ano] for c in lista), 0), cor=BRANCO),
         )
 
+    # eixo Y até 100% do PIB: os países-ano acima disso (Timor-Leste, Líbia e microestados do Pacífico)
+    # saem do gráfico e da reta, e a nota diz quais são
+    Y_MAX_DISP = 100
+    omitidos = {}   # rótulo da variante -> {país: [anos]}
+
+    def faixas(anos_c):
+        ys, out, i = sorted(int(a) for a in anos_c), [], 0
+        while i < len(ys):
+            j = i
+            while j + 1 < len(ys) and ys[j + 1] == ys[j] + 1:
+                j += 1
+            out.append(str(ys[i]) if i == j else ("%d e %d" % (ys[i], ys[j]) if j == i + 1 else "%d a %d" % (ys[i], ys[j])))
+            i = j + 1
+        return out[0] if len(out) == 1 else ", ".join(out[:-1]) + " e " + out[-1]
+
     def variante(rot, filtro):
-        listas = {ano: [c for c in paises_de(ano) if filtro(c, ano)] for ano in anos}
+        fora = omitidos.setdefault(rot, {})
+        for ano in anos:
+            for c in paises_de(ano):
+                if filtro(c, ano) and gasto[c][ano] > Y_MAX_DISP:
+                    fora.setdefault(c, []).append(ano)
+        listas = {ano: [c for c in paises_de(ano) if filtro(c, ano) and gasto[c][ano] <= Y_MAX_DISP] for ano in anos}
         quadros = {ano: quadro(listas[ano], ano, imprime=ano in (ANO_INI, ANO)) for ano in anos}
         todos = [(ppc[c][ano], gasto[c][ano]) for ano in anos for c in listas[ano]]
         x_min, x_max = min(v[0] for v in todos), max(v[0] for v in todos)
-        y_max = max(v[1] for v in todos)
+        conferir(max(v[1] for v in todos) <= Y_MAX_DISP, "ponto acima do teto do eixo Y")
         v = dict(rot=rot, anoPadrao=ANO, quadros=quadros,
                  eixoX=dict(unidade="usd", log=True, min=round(x_min / 1.15, 0), max=round(x_max * 1.15, 0),
                             rot="PIB per capita (US$ internacionais em PPC, escala logarítmica)"),
                  eixoY=dict(unidade="pct1", rot="Gasto do governo geral (% do PIB)", zero=True,
-                            max=10 * math.ceil(y_max / 10)))
+                            max=Y_MAX_DISP))
         v.update(quadros[ANO])
         return v
 
     v1 = variante("Países com 1 milhão de habitantes ou mais", lambda c, ano: pop[c][ano] >= 1e6)
     v2 = variante("Todos os países (inclui microestados)", lambda c, ano: True)
+    f1, f2 = omitidos[v1["rot"]], omitidos[v2["rot"]]
+    so_f2 = {c: a for c, a in f2.items() if c not in f1}
+    conferir(all(sorted(f2[c]) == sorted(f1[c]) for c in f1), "omitidos diferentes entre as versões")
+    lista_f = lambda d: "; ".join("%s (%s)" % (NOMES[c], faixas(a)) for c, a in sorted(d.items(), key=lambda kv: NOMES[kv[0]]))
+    nota_omit = ("Eixo vertical limitado a 100%% do PIB: os países acima disso ficam fora do gráfico e da reta no ano "
+                 "em que passam do teto: %s." % lista_f(f1))
+    if so_f2:
+        nota_omit += " Na versão com todos os países, também %s." % lista_f(so_f2)
+    print("  " + nota_omit)
     g_disp = dict(
         id="gasto-publico-pib-per-capita-2026",
         tipo="dispersao",
@@ -1282,7 +1311,8 @@ def main():
               "logarítmica. Tamanho da bolha proporcional ao PIB em PPC (PPPGDP), na mesma escala em todos os anos. "
               "Anos de %s a %s, no World Economic Outlook de set/2026; %s é estimativa do FMI e %s também pode ser, "
               "conforme o país. Reta de tendência por mínimos quadrados do gasto sobre o logaritmo do PIB per capita, "
-              "com o mesmo peso para cada país. Regiões pela classificação do Banco Mundial." % (ANO_INI, ANO, ANO, int(ANO) - 1)),
+              "com o mesmo peso para cada país. Regiões pela classificação do Banco Mundial. " % (ANO_INI, ANO, ANO, int(ANO) - 1))
+        + nota_omit,
         fonte="FMI (World Economic Outlook) e FtM",
         pontoPadrao=dict(cor=CINZA, opacidade=0.55),
         regioes=REGIOES_DISP,
