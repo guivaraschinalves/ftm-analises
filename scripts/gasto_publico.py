@@ -355,7 +355,7 @@ def politica_industrial():
     conferir(len(linhas) > 40000, "JLOP com poucas linhas (%d)" % len(linhas))
     conferir(len({r["MeasureID"] for r in linhas}) == len(linhas), "JLOP: MeasureID repetido")
     anos = set()
-    cont, n_ip, n_conj, n_bloco = {}, 0, 0, 0
+    cont, gerais, n_ip, n_conj, n_bloco = {}, {}, 0, 0, 0
     for r in linhas:
         flags = [int(float(r[k])) for k in ("D_IP_bert_3", "D_OTHER_INTENTION_bert_3", "D_NOT_ENOUGH_INFO_bert_3")]
         conferir(sum(flags) == 1, "JLOP: medida %s sem exatamente uma classe" % r["MeasureID"])
@@ -370,9 +370,15 @@ def politica_industrial():
             n_conj += 1
         else:
             conferir(nome in JLOP_ISO, "JLOP: país sem código ISO: %r" % nome)
-            cont[JLOP_ISO[nome]] = cont.get(JLOP_ISO[nome], 0) + 1
+            conferir(r["firm_specific"] in ("Firm specific", "Not firm specific"),
+                     "JLOP: firm_specific desconhecido: %r" % r["firm_specific"])
+            c = JLOP_ISO[nome]
+            cont[c] = cont.get(c, 0) + 1
+            # medida geral: programa ou regra, não uma operação para uma empresa específica
+            if r["firm_specific"] == "Not firm specific":
+                gerais[c] = gerais.get(c, 0) + 1
     conferir(sum(cont.values()) + n_conj + n_bloco == n_ip, "JLOP: soma por país não fecha")
-    return cont, n_ip, n_conj, n_bloco, min(anos), max(anos)
+    return cont, gerais, n_ip, n_conj, n_bloco, min(anos), max(anos)
 
 
 def regioes_wb():
@@ -1017,17 +1023,21 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
               "internacionais constantes; 2013 a 2023 no GFS e 2009 a 2019 no ICSD, conferida contra a variação em "
               "moeda local constante NGDPRPC). Ambos os eixos ficam em escala linear por haver valores negativos de "
               "crescimento e, no GFS, de investimento líquido de vendas de terras em Singapura. Reta por mínimos "
-              "quadrados simples (mesmo peso por país). Regiões pela classificação do Banco Mundial."),
+              "quadrados simples (mesmo peso por país). Regiões pela classificação do Banco Mundial. Abre na base "
+              "ICSD, de cobertura global; a GFS só tem os países que reportam 10 anos completos do governo geral ao "
+              "FMI e deixa de fora economias que investem e crescem muito, como China e Índia, o que muda o sinal da "
+              "reta. O crescimento da Irlanda está inflado pela transferência de patentes de multinacionais para o "
+              "país em 2015, quando o PIB real subiu cerca de 25%; ele mede pouco a renda dos irlandeses."),
         fonte="FMI (GFS, ICSD e World Economic Outlook) e FtM",
         pontoPadrao=dict(cor=CINZA, opacidade=0.55),
         regioes=REGIOES_DISP,
         dicaModelo=["{n}", "Investimento público (média 10 anos): {y:1}% do PIB",
                     "Cresc. real do PIB per capita (10 anos): {x:1}% ({cagr:1}% ao ano)",
                     "PIB (PPC): US$ {pib:0} bilhões", "População: {pop:1} milhões"],
-        variantes=[vc1, vc2, vc3, vc4],
+        variantes=[vc3, vc4, vc1, vc2],
     )
     for k in ("legenda", "eixoX", "eixoY", "pontos", "reta"):
-        g_inv10[k] = vc1[k]
+        g_inv10[k] = vc3[k]
 
     # Gráfico D: razão investimento público / privado vs PIB per capita (FMI ICSD, 2001 a 2019)
     # Preços correntes: FBCF do governo geral (P51G_S13) e do setor privado (P51G_PS) em moeda local.
@@ -1116,13 +1126,15 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         g_razao[k] = vr1[k]
 
     # Gráfico E: medidas de política industrial (Juhász et al., 2010 a 2022) vs PIB per capita em PPC
-    pi, n_ip, n_conj, n_bloco, ano_pi0, ano_pi1 = politica_industrial()
-    print("  Política industrial (JLOP %s-%s): %d medidas IP; %d de um só país, %d conjuntas e %d de blocos "
-          "fora; Brasil %d, EUA %d" % (ano_pi0, ano_pi1, n_ip, sum(pi.values()), n_conj, n_bloco,
-                                       pi.get(DESTAQUE, 0), pi.get("USA", 0)))
+    pi_todas, pi_gerais, n_ip, n_conj, n_bloco, ano_pi0, ano_pi1 = politica_industrial()
+    print("  Política industrial (JLOP %s-%s): %d medidas IP; %d de um só país (%d gerais), %d conjuntas e %d de "
+          "blocos fora; Brasil %d (%d gerais), EUA %d (%d gerais)"
+          % (ano_pi0, ano_pi1, n_ip, sum(pi_todas.values()), sum(pi_gerais.values()), n_conj, n_bloco,
+             pi_todas.get(DESTAQUE, 0), pi_gerais.get(DESTAQUE, 0), pi_todas.get("USA", 0), pi_gerais.get("USA", 0)))
+    pct_esp = 100 * (1 - sum(pi_gerais.values()) / sum(pi_todas.values()))
     y_pib = ANO_PI_X
 
-    def variante_pi(rot, filtro, imprime_tag=""):
+    def variante_pi(rot, pi, rot_y, nome_med, filtro, imprime_tag=""):
         lista = sorted(c for c in pi if y_pib in ppc.get(c, {}) and y_pib in pop.get(c, {})
                        and y_pib in pppgdp.get(c, {}) and c in NOMES and c in reg and filtro(c))
         conferir(len(lista) >= 60 and DESTAQUE in lista, "%s: amostra pequena (%d países)" % (rot, len(lista)))
@@ -1140,7 +1152,7 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         for c in sorted(lista, key=lambda k: -pppgdp[k][y_pib]):
             extra = dict(grupo="brics") if c in BRICS_TUR else None
             pontos.append(ponto_meta(c, y_pib, round(ppc[c][y_pib], 0), pi[c],
-                                     nota_br="%s medidas" % br(pi[c], 0), extra=extra))
+                                     nota_br="%s %s" % (br(pi[c], 0), nome_med), extra=extra))
         pontos.sort(key=lambda q: 1 if q.get("destaque") else 0)
         return dict(
             rot=rot,
@@ -1150,13 +1162,18 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
             reta=dict(a=round(a, 4), b=round(b, 4), de=round(min(xs), 0), ate=round(max(xs), 0), cor=BRANCO),
             eixoX=dict(unidade="usd", log=True, min=round(min(xs) / 1.15, 0), max=round(max(xs) * 1.15, 0),
                        rot="PIB per capita em %s (US$ internacionais em PPC, escala logarítmica)" % y_pib),
-            eixoY=dict(unidade="n", log=True, zero=False,
-                       rot="Medidas de política industrial, %s a %s (escala logarítmica)" % (ano_pi0, ano_pi1)),
+            eixoY=dict(unidade="n", log=True, zero=False, rot=rot_y),
         )
 
-    vp1 = variante_pi("Países com 1 milhão de habitantes ou mais", lambda c: pop[c][y_pib] >= 1e6,
-                      imprime_tag="Política industrial (≥1M)")
-    vp2 = variante_pi("Todos os países (inclui microestados)", lambda c: True, imprime_tag="Política industrial (todos)")
+    rot_g = "Medidas gerais de política industrial, %s a %s (escala logarítmica)" % (ano_pi0, ano_pi1)
+    rot_t = "Todas as medidas de política industrial, %s a %s (escala logarítmica)" % (ano_pi0, ano_pi1)
+    um_milhao = lambda c: pop[c][y_pib] >= 1e6
+    vp1 = variante_pi("Medidas gerais (≥ 1 milhão hab.)", pi_gerais, rot_g, "medidas gerais", um_milhao,
+                      imprime_tag="Política industrial, gerais (≥1M)")
+    vp2 = variante_pi("Medidas gerais (todos os países)", pi_gerais, rot_g, "medidas gerais", lambda c: True)
+    vp3 = variante_pi("Todas as medidas (≥ 1 milhão hab.)", pi_todas, rot_t, "medidas", um_milhao,
+                      imprime_tag="Política industrial, todas (≥1M)")
+    vp4 = variante_pi("Todas as medidas (todos os países)", pi_todas, rot_t, "medidas", lambda c: True)
     g_pi = dict(
         id="politica-industrial-pib-per-capita",
         tipo="dispersao",
@@ -1166,23 +1183,31 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         nota=("Medidas de política industrial anunciadas de %s a %s, segundo Juhász, Lane, Oehlsen e Pérez (2025, "
               "\"Measuring Industrial Policy: A Text-Based Approach\"), que classificam com um modelo de linguagem "
               "(BERT) o texto das medidas comerciais do Global Trade Alert; entram as marcadas como política "
-              "industrial (D_IP_bert_3). Conta só as medidas de um único país: %s medidas conjuntas de dois ou mais "
+              "industrial (D_IP_bert_3). A versão padrão conta só as medidas gerais (programas e regras, como linhas "
+              "de crédito, tarifas e exigências de conteúdo local) e deixa de fora as operações para uma empresa "
+              "específica (firm_specific na base), que são %s%% do total: o Global Trade Alert registra cada empréstimo "
+              "ou financiamento individual como uma medida, e por isso países que publicam essas operações uma a uma "
+              "(como o BNDES no Brasil e o Eximbank nos EUA) somam centenas de medidas, enquanto países com bancos "
+              "estatais opacos (como a China) quase não aparecem. A versão com todas as medidas reproduz a contagem "
+              "do gráfico de referência. Conta só as medidas de um único país: %s medidas conjuntas de dois ou mais "
               "países e %s de blocos e organismos (União Europeia, União Econômica Eurasiática, SACU e bancos "
               "multilaterais) ficam fora. É o número de medidas, não o valor gasto, e depende da cobertura do Global "
-              "Trade Alert, maior nas economias grandes. Países sem nenhuma medida na base não aparecem (não são "
+              "Trade Alert, maior nas economias grandes: a contagem acompanha mais o tamanho do PIB do que o PIB per "
+              "capita. Não dividimos pelo PIB porque um programa nacional vale para a economia inteira, e a divisão "
+              "inflaria as economias pequenas. Países sem nenhuma medida na base não aparecem (não são "
               "tratados como zero; a escala logarítmica não comporta o zero). PIB per capita em PPC (PPPPC) e PIB em "
               "PPC (PPPGDP, tamanho da bolha) de %s no WEO de set/2026, como no gráfico de referência. Os dois eixos "
               "estão em escala logarítmica, e a reta é ajustada sobre o logaritmo das duas variáveis. BRICS + "
               "Turquia: Brasil, Rússia, Índia, China, África do Sul, Egito, Etiópia, Irã, Emirados Árabes, Indonésia, "
               "Arábia Saudita e Turquia. Regiões pela classificação do Banco Mundial."
-              % (ano_pi0, ano_pi1, br(n_conj, 0), br(n_bloco, 0), y_pib)),
+              % (ano_pi0, ano_pi1, br(pct_esp, 0), br(n_conj, 0), br(n_bloco, 0), y_pib)),
         fonte="Juhász, Lane, Oehlsen e Pérez (2025), Global Trade Alert, FMI (World Economic Outlook) e FtM",
         pontoPadrao=dict(cor=CINZA, opacidade=0.55),
         regioes=REGIOES_DISP + [dict(id="brics", rot="BRICS + Turquia")],
         dicaModelo=["{n}", "Medidas de política industrial (%s a %s): {y:0}" % (ano_pi0, ano_pi1),
                     "PIB per capita (PPC, %s): US$ {x:0}" % y_pib,
                     "PIB (PPC): US$ {pib:0} bilhões", "População: {pop:1} milhões"],
-        variantes=[vp1, vp2],
+        variantes=[vp1, vp2, vp3, vp4],
     )
     for k in ("legenda", "eixoX", "eixoY", "pontos", "reta"):
         g_pi[k] = vp1[k]
@@ -1228,6 +1253,10 @@ def main():
     # o raio é fixo entre os anos: o maior PIB em PPC de ANO (China) tem o maior raio
     ref = max(pppgdp[c][ANO] for c in paises_de(ANO))
 
+    # eixo Y até 100% do PIB: os países-ano acima disso (Timor-Leste, Líbia e microestados do Pacífico)
+    # não são desenhados, mas ficam na reta; a nota diz quais são
+    Y_MAX_DISP = 100
+
     def quadro(lista, ano, imprime=False):
         a, b, r, ep_b = ols_xy([ppc[c][ano] for c in lista], [gasto[c][ano] for c in lista], log_x=True)
         n = len(lista)
@@ -1242,6 +1271,8 @@ def main():
                          n=NOMES[c], reg=reg[c], pib=round(y / 1e9, 0), pop=round(p / 1e6, 1))
             if c in ocde_set:
                 ponto["ocde"] = 1
+            if g > Y_MAX_DISP:
+                ponto["oculto"] = 1     # acima do teto do eixo: entra na reta, mas não é desenhado
             if c == DESTAQUE:
                 ponto.update(destaque=True, rot=NOMES[c], nota="%s%% do PIB" % br(g), cor=VERMELHO, opacidade=1)
             elif c in ROTULADOS:
@@ -1256,9 +1287,6 @@ def main():
                       ate=round(max(ppc[c][ano] for c in lista), 0), cor=BRANCO),
         )
 
-    # eixo Y até 100% do PIB: os países-ano acima disso (Timor-Leste, Líbia e microestados do Pacífico)
-    # saem do gráfico e da reta, e a nota diz quais são
-    Y_MAX_DISP = 100
     omitidos = {}   # rótulo da variante -> {país: [anos]}
 
     def faixas(anos_c):
@@ -1277,11 +1305,10 @@ def main():
             for c in paises_de(ano):
                 if filtro(c, ano) and gasto[c][ano] > Y_MAX_DISP:
                     fora.setdefault(c, []).append(ano)
-        listas = {ano: [c for c in paises_de(ano) if filtro(c, ano) and gasto[c][ano] <= Y_MAX_DISP] for ano in anos}
+        listas = {ano: [c for c in paises_de(ano) if filtro(c, ano)] for ano in anos}
         quadros = {ano: quadro(listas[ano], ano, imprime=ano in (ANO_INI, ANO)) for ano in anos}
         todos = [(ppc[c][ano], gasto[c][ano]) for ano in anos for c in listas[ano]]
         x_min, x_max = min(v[0] for v in todos), max(v[0] for v in todos)
-        conferir(max(v[1] for v in todos) <= Y_MAX_DISP, "ponto acima do teto do eixo Y")
         v = dict(rot=rot, anoPadrao=ANO, quadros=quadros,
                  eixoX=dict(unidade="usd", log=True, min=round(x_min / 1.15, 0), max=round(x_max * 1.15, 0),
                             rot="PIB per capita (US$ internacionais em PPC, escala logarítmica)"),
@@ -1296,8 +1323,8 @@ def main():
     so_f2 = {c: a for c, a in f2.items() if c not in f1}
     conferir(all(sorted(f2[c]) == sorted(f1[c]) for c in f1), "omitidos diferentes entre as versões")
     lista_f = lambda d: "; ".join("%s (%s)" % (NOMES[c], faixas(a)) for c, a in sorted(d.items(), key=lambda kv: NOMES[kv[0]]))
-    nota_omit = ("Eixo vertical limitado a 100%% do PIB: os países acima disso ficam fora do gráfico e da reta no ano "
-                 "em que passam do teto: %s." % lista_f(f1))
+    nota_omit = ("Eixo vertical limitado a 100%% do PIB: os países acima disso não aparecem no gráfico no ano em que "
+                 "passam do teto, mas continuam na reta, no r e na contagem de países: %s." % lista_f(f1))
     if so_f2:
         nota_omit += " Na versão com todos os países, também %s." % lista_f(so_f2)
     print("  " + nota_omit)

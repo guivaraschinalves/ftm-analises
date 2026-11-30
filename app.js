@@ -1639,7 +1639,9 @@
   function construirDispersao(cartao, L0, nomeTema) {
     var g = quadroDispersao(cartao), pal = PALETAS[nomeTema], L = Object.assign({}, L0);
     var Fx = UNIDADES[(g.eixoX || {}).unidade] || UNIDADES.n, Fy = UNIDADES[(g.eixoY || {}).unidade] || UNIDADES.n;
-    var svg = svgNovo(g, L), pts = (g.pontos || []).map(function (p) { return Object.assign({}, g.pontoPadrao || {}, p); });
+    // "oculto" num ponto: entra na reta e no r (calculados antes), mas não é desenhado nem conta na escala
+    var svg = svgNovo(g, L), pts = (g.pontos || []).filter(function (p) { return !p.oculto; })
+      .map(function (p) { return Object.assign({}, g.pontoPadrao || {}, p); });
     var logX = !!(g.eixoX || {}).log, tx = function (v) { return logX ? Math.log(v) / Math.LN10 : v; };
     var logY = !!(g.eixoY || {}).log, ty = function (v) { return logY ? Math.log(v) / Math.LN10 : v; };
     var yReta = function (r, x) { var v = r.a + r.b * tx(x); return logY ? Math.pow(10, v) : v; };
