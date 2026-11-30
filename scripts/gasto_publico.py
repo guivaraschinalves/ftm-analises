@@ -686,7 +686,7 @@ def aposentadorias():
         subtitulo="Aposentadoria em % do salário, homem com salário médio; idade de aposentadoria entre parênteses",
         fonte="OCDE (Pensions at a Glance %s) e FtM" % edicao, nota=nota_base,
         itens=itens(PRR_FT),
-        variantes=[dict(rot="Países do gráfico do Financial Times", itens=itens(PRR_FT)),
+        variantes=[dict(rot="%d países selecionados" % len(PRR_FT), itens=itens(PRR_FT)),
                    dict(rot="Todos os países da base (%d)" % len(todos), itens=itens(todos))],
     )
 
@@ -1180,27 +1180,14 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         titulo="Política industrial vs PIB per capita",
         subtitulo="Número de medidas de política industrial (%s a %s) e PIB per capita em PPC (%s); bolha pelo PIB"
         % (ano_pi0, ano_pi1, y_pib),
-        nota=("Medidas de política industrial anunciadas de %s a %s, segundo Juhász, Lane, Oehlsen e Pérez (2025, "
-              "\"Measuring Industrial Policy: A Text-Based Approach\"), que classificam com um modelo de linguagem "
-              "(BERT) o texto das medidas comerciais do Global Trade Alert; entram as marcadas como política "
-              "industrial (D_IP_bert_3). A versão padrão conta só as medidas gerais (programas e regras, como linhas "
-              "de crédito, tarifas e exigências de conteúdo local) e deixa de fora as operações para uma empresa "
-              "específica (firm_specific na base), que são %s%% do total: o Global Trade Alert registra cada empréstimo "
-              "ou financiamento individual como uma medida, e por isso países que publicam essas operações uma a uma "
-              "(como o BNDES no Brasil e o Eximbank nos EUA) somam centenas de medidas, enquanto países com bancos "
-              "estatais opacos (como a China) quase não aparecem. A versão com todas as medidas reproduz a contagem "
-              "do gráfico de referência. Conta só as medidas de um único país: %s medidas conjuntas de dois ou mais "
-              "países e %s de blocos e organismos (União Europeia, União Econômica Eurasiática, SACU e bancos "
-              "multilaterais) ficam fora. É o número de medidas, não o valor gasto, e depende da cobertura do Global "
-              "Trade Alert, maior nas economias grandes: a contagem acompanha mais o tamanho do PIB do que o PIB per "
-              "capita. Não dividimos pelo PIB porque um programa nacional vale para a economia inteira, e a divisão "
-              "inflaria as economias pequenas. Países sem nenhuma medida na base não aparecem (não são "
-              "tratados como zero; a escala logarítmica não comporta o zero). PIB per capita em PPC (PPPPC) e PIB em "
-              "PPC (PPPGDP, tamanho da bolha) de %s no WEO de set/2026, como no gráfico de referência. Os dois eixos "
-              "estão em escala logarítmica, e a reta é ajustada sobre o logaritmo das duas variáveis. BRICS + "
-              "Turquia: Brasil, Rússia, Índia, China, África do Sul, Egito, Etiópia, Irã, Emirados Árabes, Indonésia, "
-              "Arábia Saudita e Turquia. Regiões pela classificação do Banco Mundial."
-              % (ano_pi0, ano_pi1, br(pct_esp, 0), br(n_conj, 0), br(n_bloco, 0), y_pib)),
+        nota=("Medidas anunciadas de %s a %s e classificadas como política industrial por Juhász, Lane, Oehlsen e "
+              "Pérez (2025), a partir do Global Trade Alert. A versão padrão conta só as medidas gerais (programas e "
+              "regras) e exclui as operações para uma empresa específica (%s%% do total), que inflam países que "
+              "publicam cada empréstimo, como o BNDES. Medidas conjuntas de vários países e de blocos ficam fora. É o "
+              "número de medidas, não o valor gasto, e a cobertura é maior nas economias grandes; países sem medidas "
+              "não aparecem. PIB per capita e PIB em PPC de %s (FMI). Eixos em escala logarítmica. O BRICS inclui a "
+              "Arábia Saudita."
+              % (ano_pi0, ano_pi1, br(pct_esp, 0), y_pib)),
         fonte="Juhász, Lane, Oehlsen e Pérez (2025), Global Trade Alert, FMI (World Economic Outlook) e FtM",
         pontoPadrao=dict(cor=CINZA, opacidade=0.55),
         regioes=REGIOES_DISP + [dict(id="brics", rot="BRICS + Turquia")],
