@@ -120,6 +120,10 @@ REGIOES_DISP = [
 IBGE_FTP = "https://ftp.ibge.gov.br/Contas_Nacionais/Sistema_de_Contas_Nacionais/"
 IBGE_TAB05 = IBGE_FTP + "2024/tabelas_ods/sinoticas/tab05.ods"
 IBGE_CEI = IBGE_FTP + "2021/tabelas_ods/contas_economicas_integradas/contas_economicas_integradas_2000a2021.zip"
+# Conta Intermediária de Governo (CIG) do IBGE: investimento do governo geral (P.51) até o ano mais recente,
+# montado a partir dos registros fiscais; mede menos que as Contas Nacionais e por isso entra encadeada
+IBGE_CIG = "https://ftp.ibge.gov.br/Contas_Nacionais/Financas_Publicas_e_Conta_Intermediaria_de_Governo/%s/CIG_%s.ods"
+CIG_INI = 2016
 # Política industrial: Juhász, Lane, Oehlsen e Pérez (2025), "Measuring Industrial Policy: A Text-Based
 # Approach", medidas do Global Trade Alert classificadas por um modelo BERT (D_IP_bert_3 = 1).
 JLOP = "https://raw.githubusercontent.com/industrialpolicygroup/IndustrialPolicyData/main/data/JLOP_2025.xlsx"
@@ -409,6 +413,23 @@ def carregar_ibge_br():
     return out
 
 
+def carregar_cig():
+    """{ano: investimento do governo geral (P.51) em R$} da Conta Intermediária de Governo, de CIG_INI ao último."""
+    out, ano = {}, CIG_INI
+    while True:
+        try:
+            conteudo = baixar(IBGE_CIG % (ano, ano), tentativas=2)
+        except RuntimeError:
+            break
+        vals = [float(l[1]) for nome, ls in ler_ods(conteudo).items() if nome not in ("linhas", "setores")
+                for l in ls if len(l) > 6 and l[5] == "P.51" and l[1] not in (None, "")]
+        conferir(len(vals) >= 1, "CIG %d sem a linha P.51" % ano)
+        out[str(ano)] = vals[0] * 1e6
+        ano += 1
+    conferir(len(out) >= 8, "CIG com poucos anos (%d)" % len(out))
+    return out
+
+
 def politica_industrial():
     """{iso3: número de medidas de política industrial, 2010 a 2022} e o total de linhas IP conferido."""
     linhas = ler_xlsx(baixar(JLOP))
@@ -555,9 +576,10 @@ def historico(gasto):
 
     # Brasil: completa a OCDE com o IBGE (mesma fonte), depois de conferir os anos em comum
     ibge = carregar_ibge_br()
-    completados = {}
+    completados, ultimo_ocde = {}, {}
     for t in ("P3", "P51G"):
         serie = ocde.setdefault(("BRA", t), {})
+        ultimo_ocde[t] = max(serie, key=int)
         comuns = [y for y in ibge[t] if y in serie]
         conferir(len(comuns) >= 15, "IBGE e OCDE com poucos anos em comum em %s" % t)
         for y in comuns:
@@ -583,10 +605,28 @@ def historico(gasto):
                          % (nome, y, v, cons_wb[c][y]))
         conferir(c in cons and c in inv, "OCDE sem consumo ou investimento de %s" % nome)
 
-    def linhas(dic):
-        return [dict(nome=n, cor=COR_HIST[c], largura=5.0 if c == "BRA" else 4.0, rotulo=True,
+    def linhas(dic, rotulo_br=True):
+        return [dict(nome=n, cor=COR_HIST[c], largura=5.0 if c == "BRA" else 4.0, rotulo=rotulo_br or c != "BRA",
                      dados=[["%s-01" % y, round(dic[c][y], 2)] for y in sorted(dic[c], key=int)])
                 for c, n in HIST if c in dic]
+
+    # Brasil depois do último ano das Contas Nacionais: CIG encadeada ao nível das Contas Nacionais. A CIG mede
+    # menos investimento; a razão CIG / Contas Nacionais nos anos em comum mostra se a diferença é estável.
+    cig = carregar_cig()
+    base = max(inv["BRA"], key=int)
+    razoes = {y: cig[y] / ocde[("BRA", "P51G")][y] for y in cig if y in ocde[("BRA", "P51G")]}
+    conferir(base in razoes and len(razoes) >= 5, "CIG sem anos em comum com as Contas Nacionais")
+    conferir(all(0.65 <= v <= 0.9 for v in razoes.values()), "razão CIG / Contas Nacionais fora do esperado: %s" % razoes)
+    cig_pib = {y: cig[y] / pib["BRA"][y] * 100 for y in cig if y in pib.get("BRA", {})}
+    anos_cig = sorted((y for y in cig_pib if int(y) >= int(base)), key=int)
+    conferir(len(anos_cig) >= 2, "CIG sem anos depois de %s" % base)
+    inv_br_ext = {y: inv["BRA"][base] * cig_pib[y] / cig_pib[base] for y in anos_cig}
+    print("  CIG / Contas Nacionais, investimento do governo, %s a %s: %s; encadeada a partir de %s (%.2f%%): %s"
+          % (min(razoes), max(razoes), ", ".join("%s %.2f" % (y, razoes[y]) for y in sorted(razoes)), base,
+             inv["BRA"][base], ", ".join("%s %.2f%%" % (y, inv_br_ext[y]) for y in anos_cig[1:])))
+    serie_br_ext = dict(nome="Brasil (IBGE, CIG encadeada)", cor=COR_HIST["BRA"], largura=5.0, legenda=False,
+                        rotulo=True, traco="pontilhado",
+                        dados=[["%s-01" % y, round(inv_br_ext[y], 2)] for y in anos_cig])
     g_ci = dict(
         id="gasto-publico-consumo-investimento",
         titulo="Consumo e investimento do governo geral em % do PIB",
@@ -598,12 +638,18 @@ def historico(gasto):
               "capital público, menos o que o governo vende, mais os bens e serviços que entrega às famílias (como "
               "remédios e serviços de saúde comprados do setor privado). Investimento (P51G): obras, equipamentos e "
               "softwares do governo geral. Os dois em moeda local, divididos pelo PIB nominal do Banco Mundial. Na "
-              "China, as contas da OCDE vão até 2023. No Brasil, a OCDE foi completada com as Contas Nacionais do "
-              "IBGE, a mesma fonte e idênticas a ela nos anos em comum: o consumo até %s e o investimento até %s, "
-              "último ano das Contas Econômicas Integradas publicadas."
-              % (max(cons["BRA"], key=int), max(inv["BRA"], key=int))),
+              "China, as contas da OCDE vão até 2023. No Brasil, a série é a da OCDE até %s no consumo e até %s no "
+              "investimento, e os anos seguintes vêm das Contas Nacionais do IBGE, a fonte que a OCDE usa (as duas "
+              "são idênticas nos anos em comum): o consumo até %s e o investimento até %s, último ano das Contas "
+              "Econômicas Integradas publicadas. Linha pontilhada do Brasil, de %s a %s: "
+              "variação do investimento na Conta Intermediária de Governo do IBGE, aplicada ao nível das Contas "
+              "Nacionais de %s; a CIG, montada a partir dos registros fiscais, mede de %s%% a %s%% menos "
+              "investimento que as Contas Nacionais nos anos em comum (%s a %s)."
+              % (ultimo_ocde["P3"], ultimo_ocde["P51G"], max(cons["BRA"], key=int), base, base, anos_cig[-1], base,
+                 br(100 * (1 - max(razoes.values())), 0), br(100 * (1 - min(razoes.values())), 0),
+                 min(razoes), max(razoes))),
         variantes=[dict(rot="Consumo do governo", series=linhas(cons)),
-                   dict(rot="Investimento do governo", series=linhas(inv))],
+                   dict(rot="Investimento do governo", series=linhas(inv, rotulo_br=False) + [serie_br_ext])],
     )
     g_ci["series"] = g_ci["variantes"][0]["series"]
 
