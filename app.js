@@ -1404,7 +1404,9 @@
   // vertical de y até ate (o resultado parcial e o que falta apurar). O ponto
   // com "destaque" sai maior, com o rótulo em negrito e a "nota" ao lado.
   // "eixoX": {log: true} põe o eixo X em escala logarítmica (marcas 1, 2 e 5
-  // vezes potências de 10) e a reta passa a ser y = a + b·log10(x). "raio" num
+  // vezes potências de 10) e a reta passa a ser y = a + b·log10(x). "eixoY":
+  // {log: true} faz o mesmo no eixo Y, e a reta vira log10(y) = a + b·x (ou
+  // b·log10(x), com os dois eixos em log). "raio" num
   // ponto multiplica o tamanho da bolinha (ex.: pela população) e
   // "opacidade" deixa as bolinhas grandes sem esconder as de baixo.
   // ---------- simulador de valuation (tipo "simulador") ----------
@@ -1583,15 +1585,16 @@
       if (autoRot && !q.rot && q.n) q.rot = q.n;
       return q;
     });
-    var logX = !!(g.eixoX || {}).log;
+    var logX = !!(g.eixoX || {}).log, logY = !!(g.eixoY || {}).log;
     var tx = function (v) { return logX ? Math.log(v) / Math.LN10 : v; };
+    var ty = function (v) { return logY ? Math.log(v) / Math.LN10 : v; };
     var reta = null, rVal = null;
     if (pts.length >= 3) {
       var n = pts.length, sx = 0, sy = 0;
-      pts.forEach(function (p) { sx += tx(p.x); sy += p.y; });
+      pts.forEach(function (p) { sx += tx(p.x); sy += ty(p.y); });
       var mx = sx / n, my = sy / n, sxx = 0, syy = 0, sxy = 0;
       pts.forEach(function (p) {
-        var dx = tx(p.x) - mx, dy = p.y - my;
+        var dx = tx(p.x) - mx, dy = ty(p.y) - my;
         sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
       });
       if (sxx > 0 && syy > 0) {
@@ -1637,7 +1640,8 @@
     var Fx = UNIDADES[(g.eixoX || {}).unidade] || UNIDADES.n, Fy = UNIDADES[(g.eixoY || {}).unidade] || UNIDADES.n;
     var svg = svgNovo(g, L), pts = (g.pontos || []).map(function (p) { return Object.assign({}, g.pontoPadrao || {}, p); });
     var logX = !!(g.eixoX || {}).log, tx = function (v) { return logX ? Math.log(v) / Math.LN10 : v; };
-    var yReta = function (r, x) { return r.a + r.b * tx(x); };
+    var logY = !!(g.eixoY || {}).log, ty = function (v) { return logY ? Math.log(v) / Math.LN10 : v; };
+    var yReta = function (r, x) { var v = r.a + r.b * tx(x); return logY ? Math.pow(10, v) : v; };
     var itensLeg = (g.legenda || []).map(function (it) {
       return it.cor && it.cor.indexOf("linha:") === 0 ? { rot: it.rot, cor: "nenhuma", linha: it.cor.slice(6) } : it;
     });
@@ -1645,33 +1649,36 @@
     var xs = pts.map(function (p) { return p.x; }), ys = [];
     pts.forEach(function (p) { ys.push(p.y); if (p.ate !== undefined) ys.push(p.ate); });
     if (g.reta) { ys.push(yReta(g.reta, g.reta.de), yReta(g.reta, g.reta.ate)); }
-    var ex;
-    if (logX) {
-      var lo = g.eixoX.min !== undefined ? g.eixoX.min : Math.min.apply(null, xs) / 1.15;
-      var hi = g.eixoX.max !== undefined ? g.eixoX.max : Math.max.apply(null, xs) * 1.15, tk = [];
+    // escala log: marcas 1, 2 e 5 vezes potências de 10 (ou mais densas, se a faixa for curta)
+    function escalaLog(vals, eixo) {
+      var lo = eixo.min !== undefined ? eixo.min : Math.min.apply(null, vals) / 1.15;
+      var hi = eixo.max !== undefined ? eixo.max : Math.max.apply(null, vals) * 1.15;
+      var l10 = function (v) { return Math.log(v) / Math.LN10; };
       function ticksLog(mults) {
         var out = [];
-        for (var e10 = Math.floor(tx(lo)); e10 <= Math.ceil(tx(hi)); e10++) {
-          mults.forEach(function (d) { var t = d * Math.pow(10, e10); if (t >= lo && t <= hi) out.push(t); });
+        for (var e10 = Math.floor(l10(lo)); e10 <= Math.ceil(l10(hi)); e10++) {
+          mults.forEach(function (d) { var t = +(d * Math.pow(10, e10)).toPrecision(6); if (t >= lo && t <= hi) out.push(t); });
         }
         return out;
       }
-      tk = ticksLog([1, 2, 5]);
+      var tk = ticksLog([1, 2, 5]);
       if (tk.length < 3) tk = ticksLog([1, 1.5, 2, 3, 5, 7]);
-      ex = { min: tx(lo), max: tx(hi), passo: 1, ticks: tk };
-    } else {
-      ex = escalaY(Math.min.apply(null, xs), Math.max.apply(null, xs), Object.assign({ zero: false }, g.eixoX));
+      return { min: l10(lo), max: l10(hi), passo: 1, ticks: tk };
     }
-    var ey = escalaY(Math.min.apply(null, ys.concat([0])), Math.max.apply(null, ys.concat([0])), Object.assign({ zero: false }, g.eixoY));
+    var ex = logX ? escalaLog(xs, g.eixoX)
+      : escalaY(Math.min.apply(null, xs), Math.max.apply(null, xs), Object.assign({ zero: false }, g.eixoX));
+    var ey = logY ? escalaLog(ys.filter(function (v) { return v > 0; }), g.eixoY)
+      : escalaY(Math.min.apply(null, ys.concat([0])), Math.max.apply(null, ys.concat([0])), Object.assign({ zero: false }, g.eixoY));
     var fs = L.tick, tw = Math.max.apply(null, ey.ticks.map(function (t) { return largura(Fy.eixo(t, ey.passo), fs); }));
     var x0 = L.titulo.x + fs * 1.6 + tw + 14, x1 = L.W - L.titulo.x - 20;
     var y0 = yLeg + L.legenda.fs * 1.6, y1 = L.fonte.y - L.fonte.fs * 2 - fs * 3.2;
     var X = function (v) { return x0 + (tx(v) - ex.min) / (ex.max - ex.min) * (x1 - x0); };
-    var Y = function (v) { return y1 - (v - ey.min) / (ey.max - ey.min) * (y1 - y0); };
+    var Y = function (v) { return y1 - (ty(v) - ey.min) / (ey.max - ey.min) * (y1 - y0); };
     // grade e eixos
     ey.ticks.forEach(function (t) {
-      svg.appendChild(el("line", { x1: x0, x2: x1, y1: Y(t), y2: Y(t), stroke: t === 0 ? (pal.zero || pal.texto) : pal.grade,
-                                   "stroke-width": t === 0 ? 1.5 : 1 }));
+      var ehZeroY = !logY && t === 0;
+      svg.appendChild(el("line", { x1: x0, x2: x1, y1: Y(t), y2: Y(t), stroke: ehZeroY ? (pal.zero || pal.texto) : pal.grade,
+                                   "stroke-width": ehZeroY ? 1.5 : 1 }));
       svg.appendChild(texto(Fy.eixo(t, ey.passo), { x: x0 - 12, y: Y(t), "font-size": fs, fill: pal.texto,
                                                      "text-anchor": "end", "dominant-baseline": "central" }));
     });

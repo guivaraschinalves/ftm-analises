@@ -627,9 +627,10 @@ def aposentadorias():
     return [g_rank, g_paises, g_medias]
 
 
-def ols_xy(xs, ys, log_x=True):
-    """Mínimos quadrados de y sobre x (ou log10(x)): (a, b, r, ep_b)."""
+def ols_xy(xs, ys, log_x=True, log_y=False):
+    """Mínimos quadrados de y (ou log10(y)) sobre x (ou log10(x)): (a, b, r, ep_b)."""
     tx = [math.log10(x) if log_x else x for x in xs]
+    ys = [math.log10(y) if log_y else y for y in ys]
     n = len(tx)
     mx, my = sum(tx) / n, sum(ys) / n
     sxx = sum((x - mx) ** 2 for x in tx)
@@ -731,7 +732,8 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
             p["rot"] = NOMES[c]
         return p
 
-    def montar_variante_anual(rot, serie_y, anos_v, ano_padrao, filtro, rot_y, zero_y=True, fixar_y=True, titulo_v=None, imprime_tag=""):
+    def montar_variante_anual(rot, serie_y, anos_v, ano_padrao, filtro, rot_y, zero_y=True, fixar_y=True, titulo_v=None,
+                              imprime_tag="", log_y=False, nota_fn=None, extra_fn=None, unid="% do PIB"):
         def paises_em(ano):
             return sorted(c for c in serie_y if ano in serie_y[c] and ano in ppc.get(c, {})
                           and ano in pop.get(c, {}) and ano in pppgdp.get(c, {}) and c in NOMES and filtro(c, ano))
@@ -742,13 +744,16 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
                      "%s: amostra pequena em %s (%d países)" % (imprime_tag or rot, ano, len(lista)))
             xs = [ppc[c][ano] for c in lista]
             ys = [serie_y[c][ano] for c in lista]
-            a, b, r, ep_b = ols_xy(xs, ys, log_x=True)
+            a, b, r, ep_b = ols_xy(xs, ys, log_x=True, log_y=log_y)
             if imprime_tag and ano == ano_padrao:
                 bx, by = ppc[DESTAQUE][ano], serie_y[DESTAQUE][ano]
                 n_latam = sum(1 for c in lista if reg[c] == "latam")
-                print("  %s (%s, %d países, %d Latam): r = %+.2f; Brasil %.2f%% contra %.2f%% da reta"
-                      % (imprime_tag, ano, len(lista), n_latam, r, by, a + b * math.log10(bx)))
-            pontos = [ponto_meta(c, ano, round(ppc[c][ano], 0), round(serie_y[c][ano], 2))
+                na_reta = a + b * math.log10(bx)
+                print("  %s (%s, %d países, %d Latam): r = %+.2f; Brasil %.2f%s contra %.2f%s da reta"
+                      % (imprime_tag, ano, len(lista), n_latam, r, by, unid, 10 ** na_reta if log_y else na_reta, unid))
+            pontos = [ponto_meta(c, ano, round(ppc[c][ano], 0), round(serie_y[c][ano], 2),
+                                 nota_br=nota_fn(serie_y[c][ano]) if nota_fn else None,
+                                 extra=extra_fn(c, ano) if extra_fn else None)
                       for c in sorted(lista, key=lambda k: -pppgdp[k][ano])]
             pontos.sort(key=lambda q: 1 if q.get("destaque") else 0)
             quadros[ano] = dict(
@@ -763,7 +768,10 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         y_min = min(todos_y)
         passo_teto = 5 if y_max <= 30 else 10
         eixo_y = dict(unidade="pct1", rot=rot_y, zero=zero_y)
-        if fixar_y:
+        if log_y:
+            conferir(y_min > 0, "%s: escala log no eixo Y com valor <= 0 (%.3f)" % (rot, y_min))
+            eixo_y.update(log=True, zero=False)
+        elif fixar_y:
             eixo_y["max"] = passo_teto * math.ceil(y_max / passo_teto)
             if y_min < 0:
                 eixo_y["zero"] = False
@@ -872,8 +880,8 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         inv_med = {c: sum(serie_inv[c][y] for y in yrs_inv) / 10.0 for c in lista}
         cresc = {c: (ngdprppppc[c][ano_fim] / ngdprppppc[c][ano_base] - 1.0) * 100.0 for c in lista}
         cagr = {c: ((ngdprppppc[c][ano_fim] / ngdprppppc[c][ano_base]) ** 0.1 - 1.0) * 100.0 for c in lista}
-        xs = [inv_med[c] for c in lista]
-        ys = [cresc[c] for c in lista]
+        xs = [cresc[c] for c in lista]
+        ys = [inv_med[c] for c in lista]
         a, b, r, ep_b = ols_xy(xs, ys, log_x=False)
         if imprime_tag:
             n_latam = sum(1 for c in lista if reg[c] == "latam")
@@ -885,7 +893,7 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
             cr_fmt = ("%s%s%%" % ("+" if cresc[c] > 0 else "", br(cresc[c]))).replace("-", "−")
             nota_br = "%s%% do PIB; %s" % (br(inv_med[c]), cr_fmt) if c == DESTAQUE else None
             pontos.append(ponto_meta(
-                c, ano_fim, round(inv_med[c], 2), round(cresc[c], 1),
+                c, ano_fim, round(cresc[c], 1), round(inv_med[c], 2),
                 nota_br=nota_br, extra=dict(cagr=round(cagr[c], 2)),
             ))
         pontos.sort(key=lambda q: 1 if q.get("destaque") else 0)
@@ -894,11 +902,11 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
             legenda=[dict(rot="Brasil", cor=VERMELHO), dict(rot="Demais países (%d)" % (len(lista) - 1), cor=CINZA),
                      dict(rot="Tendência linear (r = %s)" % br(r, 2).replace("-", "−"), cor="linha:" + BRANCO)],
             pontos=pontos,
-            reta=dict(a=round(a, 4), b=round(b, 4), de=round(min(xs), 2), ate=round(max(xs), 2), cor=BRANCO),
+            reta=dict(a=round(a, 4), b=round(b, 4), de=round(min(xs), 1), ate=round(max(xs), 1), cor=BRANCO),
             eixoX=dict(unidade="pct1", log=False,
-                       rot="Investimento público, média de 10 anos (%s a %s, %% do PIB)" % (yrs_inv[0], ano_fim)),
-            eixoY=dict(unidade="pct1",
                        rot="Crescimento real do PIB per capita em 10 anos (%s a %s, %%)" % (ano_base, ano_fim)),
+            eixoY=dict(unidade="pct1",
+                       rot="Investimento público, média de 10 anos (%s a %s, %% do PIB)" % (yrs_inv[0], ano_fim)),
         )
 
     vc1 = variante_10a("FMI GFS, 2014 a 2023 (≥ 1 milhão hab.)", nnfag, "2023",
@@ -912,9 +920,9 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         tipo="dispersao",
         titulo="Investimento público (média de 10 anos) vs crescimento do PIB per capita em 10 anos",
         subtitulo="Média do investimento público (% do PIB) e variação real acumulada do PIB per capita; bolha pelo PIB",
-        nota=("Eixo horizontal: média aritmética de 10 anos do investimento bruto do governo geral em % do PIB, "
+        nota=("Eixo vertical: média aritmética de 10 anos do investimento bruto do governo geral em % do PIB, "
               "exigindo todos os 10 anos completos (2014 a 2023 no GFS, NNFAG_A_T; 2010 a 2019 no ICSD, P51G_S13). "
-              "Eixo vertical: variação real acumulada do PIB per capita em 10 anos (NGDPRPPPPC do FMI WEO, em dólares "
+              "Eixo horizontal: variação real acumulada do PIB per capita em 10 anos (NGDPRPPPPC do FMI WEO, em dólares "
               "internacionais constantes; 2013 a 2023 no GFS e 2009 a 2019 no ICSD, conferida contra a variação em "
               "moeda local constante NGDPRPC). Ambos os eixos ficam em escala linear por haver valores negativos de "
               "crescimento e, no GFS, de investimento líquido de vendas de terras em Singapura. Reta por mínimos "
@@ -922,15 +930,101 @@ def dispersoes_extras(ppc, ngdprppppc, ngdprpc, pop, pppgdp, reg, ref_pib):
         fonte="FMI (GFS, ICSD e World Economic Outlook) e FtM",
         pontoPadrao=dict(cor=CINZA, opacidade=0.55),
         regioes=REGIOES_DISP,
-        dicaModelo=["{n}", "Investimento público (média 10 anos): {x:1}% do PIB",
-                    "Cresc. real do PIB per capita (10 anos): {y:1}% ({cagr:1}% ao ano)",
+        dicaModelo=["{n}", "Investimento público (média 10 anos): {y:1}% do PIB",
+                    "Cresc. real do PIB per capita (10 anos): {x:1}% ({cagr:1}% ao ano)",
                     "PIB (PPC): US$ {pib:0} bilhões", "População: {pop:1} milhões"],
         variantes=[vc1, vc2, vc3, vc4],
     )
     for k in ("legenda", "eixoX", "eixoY", "pontos", "reta"):
         g_inv10[k] = vc1[k]
 
-    return [g_social, g_inv, g_inv10]
+    # Gráfico D: razão investimento público / privado vs PIB per capita (FMI ICSD, 2001 a 2019)
+    # Preços correntes: FBCF do governo geral (P51G_S13) e do setor privado (P51G_PS) em moeda local.
+    g_v = icsd_serie("P51G_S13_V_XDC", ANO_ICSD_INI)
+    p_v = icsd_serie("P51G_PS_V_XDC", ANO_ICSD_INI)
+    p_q = icsd_serie("P51G_PS_Q_POGDP_PT", ANO_ICSD_INI)
+    pib_v = icsd_serie("B1GQ_V_XDC", ANO_ICSD_INI)
+    wb_fbcf = {}
+    for r_wb in json.loads(baixar("https://api.worldbank.org/v2/country/all/indicator/NE.GDI.FTOT.ZS"
+                                  "?date=%s:%s&format=json&per_page=20000" % (ANO_ICSD_INI, ANO_ICSD_FIM)))[1]:
+        if r_wb["value"] is not None:
+            wb_fbcf.setdefault(r_wb["countryiso3code"], {})[r_wb["date"]] = float(r_wb["value"])
+    razao, pub_pib, priv_pib = {}, {}, {}
+    n_conf_q, difs_wb = 0, []
+    for c in g_v:
+        for y in anos_icsd:
+            if y not in g_v[c] or y not in p_v.get(c, {}) or p_v[c][y] <= 0 or g_v[c][y] <= 0:
+                continue
+            rz = g_v[c][y] / p_v[c][y] * 100
+            razao.setdefault(c, {})[y] = rz
+            # a razão em preços correntes tem de bater com a razão das participações em preços constantes
+            if y in icsd.get(c, {}) and y in p_q.get(c, {}) and p_q[c][y] > 0:
+                rq = icsd[c][y] / p_q[c][y] * 100
+                conferir(abs(rz / rq - 1) <= 0.001, "ICSD razão pub/priv corrente != constante em %s %s (%.3f x %.3f)"
+                         % (c, y, rz, rq))
+                n_conf_q += 1
+            if y in pib_v.get(c, {}) and pib_v[c][y] > 0:
+                pub_pib.setdefault(c, {})[y] = g_v[c][y] / pib_v[c][y] * 100
+                priv_pib.setdefault(c, {})[y] = p_v[c][y] / pib_v[c][y] * 100
+                if y in wb_fbcf.get(c, {}):
+                    difs_wb.append(pub_pib[c][y] + priv_pib[c][y] - wb_fbcf[c][y])
+    difs_wb.sort()
+    med_wb = difs_wb[len(difs_wb) // 2]
+    med_abs_wb = sorted(abs(d) for d in difs_wb)[len(difs_wb) // 2]
+    conferir(n_conf_q >= 2000, "conferência insuficiente da razão pub/priv (%d pares)" % n_conf_q)
+    conferir(len(difs_wb) >= 2000 and abs(med_wb) <= 0.5 and med_abs_wb <= 1.0,
+             "público + privado do ICSD não bate com a FBCF do Banco Mundial (mediana %.2f, |mediana| %.2f, %d pares)"
+             % (med_wb, med_abs_wb, len(difs_wb)))
+    print("  ICSD razão pub/priv conferida (%d pares corrente x constante); (pub+priv)/PIB - FBCF do Banco Mundial: "
+          "mediana %+.2f p.p., mediana absoluta %.2f p.p. (%d pares); Brasil %s: %.1f%%"
+          % (n_conf_q, med_wb, med_abs_wb, len(difs_wb), ANO_ICSD_FIM, razao[DESTAQUE][ANO_ICSD_FIM]))
+
+    def extra_razao(c, ano):
+        e = {}
+        if ano in pub_pib.get(c, {}):
+            e.update(gpib=round(pub_pib[c][ano], 1), ppib=round(priv_pib[c][ano], 1))
+        return e
+
+    rot_y_razao = "Investimento público em % do privado (escala logarítmica)"
+    tit_razao = "Investimento público em %% do privado vs PIB per capita, %s" % ANO_ICSD_FIM
+    nota_razao = lambda v: "%s%% do privado" % br(v)
+    vr1 = montar_variante_anual(
+        "Países com 1 milhão de habitantes ou mais", razao, anos_icsd, ANO_ICSD_FIM,
+        lambda c, a: pop[c][a] >= 1e6, rot_y_razao, zero_y=False, fixar_y=False, log_y=True,
+        nota_fn=nota_razao, extra_fn=extra_razao, unid="% do privado", imprime_tag="Razão pub/priv ICSD (≥1M)")
+    vr2 = montar_variante_anual(
+        "Todos os países (inclui microestados)", razao, anos_icsd, ANO_ICSD_FIM,
+        lambda c, a: True, rot_y_razao, zero_y=False, fixar_y=False, log_y=True,
+        nota_fn=nota_razao, extra_fn=extra_razao, unid="% do privado")
+    g_razao = dict(
+        id="investimento-publico-privado-pib-per-capita",
+        tipo="dispersao",
+        titulo=tit_razao,
+        subtitulo="Investimento do governo geral em % do investimento privado e PIB per capita em PPC; bolha pelo PIB",
+        nota=("Razão entre a formação bruta de capital fixo do governo geral (P51G_S13) e a do setor privado (P51G_PS) "
+              "no Investment and Capital Stock Dataset (ICSD) do FMI, em preços correntes e moeda local: 100%% quer dizer "
+              "que o governo investe tanto quanto o setor privado; 20%%, que investe 20 para cada 100 do privado. No ICSD, "
+              "o setor privado é o investimento total menos o do governo geral, então inclui as empresas estatais; "
+              "público + privado bate com a formação bruta de capital fixo do Banco Mundial (diferença absoluta mediana de "
+              "%s p.p. do PIB). A série oficial termina em %s. Os dois eixos estão em escala logarítmica: o PIB per capita "
+              "vai de cerca de US$ 1 mil a mais de US$ 100 mil, e a razão vai de cerca de 5%% a centenas de por cento "
+              "(acima de 100%% em países com setor privado pequeno ou dados atípicos, como a Venezuela). A reta é "
+              "ajustada sobre o logaritmo das duas variáveis. Na caixa, as participações no PIB estão em preços correntes "
+              "(podem diferir um pouco das do gráfico de investimento público, em preços de 2017). Regiões pela "
+              "classificação do Banco Mundial."
+              % (br(med_abs_wb, 1), ANO_ICSD_FIM)),
+        fonte="FMI (ICSD e World Economic Outlook), Banco Mundial e FtM",
+        pontoPadrao=dict(cor=CINZA, opacidade=0.55),
+        regioes=REGIOES_DISP,
+        dicaModelo=["{n}", "Investimento público: {y:1}% do privado",
+                    "Público: {gpib:1}% do PIB; privado: {ppib:1}% do PIB", "PIB per capita (PPC): US$ {x:0}",
+                    "PIB (PPC): US$ {pib:0} bilhões", "População: {pop:1} milhões"],
+        variantes=[vr1, vr2],
+    )
+    for k in ("legenda", "eixoX", "eixoY", "pontos", "reta"):
+        g_razao[k] = vr1[k]
+
+    return [g_social, g_inv, g_inv10, g_razao]
 
 
 def main():
