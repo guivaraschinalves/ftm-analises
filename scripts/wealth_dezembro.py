@@ -1,0 +1,871 @@
+#!/usr/bin/env python3
+"""
+Monta dados/relatorio-wealth-2026-12.json, o Relatório Wealth/FtM de Dezembro
+(por enquanto, só a parte dos EUA), na ordem pedida por ele em 03/12/2026:
+ata do Fed, atividade, emprego, inflação, mercado de crédito (Treasuries e, por
+último, IA), mercado de ações, ouro e petróleo.
+
+Uso:
+    python3 scripts/wealth_dezembro.py
+
+Só biblioteca padrão. Rodado à mão. A maior parte dos gráficos reaproveita as
+funções do Relatório de Novembro (cenario_novembro), da análise do FOMC
+(cenario_fomc) e da Missão Global Miami (missao_miami), rodadas de novo com o
+dado de hoje. O texto e os comentários ficam em textos/relatorio-wealth-2026-12.md
+e textos/comentarios/relatorio-wealth-2026-12.md (aplicar_texto, no fim).
+
+DE ONDE VEM O QUE É NOVO AQUI
+
+  - Ata do FOMC de 27-28/10/2026 (federalreserve.gov): os trechos são
+    conferidos palavra por palavra contra a página do Fed; se algum sumir, o
+    script para.
+  - FedWatch: a tabela das próximas reuniões é a do CME, copiada à mão (o CME
+    bloqueia acesso automático). O histórico da reunião de dezembro é
+    calculado aqui pelo método do CME, com os futuros de fed funds de novembro
+    (ZQX26, sem reunião no mês: dá a taxa de partida) e de dezembro (ZQZ26), do
+    Yahoo Finance. Conferência: o último dia e os de 1 semana e 1 mês antes
+    contra os números que o próprio CME mostra (até 3 p.p.).
+  - Curva do Tesouro: arquivo diário do Tesouro dos EUA (cenario_fomc).
+  - CAPE: planilha do Robert Shiller (shillerdata.com), pelo projeto local
+    pe-eua (dados/sp500_pl.csv). O multpl.com, que ele usa, publica a mesma
+    série, mas recusa conexão daqui.
+  - Expectativa de lucro: FactSet Earnings Insight semanal, pelo projeto local
+    pe-eua (dados/factset_semanal.json, montado por factset_semanal.py).
+  - Emissão de ações: Federal Reserve (Equity Issuance and Retirement, emissão
+    bruta trimestral de empresas americanas) sobre o M2 (FRED M2SL, média do
+    trimestre). É a série por trás do gráfico do WSJ (Capital Economics).
+  - Nvidia: fechamento diário da API da Nasdaq, conferido contra o Yahoo.
+  - Volatilidade realizada: S&P 500 e Nasdaq Composite do Yahoo desde 1990
+    (fechamento), conferidos contra o FRED; percentil sobre os dias fora de
+    recessão (USREC, NBER).
+  - Ouro: futuro do Comex (GC=F, Yahoo), conferido contra a média mensal do
+    Banco Mundial (a do gave.py). DXY: ICE (DX-Y.NYB, Yahoo).
+  - Brent: FRED (DCOILBRENTEU). Ormuz: FMI PortWatch (travessias diárias).
+"""
+import csv
+import datetime
+import io
+import json
+import math
+import os
+import re
+import statistics
+import time
+import sys
+import urllib.request
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, "scripts"))
+import cenario_fomc as cf                                     # noqa: E402
+import cenario_novembro as cn                                 # noqa: E402
+import missao_miami as mm                                     # noqa: E402
+
+NOME = "relatorio-wealth-2026-12"
+SAIDA = os.path.join(RAIZ, "dados", NOME + ".json")
+ASSUNTO = "Relatório Wealth/FtM de Dezembro"
+GRUPO = "Análise de Cenário"
+PROJETOS = os.path.dirname(RAIZ)
+HOJE = datetime.date.today().isoformat()
+
+BRANCO, AZUL, VERMELHO, VERDE = "#FFFFFF", "#4F81BD", "#C0504D", "#9BBB59"
+AZUL_ESCURO, AZUL_CLARO, VINHO, CINZA = "#1F497D", "#8EB4E3", "#632523", "#8a8a86"
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
+serie, br, fred, desde = cf.serie, cf.br, cf.fred, cf.desde
+
+
+def rot_dia(d):
+    return "%s/%s/%s" % (d[8:10], d[5:7], d[:4])
+
+
+def ultimo_ate(s, d):
+    ks = [k for k in s if k <= d]
+    return s[max(ks)] if ks else None
+
+
+# ================================================================ dados de mercado
+
+_YAHOO = {}
+
+
+def yahoo(ticker, ini="2025-01-01"):
+    """{dia: fechamento}. O dia de hoje fica de fora: até o fechamento ele é intradia.
+    Baixa desde 1990 uma vez por ticker (o Yahoo devolve 429 se pedir muito) e corta aqui."""
+    if ticker not in _YAHOO:
+        p1 = int(datetime.datetime(1990, 1, 1, tzinfo=datetime.timezone.utc).timestamp())
+        url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=%d&period2=%d&interval=1d"
+               % (urllib.request.quote(ticker), p1, int(datetime.datetime.now().timestamp()) + 86400))
+        ultimo = None
+        for espera in (0, 20, 60, 120):
+            time.sleep(espera)
+            try:
+                _YAHOO[ticker] = json.loads(cf.baixar(url, headers={"User-Agent": "Mozilla/5.0"}, tentativas=1))
+                break
+            except RuntimeError as e:
+                ultimo = e
+        else:
+            raise ultimo
+    r = _YAHOO[ticker]["chart"]["result"][0]
+    out = {}
+    for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]):
+        if c is None:
+            continue
+        d = datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat()
+        if ini <= d < HOJE:
+            out[d] = c
+    if len(out) < 20:
+        raise RuntimeError("Yahoo %s: só %d pontos" % (ticker, len(out)))
+    return out
+
+
+def nasdaq_fechamentos(simbolo, ini):
+    url = ("https://api.nasdaq.com/api/quote/%s/historical?assetclass=stocks&fromdate=%s&todate=%s&limit=9999"
+           % (simbolo, ini, HOJE))
+    linhas = json.loads(cf.baixar(url, headers=UA))["data"]["tradesTable"]["rows"]
+    out = {}
+    for l in linhas:
+        m, d, a = l["date"].split("/")
+        k = "%s-%s-%s" % (a, m, d)
+        if k < HOJE:
+            out[k] = float(l["close"].replace("$", "").replace(",", ""))
+    return out
+
+
+def conferir(nome, a, b, tol_pct):
+    """Dois fornecedores da mesma série: aborta se algum dia em comum diferir mais que tol_pct %."""
+    comuns = sorted(set(a) & set(b))
+    if len(comuns) < 10:
+        raise RuntimeError("%s: só %d dias em comum entre as fontes" % (nome, len(comuns)))
+    pior = max(comuns, key=lambda k: abs(a[k] / b[k] - 1))
+    dif = 100 * abs(a[pior] / b[pior] - 1)
+    if dif > tol_pct:
+        raise RuntimeError("%s: as fontes diferem %.2f%% em %s (%.2f × %.2f)" % (nome, dif, pior, a[pior], b[pior]))
+    print("  %s: %d dias conferidos, maior diferença %.2f%% (%s)" % (nome, len(comuns), dif, pior))
+
+
+# ================================================================ 1. ata do Fed
+
+ATA_URL = "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm"
+# (tema, trecho em inglês, tradução); o trecho tem de estar na ata, palavra por palavra
+ATA = [
+    ("Próximos passos",
+     "almost all participants judged that, under their baseline outlooks for inflation and the labor market, further "
+     "action to raise the target range for the federal funds rate",
+     "quase todos os participantes avaliaram que, nos seus cenários-base de inflação e de mercado de trabalho, novas "
+     "altas da meta dos fed funds provavelmente seriam apropriadas"),
+    ("Alta maior em dezembro",
+     "A couple of participants noted that an increase of more than 25 basis points could warrant consideration at the "
+     "next meeting if incoming inflation data were unfavorable.",
+     "dois participantes disseram que uma alta de mais de 0,25 ponto poderia ser considerada na próxima reunião se a "
+     "inflação viesse ruim"),
+    ("Os votos pela alta",
+     "could have supported no change in the federal funds rate provided that it was clearly understood by market "
+     "participants that further tightening was likely",
+     "quem preferia subir os juros teria aceitado a manutenção, desde que o mercado entendesse que novas altas eram "
+     "prováveis"),
+    ("Inflação persistente",
+     "A few participants observed that inflation could prove more persistent than anticipated, in which case a shift "
+     "to a more restrictive policy stance could become necessary.",
+     "alguns participantes notaram que a inflação pode ser mais persistente do que o previsto, e aí uma política mais "
+     "restritiva seria necessária"),
+    ("Retorno da IA",
+     "almost all participants commented on risks associated with a scenario in which the returns on AI investment "
+     "turned out to be disappointing to investors",
+     "quase todos comentaram o risco de o retorno do investimento em IA decepcionar os investidores"),
+    ("Dívida da IA",
+     "Most participants observed that AI-related debt had grown rapidly and that much of this growth had taken place "
+     "through complex and opaque financing structures.",
+     "a maioria observou que a dívida ligada à IA cresceu rápido, boa parte em estruturas de financiamento complexas e "
+     "pouco transparentes"),
+    ("Investimento excessivo",
+     "Several participants also noted risks that the AI investment surge could be excessive, leading to "
+     "lower-than-expected returns",
+     "vários participantes viram o risco de o surto de investimento em IA ser excessivo e render menos que o esperado"),
+    ("Dívida pública",
+     "Some participants raised concerns about potential interactions among the level of government indebtedness, "
+     "rising long-term yields, and financial stability",
+     "alguns participantes se preocuparam com a interação entre a dívida do governo, a alta dos juros longos e a "
+     "estabilidade financeira"),
+]
+
+
+def grafico_ata():
+    import html as h
+    t = cf.baixar(ATA_URL, headers={"User-Agent": "Mozilla/5.0"}).decode("utf-8", "ignore")
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", "", t, flags=re.S)
+    t = re.sub(r"\s+", " ", h.unescape(re.sub(r"<[^>]+>", " ", t)))
+    for tema, trecho, _ in ATA:
+        if trecho not in t:
+            raise RuntimeError("ata do FOMC: o trecho de '%s' não está na página do Fed" % tema)
+    print("  ata do FOMC: %d trechos conferidos na página do Fed" % len(ATA))
+    return dict(id="fed-ata-trechos", painel="lista", umaColuna=True, cor=AZUL,
+                titulo="Ata da reunião do FOMC de 27 e 28/10/2026: trechos",
+                subtitulo="Publicada em 18/11/2026; trecho original e tradução",
+                fonte="Federal Reserve (minutes of the FOMC, October 27-28, 2026)",
+                link=ATA_URL, rotuloLink="Ler a ata",
+                itens=[dict(t=tema, d="“%s” (%s)" % (trecho, trad)) for tema, trecho, trad in ATA])
+
+
+# CME FedWatch, copiado à mão da página do CME em 03/12/2026 ("data as of 3 Dec 2026
+# 02:36:40 CT"): probabilidades condicionais de cada intervalo depois de cada reunião.
+# Trocar a cada consulta.
+FEDWATCH_DATA = "03/12/2026"
+FEDWATCH_FAIXAS = [375, 400, 425, 450, 475, 500, 525, 550]
+FEDWATCH = [("09/12/2026", [0.0, 91.5, 8.5, 0.0, 0.0, 0.0, 0.0, 0.0]),
+            ("27/01/2027", [0.0, 24.3, 69.5, 6.3, 0.0, 0.0, 0.0, 0.0]),
+            ("17/03/2027", [0.0, 6.4, 36.2, 52.8, 4.6, 0.0, 0.0, 0.0]),
+            ("28/04/2027", [0.0, 4.1, 25.4, 46.7, 22.2, 1.7, 0.0, 0.0]),
+            ("09/06/2027", [0.0, 2.5, 16.9, 38.2, 31.9, 9.8, 0.7, 0.0]),
+            ("28/07/2027", [0.0, 2.2, 15.1, 35.6, 32.7, 12.5, 1.8, 0.1]),
+            ("15/09/2027", [0.0, 2.0, 14.0, 33.8, 33.0, 14.3, 2.8, 0.2]),
+            ("17/11/2027", [0.3, 3.9, 17.2, 33.6, 30.0, 12.5, 2.3, 0.2])]
+# o que o CME mostra para a reunião de 9/12 (sem mudança, +0,25, +0,50), em datas passadas
+FEDWATCH_HISTORICO = {"2026-12-02": (0.0, 92.5, 7.5), "2026-11-25": (3.0, 97.0, 0.0),
+                      "2026-11-03": (22.6, 77.4, 0.0)}
+
+
+def tabela_fedwatch():
+    for data, ps in FEDWATCH:
+        if abs(sum(ps) - 100) > 0.3:
+            raise RuntimeError("FedWatch %s soma %.1f%%" % (data, sum(ps)))
+    usadas = [i for i in range(len(FEDWATCH_FAIXAS)) if any(ps[i] >= 0.5 for _, ps in FEDWATCH)]
+    faixa = lambda b: "%s a %s" % (br(b / 100, 2), br((b + 25) / 100, 2))          # noqa: E731
+    linhas = []
+    for data, ps in FEDWATCH:
+        mx = max(ps)
+        linhas.append([dict(t=data[:6] + data[8:], forte=True)] + [
+            dict(t=br(ps[i], 1), **(dict(forte=True, cor=AZUL_CLARO) if ps[i] == mx else {})) for i in usadas])
+    return dict(id="fed-fedwatch", tipo="tabela", titulo="Probabilidades para os juros nas próximas reuniões do Fed",
+                subtitulo="Probabilidade de cada intervalo da meta dos fed funds (%% ao ano) depois de cada reunião, "
+                          "em %%; em destaque, o mais provável; meta atual de 3,75%% a 4,00%%; consulta de %s"
+                          % FEDWATCH_DATA,
+                fonte="CME FedWatch", link="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html",
+                rotuloLink="Ver no CME",
+                colunas=[dict(rot="Reunião")] + [dict(rot=faixa(FEDWATCH_FAIXAS[i]), num=True) for i in usadas],
+                linhas=linhas)
+
+
+def grafico_prob_dezembro():
+    """Probabilidade de cada decisão em 9/12, pelo método do CME FedWatch: a taxa
+    média de novembro (sem reunião) é a de partida; a de dezembro mistura 9
+    dias da taxa velha (1 a 9/12) e 22 da nova (a decisão vale a partir de 10/12)."""
+    ini = "2026-09-17"                                           # dia seguinte à reunião de setembro
+    nov, dez = yahoo("ZQX26.CBT", ini), yahoo("ZQZ26.CBT", ini)
+    sem, um, dois = {}, {}, {}
+    for d in sorted(dez):
+        p_nov = ultimo_ate(nov, d)
+        if p_nov is None:
+            continue
+        r0, media = 100 - p_nov, 100 - dez[d]
+        nova = (media * 31 - r0 * 9) / 22
+        mudanca = (nova - r0) * 100                              # pontos-base
+        if mudanca >= 25:
+            p50 = min(1.0, (mudanca - 25) / 25)
+            sem[d], um[d], dois[d] = 0.0, 100 * (1 - p50), 100 * p50
+        elif mudanca >= 0:
+            p25 = mudanca / 25
+            sem[d], um[d], dois[d] = 100 * (1 - p25), 100 * p25, 0.0
+        else:
+            raise RuntimeError("FedWatch: futuros apontam corte em %s (%.1f pb); o gráfico não prevê isso" % (d, mudanca))
+    # a tabela de hoje do CME contra o último fechamento calculado
+    for d, (a, b, c) in list(FEDWATCH_HISTORICO.items()) + [(max(sem), tuple(FEDWATCH[0][1][:3]))]:
+        k = max(x for x in sem if x <= d)
+        err = max(abs(sem[k] - a), abs(um[k] - b), abs(dois[k] - c))
+        if err > 3:
+            raise RuntimeError("FedWatch %s: calculado %.1f/%.1f/%.1f, CME %.1f/%.1f/%.1f"
+                               % (k, sem[k], um[k], dois[k], a, b, c))
+        print("  FedWatch %s: calculado %.1f/%.1f/%.1f, CME %.1f/%.1f/%.1f" % (k, sem[k], um[k], dois[k], a, b, c))
+    pico = max(dois, key=dois.get)
+    print("  alta de 0,50 em 9/12: pico de %.0f%% em %s; último %.0f%% (%s)"
+          % (dois[pico], pico, dois[max(dois)], max(dois)))
+    return dict(id="fed-prob-dezembro", titulo="Probabilidade de cada decisão na reunião do Fed de 9/12/2026",
+                subtitulo="Em %%, implícita nos futuros de fed funds de novembro e dezembro, pelo método do CME "
+                          "FedWatch; pico da alta de 0,50 ponto: %s%% em %s"
+                          % (br(dois[pico], 0), rot_dia(pico)),
+                unidade="pct0", diario=True, buracoMax=6, eixo={"min": 0, "max": 100},
+                fonte="CME Group (futuros ZQX26 e ZQZ26, via Yahoo Finance) e FtM",
+                eventos=[dict(em="2026-10-28", rot="Reunião de outubro"),
+                         dict(em="2026-11-10", rot="CPI de outubro e fala de Waller"),
+                         dict(em="2026-11-18", rot="Ata")],
+                series=[serie("Sem mudança", CINZA, sem, 1, largura=3),
+                        serie("Alta de 0,25 ponto", AZUL, um, 1, largura=3, rotulo=True),
+                        serie("Alta de 0,50 ponto", VERMELHO, dois, 1, largura=6, rotulo=True)])
+
+
+# ================================================================ 2. atividade
+
+# econvitals.org, "Figure 1. Increase in Investment During Three Booms": números do
+# próprio gráfico (BEA e cálculos do autor), copiados da imagem que ele mandou em
+# 03/12/2026. Não há série aberta com a divisão entre feito nos EUA e importado.
+TRES_BOOMS = [("Telecom e computadores, 1991 a 2000", 0.7, 0.2), ("Imóveis, 2000 a 2005", 1.8, 0.2),
+              ("IA, 2023 a 2026", 0.3, 1.1)]
+
+
+def grafico_tres_booms():
+    return dict(id="investimento-tres-booms", painel="colunas", unidade="pp",
+                titulo="Aumento do investimento em três booms: feito nos EUA e importado",
+                subtitulo="Pontos percentuais do PIB; computadores, equipamento de comunicação e estruturas "
+                          "(1991 a 2000), residencial (2000 a 2005), computadores, equipamento de comunicação e "
+                          "data centers (2023 a 2026)",
+                fonte="econvitals.org (BEA e cálculos do autor)", link="https://econvitals.org",
+                rotuloLink="econvitals.org",
+                periodos=[p for p, _, _ in TRES_BOOMS],
+                series=[dict(nome="Feito nos EUA", cor=AZUL, v=[a for _, a, _ in TRES_BOOMS]),
+                        dict(nome="Importado", cor=VERMELHO, v=[b for _, _, b in TRES_BOOMS])])
+
+
+# ================================================================ 4. inflação
+
+def grafico_inflacao_implicita():
+    dez, cinco = (desde(fred(s, False), "2024-01-01") for s in ("T10YIE", "T5YIE"))
+    u = max(dez)
+    print("  inflação implícita %s: 10 anos %.2f%%, 5 anos %.2f%%" % (u, dez[u], cinco[max(cinco)]))
+    return dict(id="eua-inflacao-implicita", titulo="Inflação implícita nos títulos do Tesouro americano: 5 e 10 anos",
+                subtitulo="% ao ano, diário; taxa do título nominal menos a do indexado à inflação (TIPS)",
+                unidade="%", diario=True, buracoMax=6, eixo={"zero": False},
+                fonte="Federal Reserve (via FRED: T5YIE e T10YIE)",
+                eventos=[dict(em="2026-03-02", rot="Início da guerra")],
+                series=[serie("5 anos", AZUL, cinco, 2, largura=3, rotulo=True),
+                        serie("10 anos", BRANCO, dez, 2, largura=4, rotulo=True)])
+
+
+# ================================================================ 5. crédito
+
+CURVA_DATAS = [("2025-12-31", "31/12/2025", CINZA), ("2026-10-28", "28/10/2026 (reunião do Fed)", AZUL)]
+
+
+def grafico_curva():
+    curva = cf.curva_tesouro(2025)
+    curva.update(cf.curva_tesouro(2026))
+    hoje = max(curva)
+    prazos = [p for p in cf.PRAZOS if all(p[0] in curva[d] for d, _, _ in CURVA_DATAS) and p[0] in curva[hoje]]
+    pos = lambda m: round(cf.CASAS_EIXO * m / 360)                                   # noqa: E731
+    cats, longos = [""] * (cf.CASAS_EIXO + 1), [""] * (cf.CASAS_EIXO + 1)
+    for _, m, rot in prazos:
+        cats[pos(m)], longos[pos(m)] = rot, cf.NOMES_PRAZO[m]
+    pts = lambda r: {pos(m): r[k] for k, m, _ in prazos}                              # noqa: E731
+    curvas = [serie(rot, cor, pts(curva[d]), 2, largura=3, rotulo=True) for d, rot, cor in CURVA_DATAS]
+    curvas.append(serie(rot_dia(hoje), BRANCO, pts(curva[hoje]), 2, largura=5, rotulo=True))
+    difs = [dict(rot="variação desde %s, pontos-base" % rot.split(" ")[0], unidade="pb", series=[
+        serie("%s menos %s" % (rot_dia(hoje), rot.split(" ")[0]), VERMELHO,
+              {pos(m): 100 * (curva[hoje][k] - curva[d][k]) for k, m, _ in prazos}, 0, tipo="barra", legenda=False)])
+        for d, rot, _ in CURVA_DATAS]
+    a, b = curva[CURVA_DATAS[1][0]], curva[hoje]
+    print("  curva %s: 2a %.2f→%.2f, 10a %.2f→%.2f, 30a %.2f→%.2f (desde 28/10)"
+          % (hoje, a["2 Yr"], b["2 Yr"], a["10 Yr"], b["10 Yr"], a["30 Yr"], b["30 Yr"]))
+    return dict(id="treasuries-curva", titulo="Curva de juros do Tesouro americano",
+                subtitulo="Taxa de cada prazo, %% ao ano; eixo: prazo em anos; %s contra 28/10/2026 e 31/12/2025"
+                          % rot_dia(hoje),
+                categorias=cats, categoriasLongas=longos, esparso=True, buracoMax=cf.CASAS_EIXO, barra=4,
+                fonte="Tesouro dos EUA (Daily Treasury Par Yield Curve, via FRED) e FtM",
+                variantes=[dict(rot="as curvas", unidade="%", eixo={"zero": False}, series=curvas)] + difs)
+
+
+def grafico_spread_ig():
+    """Réplica, com dado aberto, do Bloomberg Global Agg Corporate OAS do post
+    que ele mandou: grau de investimento nos EUA e nos emergentes, 12 meses."""
+    ini = "%d-%s" % (int(HOJE[:4]) - 1, HOJE[5:])
+    eua = desde(fred("BAMLC0A0CM", False), ini)
+    emg = desde(fred("BAMLEMIBHGCRPIOAS", False), ini)
+    for nome, s in (("EUA", eua), ("emergentes", emg)):
+        mn = min(s, key=s.get)
+        print("  spread IG %s: %.2f em %s; mínimo %.2f em %s" % (nome, s[max(s)], max(s), s[mn], mn))
+    return dict(id="spreads-ig-12m", titulo="Spread de crédito corporativo grau de investimento: EUA e emergentes",
+                subtitulo="Pontos percentuais sobre os títulos de governo, diário, últimos 12 meses; ICE BofA, "
+                          "ajustado por opções", unidade="pp", diario=True, buracoMax=6, eixo={"zero": False},
+                fonte="ICE BofA (via FRED: BAMLC0A0CM e BAMLEMIBHGCRPIOAS)",
+                series=[serie("Emergentes, grau de investimento", AZUL, emg, 2, largura=3, rotulo=True),
+                        serie("EUA, grau de investimento", BRANCO, eua, 2, largura=4, rotulo=True)])
+
+
+BIG_TECH = os.path.join(PROJETOS, "credito-big-tech")
+
+
+def tabela_notas_ia():
+    """Nota da Moody's e alavancagem (análise da Apple, projeto credito-big-tech)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gerar_html_bt", os.path.join(BIG_TECH, "gerar_html.py"))
+    gh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gh)
+    ind = {x["empresa"]: x for x in json.load(open(os.path.join(BIG_TECH, "dados", "indicadores.json"),
+                                                   encoding="utf-8"))}
+    ordem = sorted((e for e in gh.NOTAS if gh.NOTAS[e]["atual"] and e in ind), key=lambda e: gh.nivel(gh.NOTAS[e]["atual"]))
+    linhas = []
+    for e in ordem:
+        n, i = gh.NOTAS[e], ind[e]["indices"]
+        grau = gh.nivel(n["atual"]) <= gh.ESCALA.index(gh.GRAU_INVEST)
+        linhas.append([dict(t=e, forte=True), dict(t=n["atual"], forte=True, cor=None if grau else VERMELHO),
+                       dict(t=n["persp"]),
+                       dict(t=br(i["divida_ebitda"], 1) + "x", num=True),
+                       dict(t=br(100 * i["fcf_divida"], 0) + "%", num=True,
+                            **({"cor": VERMELHO} if i["fcf_divida"] < 0 else {}))])
+    for l in linhas:
+        if l[1].get("cor") is None:
+            l[1].pop("cor")
+    print("  notas da IA: %s" % ", ".join("%s %s" % (l[0]["t"], l[1]["t"]) for l in linhas))
+    fins = sorted({ind[e]["fim"] for e in ordem})
+    return dict(id="ia-notas-alavancagem", tipo="tabela",
+                titulo="Nota de crédito da Moody's e alavancagem: big techs e empresas de IA",
+                subtitulo="Dívida sênior sem garantia (CoreWeave: nota corporativa); dívida e fluxo de caixa livre "
+                          "dos últimos 12 meses até o balanço de %s a %s; em vermelho, abaixo do grau de "
+                          "investimento ou fluxo negativo" % (rot_dia(fins[0]), rot_dia(fins[-1])),
+                fonte="Moody's, balanços na SEC e FtM",
+                colunas=[dict(rot="Empresa"), dict(rot="Nota"), dict(rot="Perspectiva"),
+                         dict(rot="Dívida / EBITDA", num=True), dict(rot="Fluxo de caixa livre / dívida", num=True)],
+                linhas=linhas)
+
+
+# ================================================================ 6. ações
+
+PE_EUA = os.path.join(PROJETOS, "pe-eua", "dados")
+
+
+def grafico_cape():
+    linhas = list(csv.DictReader(open(os.path.join(PE_EUA, "sp500_pl.csv"), encoding="utf-8")))
+    cape = {l["mes"]: float(l["cape_shiller"]) for l in linhas if l.get("cape_shiller")}
+    u = max(cape)
+    media = statistics.mean(cape.values())
+    pico2000 = max((v, k) for k, v in cape.items() if "1999" <= k[:4] <= "2000")
+    acima = sorted((v, k) for k, v in cape.items() if v >= cape[u])
+    print("  CAPE %s: %.1f; média desde %s %.1f; pico de 2000 %.1f (%s); meses iguais ou acima: %d"
+          % (u, cape[u], min(cape)[:4], media, pico2000[0], pico2000[1], len(acima)))
+    return dict(id="sp500-cape", titulo="CAPE do S&P 500 (P/L de Shiller)",
+                subtitulo="Preço ÷ média de 10 anos do lucro por ação, ambos descontada a inflação; mensal, desde "
+                          "%s; linha pontilhada = média da série (%s); faixas cinza = recessões (NBER)" % (min(cape)[:4], br(media, 1)),
+                unidade="x1", buracoMax=3, sombras=cf.recessoes(), fonte="Robert Shiller (Yale, shillerdata.com) e FtM",
+                series=[mm.linha_fixa("Média", CINZA, round(media, 1), cape),
+                        serie("CAPE", BRANCO, cape, 1, largura=4, rotulo=True)])
+
+
+def grafico_lucro_esperado():
+    d = json.load(open(os.path.join(PE_EUA, "factset_semanal.json"), encoding="utf-8"))
+    anos = {"2026": {}, "2027": {}}
+    for k, v in d.items():
+        for a in anos:
+            if v and a in v.get("cy", {}):
+                anos[a][k] = v["cy"][a]
+    for a, s in anos.items():
+        if len(s) < 10:
+            raise RuntimeError("FactSet: só %d leituras do CY %s" % (len(s), a))
+        print("  lucro esperado CY %s: %s %.1f%% → %s %.1f%% (%d relatórios)"
+              % (a, min(s), s[min(s)], max(s), s[max(s)], len(s)))
+    return dict(id="sp500-lucro-esperado", titulo="Crescimento esperado do lucro do S&P 500 em 2026 e 2027",
+                subtitulo="Variação anual do lucro por ação esperada pelos analistas, em %; uma leitura por relatório "
+                          "semanal da FactSet", unidade="pct1", diario=True, buracoMax=60,
+                fonte="FactSet (Earnings Insight) e FtM",
+                series=[serie("2027", AZUL, anos["2027"], 1, largura=3, rotulo=True),
+                        serie("2026", BRANCO, anos["2026"], 1, largura=4, rotulo=True)])
+
+
+# FactSet Earnings Insight de 20/11/2026: crescimento do lucro no 3º trimestre de 2026,
+# esperado em 30/09 e realizado (S&P 500: "blended"; Mag 7: todas já publicaram).
+# Trocar a cada relatório.
+LUCRO_3T = [("S&P 500", 29.1, 32.9), ("Magnificent 7", 33.6, 27.0)]
+LUCRO_3T_DATA = "20/11/2026"
+
+
+def grafico_lucro_3t():
+    return dict(id="sp500-lucro-3t", tipo="ranking", unidade="pct1",
+                titulo="Crescimento do lucro no 3º trimestre de 2026: esperado e realizado",
+                subtitulo="Lucro por ação sobre o mesmo trimestre de 2025, em %%; esperado em 30/09/2026 e realizado "
+                          "até %s (FactSet)" % LUCRO_3T_DATA,
+                fonte="FactSet (Earnings Insight de %s)" % LUCRO_3T_DATA,
+                itens=[x for n, e, r in LUCRO_3T for x in ([n + ": esperado", e, CINZA], [n + ": realizado", r,
+                                                                                          AZUL if r >= e else VERMELHO])])
+
+
+EFA = "https://www.federalreserve.gov/releases/efa/equity-issuance-retirement-quarterly-historical.csv"
+
+
+def grafico_emissao_acoes():
+    txt = cf.baixar(EFA, headers={"User-Agent": "Mozilla/5.0"}).decode("utf-8-sig")
+    bruta = {}
+    for l in csv.DictReader(io.StringIO(txt)):
+        a, q = l["Date"].split(":Q")
+        bruta["%s-%02d" % (a, 3 * int(q))] = float(l["Issuance, Gross"])
+        liq, ret = float(l["Issuance, Net"]), float(l["Retirement, Gross"])
+        if abs(float(l["Issuance, Gross"]) - ret - liq) > 0.02:
+            raise RuntimeError("emissão de ações %s: bruta − retirada ≠ líquida" % l["Date"])
+    m2 = fred("M2SL")
+    pct = {}
+    for k, v in bruta.items():
+        meses = [cf.mes_mais(k, -2), cf.mes_mais(k, -1), k]
+        if all(m in m2 for m in meses):
+            pct[k] = 100 * v / (sum(m2[m] for m in meses) / 3)
+    u = max(pct)
+    pico = max((v, k) for k, v in pct.items() if k <= "2001-12")
+    print("  emissão bruta de ações/M2 %s: %.2f%% (US$ %.0f bi); pico até 2001 %.2f%% (%s)"
+          % (u, pct[u], bruta[u], pico[0], pico[1]))
+    return dict(id="emissao-acoes-m2", titulo="Emissão bruta de ações nos EUA em % do M2",
+                subtitulo="Trimestral; emissão bruta de ações de empresas americanas sobre o M2 médio do trimestre; "
+                          "faixas cinza = recessões (NBER)", unidade="%", buracoMax=3, sombras=cf.recessoes(),
+                fonte="Federal Reserve (Equity Issuance and Retirement; M2 via FRED) e FtM",
+                series=[serie("Emissão bruta / M2", BRANCO, pct, 2, largura=4, rotulo=True)])
+
+
+PICO_ACOES = "2026-10-06"
+EVENTOS_ACOES = [dict(em="2026-11-03", rot="Midterms"), dict(em="2026-11-12", rot="Huang renuncia"),
+                 dict(em="2026-11-20", rot="Reportagem sobre a SEC")]
+
+
+def grafico_queda_acoes():
+    out = []
+    for sid, nome, cor in (("SP500", "S&P 500", BRANCO), ("NASDAQCOM", "Nasdaq Composite", AZUL),
+                           ("NASDAQ100", "Nasdaq 100", VERMELHO)):
+        s = desde(fred(sid, False), "2026-09-01")
+        b0 = s[PICO_ACOES]
+        out.append(serie(nome, cor, {k: 100 * v / b0 for k, v in s.items()}, 2, largura=4 if cor == BRANCO else 3,
+                         rotulo=True))
+        print("  %s desde %s: %.1f%% (%s)" % (nome, PICO_ACOES, 100 * (s[max(s)] / b0 - 1), max(s)))
+    return dict(id="acoes-queda", titulo="Índices de ações nos EUA desde o pico de 06/10/2026",
+                subtitulo="Base 100 no fechamento de 06/10/2026, diário", unidade="pts", diario=True, buracoMax=6,
+                eixo={"zero": False}, fonte="S&P Dow Jones Indices e Nasdaq (via FRED) e FtM",
+                eventos=EVENTOS_ACOES, series=out)
+
+
+def grafico_nvidia():
+    nas = nasdaq_fechamentos("NVDA", "2026-01-01")
+    conferir("Nvidia (Nasdaq × Yahoo)", nas, yahoo("NVDA", "2026-01-01"), 0.5)
+    u = max(nas)
+    pico = max(nas, key=nas.get)
+    print("  Nvidia %s: US$ %.2f; pico US$ %.2f em %s (%.1f%%)" % (u, nas[u], nas[pico], pico,
+                                                                  100 * (nas[u] / nas[pico] - 1)))
+    return dict(id="nvidia-preco", titulo="Ação da Nvidia em 2026", subtitulo="US$ por ação, fechamento diário",
+                unidade="usd", diario=True, buracoMax=6, eixo={"zero": False},
+                fonte="Nasdaq (conferido com o Yahoo Finance)",
+                eventos=[dict(em="2026-11-12", rot="Huang renuncia"), dict(em="2026-11-17", rot="Resultado do 3º tri"),
+                         dict(em="2026-11-20", rot="Reportagem sobre a SEC")],
+                series=[serie("Nvidia", BRANCO, nas, 2, largura=4, rotulo=True)])
+
+
+def vol_realizada(px, n=21):
+    ks = sorted(px)
+    r = [(ks[i], math.log(px[ks[i]] / px[ks[i - 1]])) for i in range(1, len(ks))]
+    return {r[i][0]: statistics.stdev([x for _, x in r[i - n + 1:i + 1]]) * math.sqrt(252) * 100
+            for i in range(n - 1, len(r))}
+
+
+def grafico_volatilidade():
+    rec = {k for k, v in fred("USREC").items() if v == 1}
+    series, notas = [], []
+    for tk, sid, nome, cor in (("^GSPC", "SP500", "S&P 500", BRANCO), ("^IXIC", "NASDAQCOM", "Nasdaq Composite", AZUL)):
+        px = yahoo(tk, "1990-01-01")
+        conferir("%s (Yahoo × FRED, desde 2015)" % nome, desde(px, "2015-01-01"), fred(sid, False), 0.5)
+        v = vol_realizada(px)
+        exp = [x for d, x in v.items() if d[:7] not in rec]
+        u = max(v)
+        pct = 100 * sum(x < v[u] for x in exp) / len(exp)
+        med = statistics.median(exp)
+        notas.append("%s: %s%%, acima de %s%% dos dias fora de recessão desde 1990 (mediana %s%%)"
+                     % (nome, br(v[u], 1), br(pct, 0), br(med, 1)))
+        print("  vol. realizada %s %s: %.1f%%, percentil %.0f nas expansões, mediana %.1f%%" % (nome, u, v[u], pct, med))
+        recorte = desde(v, "2018-01-01")
+        series.append(mm.linha_fixa("Mediana fora de recessão: %s (%s%%)" % (nome, br(med, 1)), cor, round(med, 1), recorte))
+        series.append(serie(nome, cor, recorte, 1, largura=4 if cor == BRANCO else 3, rotulo=True))
+    return dict(id="acoes-vol-realizada", titulo="Volatilidade realizada do S&P 500 e do Nasdaq",
+                subtitulo="Desvio-padrão dos retornos diários de 21 pregões, anualizado, em %; pontilhado = mediana "
+                          "dos dias fora de recessão desde 1990; faixas cinza = recessões (NBER)",
+                unidade="pct1", diario=True, buracoMax=6, sombras=cf.recessoes(True),
+                fonte="S&P Dow Jones Indices e Nasdaq (Yahoo Finance, conferido com o FRED) e FtM",
+                series=series[2:] + series[:2])
+
+
+def grafico_vix():
+    vix = desde(fred("VIXCLS", False), "2025-01-01")
+    vxn = desde(fred("VXNCLS", False), "2025-01-01")
+    print("  VIX %s: %.1f (máx. de 2026 %.1f); VXN %.1f" % (max(vix), vix[max(vix)],
+                                                             max(v for k, v in vix.items() if k >= "2026"), vxn[max(vxn)]))
+    return dict(id="ia-vix", titulo="Volatilidade implícita do S&P 500 (VIX) e do Nasdaq 100 (VXN)",
+                subtitulo="Pontos, diário", unidade="pts", diario=True, buracoMax=6, fonte="Cboe (via FRED)",
+                eventos=mm.VIX_EVENTOS + [dict(em="2026-11-20", rot="Reportagem sobre a SEC")],
+                series=[serie("VXN (Nasdaq 100)", AZUL, vxn, 2, largura=3, rotulo=True),
+                        serie("VIX (S&P 500)", BRANCO, vix, 2, largura=4, rotulo=True)])
+
+
+def ouro_diario():
+    ouro = yahoo("GC=F", "2025-01-01")
+    import gave
+    mensal = gave.ouro()
+    medias = {}
+    for k, v in ouro.items():
+        medias.setdefault(k[:7], []).append(v)
+    comuns = [m for m in sorted(mensal) if m in medias and len(medias[m]) >= 15][-6:]
+    if not comuns:
+        raise RuntimeError("ouro: nenhum mês em comum entre o Yahoo e o Banco Mundial")
+    pior = max(abs(statistics.mean(medias[m]) / mensal[m] - 1) for m in comuns)
+    if pior > 0.03:
+        raise RuntimeError("ouro: média mensal do Yahoo difere %.1f%% da do Banco Mundial" % (100 * pior))
+    print("  ouro: média mensal do Yahoo × Banco Mundial em %s, maior diferença %.1f%%" % (comuns, 100 * pior))
+    return ouro
+
+
+def grafico_juro_real_dolar(ouro):
+    tips = desde(fred("DFII10", False), "2025-12-31")
+    dxy = desde(yahoo("DX-Y.NYB", "2025-12-01"), "2025-12-31")
+    conferir_dxy = desde(fred("DTWEXBGS", False), "2025-12-31")      # o dólar amplo do Fed, só para ver a direção
+    u, ud = max(tips), max(dxy)
+    print("  juro real 10a %.2f%% (%s); DXY %.1f (%s); dólar amplo do Fed %+.1f%% no ano"
+          % (tips[u], u, dxy[ud], ud, 100 * (conferir_dxy[max(conferir_dxy)] / conferir_dxy[min(conferir_dxy)] - 1)))
+    if (dxy[ud] > dxy[min(dxy)]) != (conferir_dxy[max(conferir_dxy)] > conferir_dxy[min(conferir_dxy)]):
+        raise RuntimeError("DXY e dólar amplo do Fed andaram em direções opostas no ano: conferir o Yahoo")
+    o = desde(ouro, "2025-12-31")
+    return mm.direita(dict(id="juro-real-dolar-ouro", titulo="Juro real de 10 anos, dólar (DXY) e ouro em 2026",
+                subtitulo="Diário; juro real = taxa do título de 10 anos indexado à inflação (TIPS), % ao ano, no "
+                          "eixo da direita", unidade="pts", unidade2="%", diario=True, buracoMax=6,
+                fonte="Federal Reserve (via FRED: DFII10), ICE (DXY) e Comex (ouro), via Yahoo Finance, e FtM",
+                eixo={"zero": False}, variantes=[
+                    dict(rot="DXY e juro real", series=[
+                        serie("DXY", AZUL, dxy, 2, largura=3, rotulo=True),
+                        serie("Juro real de 10 anos", BRANCO, tips, 2, largura=4, rotulo=True, dir=True)]),
+                    dict(rot="Ouro e juro real", unidade="usd", series=[
+                        serie("Ouro, US$ por onça", VERMELHO, o, 0, largura=3, rotulo=True),
+                        serie("Juro real de 10 anos", BRANCO, tips, 2, largura=4, rotulo=True, dir=True)])]))
+
+
+# ================================================================ 7. ouro
+
+def grafico_ouro_real(ouro):
+    o = desde(ouro, "2025-01-01")
+    tips = desde(fred("DFII10", False), "2025-01-01")
+    pico = max(o, key=o.get)
+    print("  ouro %s: US$ %.0f; pico US$ %.0f em %s (%.1f%%)" % (max(o), o[max(o)], o[pico], pico,
+                                                               100 * (o[max(o)] / o[pico] - 1)))
+    return mm.direita(dict(id="ouro-juro-real", titulo="Ouro e juro real de 10 anos", eixo={"zero": False},
+                subtitulo="Diário; ouro em US$ por onça (futuro do Comex); juro real = taxa do TIPS de 10 anos, %% ao "
+                          "ano, no eixo da direita; pico do ouro em %s" % rot_dia(pico),
+                unidade="usd", unidade2="%", diario=True, buracoMax=6,
+                fonte="Comex (via Yahoo Finance, conferido com o Banco Mundial) e Federal Reserve (via FRED: DFII10)",
+                series=[serie("Ouro", VERMELHO, o, 0, largura=4, rotulo=True),
+                        serie("Juro real de 10 anos", BRANCO, tips, 2, largura=3, rotulo=True, dir=True)]))
+
+
+def tabela_dias_queda(ouro):
+    sp = desde(fred("SP500", False), "2026-09-30")
+    dgs10 = fred("DGS10", False)
+    dxy = yahoo("DX-Y.NYB", "2026-09-01")
+    ks = sorted(sp)
+    linhas = []
+    for a, b in zip(ks, ks[1:]):
+        r = 100 * (sp[b] / sp[a] - 1)
+        if r > -1.5 or not all(x in ouro for x in (a, b)) or not all(x in dgs10 for x in (a, b)):
+            continue
+        ro = 100 * (ouro[b] / ouro[a] - 1)
+        rt = 100 * (dgs10[b] - dgs10[a])
+        rd = 100 * (dxy[b] / dxy[a] - 1) if a in dxy and b in dxy else None
+        cor = lambda v: VERMELHO if v < 0 else VERDE                                      # noqa: E731
+        linhas.append([dict(t=rot_dia(b), forte=True), dict(t=br(r, 1, True) + "%", num=True, cor=VERMELHO),
+                       dict(t=br(ro, 1, True) + "%", num=True, cor=cor(ro)),
+                       dict(t=br(rt, 0, True) + " pb", num=True),
+                       dict(t=(br(rd, 1, True) + "%") if rd is not None else "n.d.", num=True)])
+        print("  %s: S&P %+.1f%%, ouro %+.1f%%, 10 anos %+.0f pb" % (b, r, ro, rt))
+    return dict(id="ouro-dias-queda", tipo="tabela",
+                titulo="S&P 500, ouro, Treasury de 10 anos e dólar nos dias de queda forte da bolsa",
+                subtitulo="Pregões desde 01/10/2026 com queda do S&P 500 de 1,5% ou mais; variação no dia; a taxa do "
+                          "Treasury em pontos-base (queda da taxa = alta do preço do título)",
+                fonte="S&P Dow Jones Indices e Federal Reserve (via FRED), Comex e ICE (via Yahoo Finance) e FtM",
+                colunas=[dict(rot="Dia"), dict(rot="S&P 500", num=True), dict(rot="Ouro", num=True),
+                         dict(rot="Treasury 10 anos", num=True), dict(rot="DXY", num=True)],
+                linhas=linhas)
+
+
+# ================================================================ 8. petróleo
+
+def grafico_brent():
+    b = desde(fred("DCOILBRENTEU", False), "2025-06-01")
+    pico = max(b, key=b.get)
+    print("  Brent %s: US$ %.2f; pico US$ %.2f em %s" % (max(b), b[max(b)], b[pico], pico))
+    return dict(id="brent", titulo="Preço do petróleo Brent", subtitulo="US$ por barril, diário (spot, Europa)",
+                unidade="usd-bbl", diario=True, buracoMax=8, eixo={"zero": False},
+                fonte="EIA (via FRED: DCOILBRENTEU)",
+                eventos=[dict(em="2026-03-02", rot="Início da guerra"),
+                         dict(em="2026-11-10", rot="Trump: guerra perto do fim")],
+                series=[serie("Brent", BRANCO, b, 2, largura=4, rotulo=True)])
+
+
+PORTWATCH = ("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/"
+             "query?where=portname%%3D%%27Strait%%20of%%20Hormuz%%27%%20AND%%20date%%3E%%3D%%27%s%%27"
+             "&outFields=date,n_tanker,n_total&orderByFields=date&resultOffset=%d&resultRecordCount=1000&f=json")
+
+
+def grafico_ormuz():
+    tot, pet, off = {}, {}, 0
+    while True:
+        r = json.loads(cf.baixar(PORTWATCH % ("2025-01-01", off)))
+        fs = r.get("features", [])
+        for f in fs:
+            a = f["attributes"]
+            tot[a["date"]], pet[a["date"]] = a["n_total"], a["n_tanker"]
+        if not r.get("exceededTransferLimit") or not fs:
+            break
+        off += len(fs)
+    if len(tot) < 300:
+        raise RuntimeError("PortWatch: só %d dias de Ormuz" % len(tot))
+
+    def mm7(s):
+        ks = sorted(s)
+        return {ks[i]: sum(s[k] for k in ks[i - 6:i + 1]) / 7 for i in range(6, len(ks))
+                if (datetime.date.fromisoformat(ks[i]) - datetime.date.fromisoformat(ks[i - 6])).days == 6}
+    t7, p7 = mm7(tot), mm7(pet)
+    antes = statistics.mean(v for k, v in tot.items() if "2025-01-01" <= k <= "2025-12-31")
+    u = max(t7)
+    print("  Ormuz %s: %.1f navios/dia (média de 7 dias), petroleiros %.1f; média de 2025 %.0f"
+          % (u, t7[u], p7[u], antes))
+    return dict(id="ormuz-travessias", titulo="Travessias diárias de navios no Estreito de Ormuz",
+                subtitulo="Número de navios por dia, média móvel de 7 dias; média de 2025: %s navios por dia"
+                          % br(antes, 0),
+                unidade="int", diario=True, buracoMax=8, fonte="FMI (PortWatch) e FtM",
+                link="https://portwatch.imf.org/pages/cb5856222a5b4105adc6ee7e880a1730", rotuloLink="Ver no PortWatch",
+                eventos=[dict(em="2026-03-02", rot="Início da guerra")],
+                series=[serie("Petroleiros", AZUL, p7, 1, largura=3, rotulo=True),
+                        serie("Todos os navios", BRANCO, t7, 1, largura=4, rotulo=True)])
+
+
+# ================================================================ montagem
+
+def graficos_eua():
+    g = {}
+    novembro = cn.fomc()
+    g["fomc-comunicados"] = novembro["comunicados"]
+    g["fed-ativos-juros-pce"] = mm.balanco_fed_pce()
+    # atividade
+    g["ism-pmi"] = mm.ultimos_5_anos(novembro["pmi"])
+    pe = mm.adaptar(json.loads(json.dumps(mm.graficos_ftm_dados("dados/pib-eua.json")["pib-eua-contribuicoes"])))
+    for k in ("periodoPadrao", "selecao"):
+        pe.pop(k, None)
+    pe.update(barra=3, fonte=pe.get("fonte") or "BEA")
+    g["pib-eua-contribuicoes"] = mm.ultimos_5_anos(pe, barra=0.8)
+    g["pib-eua-investimento-ti"] = mm.adaptar(json.loads(json.dumps(
+        mm.graficos_ftm_dados("dados/pib-eua.json")["pib-eua-investimento-ti"])))
+    g["construcao-datacenters-fabricas"] = novembro["datacenters"]
+    # emprego
+    trab = mm.graficos_ftm_dados("dados/trabalho-eua.json")
+    for i in ("eua-seguro-desemprego", "eua-jolts", "eua-payroll-breakeven"):
+        g[i] = mm.adaptar(json.loads(json.dumps(trab[i])))
+    g["eua-u3-u6"] = novembro["u6"]
+    # inflação
+    infl = {x["id"]: x for x in cf.graficos_inflacao(com_ppi=False)}
+    g["cpi-cheio-nucleo"] = mm.cpi_com_outubro_estimado(infl["cpi-cheio-nucleo"])
+    g["cpi-componentes"] = mm.cpi_componentes_com_outubro_estimado(infl["cpi-componentes"])
+    pce = novembro["pce"]
+    for grupo in [pce] + pce.get("variantes", []):
+        if "series" in grupo:
+            grupo["series"] = [x for x in grupo["series"] if "Cleveland" not in x["nome"]]
+    g["pce-nucleos"] = pce
+    # crédito
+    g["treasuries-5-10-30"] = novembro["treasuries"]
+    credito = {x["id"]: x for x in cf.graficos_credito()}
+    sp = credito["spreads-credito"]
+    next(v for v in sp["variantes"] if v["rot"] == "High yield")["eixo"] = {"min": 2}
+    g["spreads-credito"] = sp
+    g["ia-divida"] = credito["ia-divida"]
+    g["ia-cds-bloomberg"] = credito["ia-cds-bloomberg"]
+    recolorir(g)
+    return g
+
+
+# Cores da paleta oficial (o laranja com verde e os tons fora da paleta não passam no auditor)
+CORES = {"pce-nucleos": {"Núcleo do PCE": AZUL, "Supercore (serviços sem energia e moradia)": VERMELHO,
+                         "Média aparada do PCE (Dallas)": VERDE},
+         "eua-u3-u6": {"Desemprego ampliado (U-6)": AZUL, "Desempregados (U-3)": AZUL_CLARO, "Desalentados": VERMELHO,
+                       "Outros marginalmente ligados": AZUL, "Meio período por falta de opção": VERDE,
+                       "Horas cortadas (pouco serviço)": AZUL, "Só achou meio período": VERMELHO,
+                       "Outros motivos econômicos": CINZA}}
+
+
+def recolorir(g):
+    for gid, cores in CORES.items():
+        achou = set()
+        for v in [g[gid]] + g[gid].get("variantes", []):
+            for x in v.get("series") or []:
+                if x["nome"] in cores:
+                    x["cor"] = cores[x["nome"]]
+                    achou.add(x["nome"])
+        if achou != set(cores):
+            raise RuntimeError("cores: %s sem as séries %s" % (gid, set(cores) - achou))
+
+
+SECOES = [
+    ("Ata do Fed", "fed-ata-trechos", "EUA"), ("", "fed-fedwatch", None), ("", "fed-prob-dezembro", None),
+    ("", "fomc-comunicados", None), ("", "fed-ativos-juros-pce", None),
+    ("Atividade", "ism-pmi", None), ("", "pib-eua-contribuicoes", None), ("", "investimento-tres-booms", None),
+    ("", "pib-eua-investimento-ti", None), ("", "construcao-datacenters-fabricas", None),
+    ("Emprego", "eua-seguro-desemprego", None), ("", "eua-jolts", None), ("", "eua-payroll-breakeven", None),
+    ("", "eua-u3-u6", None),
+    ("Inflação", "cpi-cheio-nucleo", None), ("", "cpi-componentes", None), ("", "pce-nucleos", None),
+    ("", "eua-inflacao-implicita", None),
+    ("Mercado de crédito", "treasuries-5-10-30", None), ("", "treasuries-curva", None),
+    ("", "spreads-credito", None), ("", "spreads-ig-12m", None), ("", "ia-divida", None),
+    ("", "ia-notas-alavancagem", None), ("", "ia-cds-bloomberg", None),
+    ("Mercado de ações", "sp500-cape", None), ("", "sp500-pl", None), ("", "sp500-lucro-esperado", None),
+    ("", "sp500-lucro-3t", None), ("", "emissao-acoes-m2", None), ("", "acoes-queda", None),
+    ("", "nvidia-preco", None), ("", "acoes-vol-realizada", None), ("", "ia-vix", None),
+    ("", "juro-real-dolar-ouro", None),
+    ("Ouro", "ouro-juro-real", None), ("", "ouro-dias-queda", None),
+    ("Petróleo", "brent", None), ("", "ormuz-travessias", None),
+]
+
+
+def escrever_texto():
+    """O .md com uma seção por gráfico (sem prosa): é por ele que o texto e a
+    ordem são editados depois. Só é criado se ainda não existir."""
+    caminho = os.path.join(RAIZ, "textos", NOME + ".md")
+    if not os.path.exists(caminho):
+        linhas = ["# " + ASSUNTO, ""]
+        for titulo, _, parte in SECOES:
+            linhas.append("## " + titulo if titulo else "##")
+            if parte:
+                linhas.append("parte: " + parte)
+            linhas.append("")
+        with open(caminho, "w", encoding="utf-8") as f:
+            f.write("\n".join(linhas))
+        print("criado textos/%s.md" % NOME)
+    com = os.path.join(RAIZ, "textos", "comentarios", NOME + ".md")
+    if not os.path.exists(com):
+        with open(com, "w", encoding="utf-8") as f:
+            f.write("# Comentários: %s\n" % ASSUNTO)
+        print("criado textos/comentarios/%s.md" % NOME)
+
+
+def main():
+    print("EUA (funções do Relatório de Novembro e da Missão)…")
+    g = graficos_eua()
+    print("Novos…")
+    ouro = ouro_diario()
+    for f in (grafico_ata, tabela_fedwatch, grafico_prob_dezembro, grafico_tres_booms, grafico_inflacao_implicita,
+              grafico_curva, grafico_spread_ig, tabela_notas_ia, grafico_cape, mm.grafico_pl_sp500,
+              grafico_lucro_esperado, grafico_lucro_3t, grafico_emissao_acoes, grafico_queda_acoes, grafico_nvidia,
+              grafico_volatilidade, grafico_vix, grafico_brent, grafico_ormuz):
+        x = f()
+        g[x["id"]] = x
+    for f in (grafico_juro_real_dolar, grafico_ouro_real, tabela_dias_queda):
+        x = f(ouro)
+        g[x["id"]] = x
+    faltam = [i for _, i, _ in SECOES if i not in g]
+    if faltam:
+        raise SystemExit("gráficos que ninguém gerou: %s" % ", ".join(faltam))
+    secoes = []
+    for titulo, i, parte in SECOES:
+        g[i].pop("comentario", None)
+        s = dict(titulo=titulo, texto="", fontes=[], figuras=[], graficos=[g[i]])
+        if parte:
+            s["parte"] = parte
+        secoes.append(s)
+    doc = dict(atualizado=HOJE, referencia=HOJE, formato="artigo", grupo=GRUPO, assunto=ASSUNTO, marca="wealth",
+               fonte="Federal Reserve, CME, FRED, BEA, BLS, Tesouro dos EUA, ICE BofA, FactSet, Robert Shiller, "
+                     "Moody's, Nasdaq, Yahoo Finance, EIA e FMI (PortWatch)",
+               reordenar="dados/ordens/%s.json" % NOME, secoes=secoes)
+    with open(SAIDA, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        f.write("\n")
+    print("gravado %s (%.0f KB, %d gráficos)" % (SAIDA, os.path.getsize(SAIDA) / 1024, len(secoes)))
+    escrever_texto()
+    import aplicar_texto
+    if aplicar_texto.aplicar(NOME + ".md", NOME + ".json"):
+        raise SystemExit("aplicar_texto avisou de problema (acima)")
+    with open(SAIDA, encoding="utf-8") as f:
+        ids = [x["id"] for s in json.load(f)["secoes"] for x in s["graficos"]]
+    if ids != [i for _, i, _ in SECOES]:
+        raise SystemExit("textos/%s.md fora do lugar: saiu %s" % (NOME, ids))
+
+
+if __name__ == "__main__":
+    main()

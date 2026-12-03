@@ -1188,13 +1188,27 @@ PRAZOS = [("1 Mo", 1, ""), ("1.5 Month", 1.5, ""), ("2 Mo", 2, ""), ("3 Mo", 3, 
           ("7 Yr", 84, "7"), ("10 Yr", 120, "10"), ("20 Yr", 240, "20"), ("30 Yr", 360, "30")]
 NOMES_PRAZO = {1: "1 mês", 1.5: "1,5 mês", 2: "2 meses", 3: "3 meses", 4: "4 meses", 6: "6 meses", 12: "1 ano",
                24: "2 anos", 36: "3 anos", 60: "5 anos", 84: "7 anos", 120: "10 anos", 240: "20 anos", 360: "30 anos"}
+FRED_CURVA = [("DGS1MO", "1 Mo"), ("DGS3MO", "3 Mo"), ("DGS6MO", "6 Mo"), ("DGS1", "1 Yr"), ("DGS2", "2 Yr"),
+              ("DGS3", "3 Yr"), ("DGS5", "5 Yr"), ("DGS7", "7 Yr"), ("DGS10", "10 Yr"), ("DGS20", "20 Yr"),
+              ("DGS30", "30 Yr")]
 CURVA_BASE = "2026-06-17"      # a primeira reunião do FOMC presidida por Warsh
 CASAS_EIXO = 720               # posições do eixo de prazos: meio mês cada, de 0 a 30 anos
 
 
 def curva_tesouro(ano):
-    """{"AAAA-MM-DD": {prazo: taxa}} do arquivo diário do Tesouro (sai no mesmo dia, o FRED tem um de atraso)."""
-    txt = baixar(TESOURO_CURVA % (ano, ano)).decode("utf-8-sig")
+    """{"AAAA-MM-DD": {prazo: taxa}} do arquivo diário do Tesouro (sai no mesmo dia, o FRED tem um de atraso).
+    Desde dez/2026 o endereço do CSV do Tesouro responde 404: aí a curva vem do
+    FRED (as mesmas taxas do Tesouro, séries DGS*), sem os prazos de 1,5, 2 e 4 meses."""
+    try:
+        txt = baixar(TESOURO_CURVA % (ano, ano), tentativas=2).decode("utf-8-sig")
+    except RuntimeError as e:
+        print("  AVISO: CSV do Tesouro fora do ar (%s); curva pelo FRED" % str(e)[-40:])
+        out = {}
+        for sid, col in FRED_CURVA:
+            for d, v in fred(sid, False).items():
+                if d[:4] == str(ano):
+                    out.setdefault(d, {})[col] = v
+        return out
     out = {}
     for l in csv.DictReader(io.StringIO(txt)):
         m, d, a = l["Date"].split("/")

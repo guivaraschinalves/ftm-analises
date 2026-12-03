@@ -45,7 +45,8 @@ import texto_assunto as ta                                    # noqa: E402
 # Cada "##" é o TÍTULO do gráfico como aparece no site (ou o id dele). Apagar
 # o bloco apaga o comentário.
 COMENTARIOS = {"cenario-2026-10-28-fomc.json": "comentarios/cenario-2026-10-28-fomc.md",
-               "cenario-2026-11-08.json": "comentarios/cenario-2026-11-08.md"}
+               "cenario-2026-11-08.json": "comentarios/cenario-2026-11-08.md",
+               "relatorio-wealth-2026-12.json": "comentarios/relatorio-wealth-2026-12.md"}
 
 PARES = [("defasagem-combustiveis.md", "defasagem-combustiveis.json"),
          ("petroleo.md", "petroleo.json"),
@@ -53,7 +54,8 @@ PARES = [("defasagem-combustiveis.md", "defasagem-combustiveis.json"),
          ("ueno-bank.md", "ueno-bank.json"),
          ("cenario-2026-11-08.md", "cenario-2026-11-08.json"),
          ("missao-global-miami.md", "missao-global-miami.json"),
-         ("migracao-europa.md", "migracao-europa.json")]
+         ("migracao-europa.md", "migracao-europa.json"),
+         ("relatorio-wealth-2026-12.md", "relatorio-wealth-2026-12.json")]
 
 
 def aplicar(nome_texto, nome_json):
