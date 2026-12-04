@@ -76,6 +76,13 @@ O JOLTS em alta sinaliza um mercado de trabalho apertado: as vagas abertas cresc
 Mas a taxa de contratação está em 3,4% do emprego e a de pedidos de demissão em 2,1%, abaixo de 2019 (3,9% e 2,3%), e as demissões pela empresa estão baixas, em 1,0%.
 
 ##
+fonte: waller-dinamismo | Federal Reserve, discurso de Christopher Waller, The Economic Outlook and Some Thoughts on Labor Market Dynamism (10/11/2026) | https://www.federalreserve.gov/newsevents/speech/waller20261110a.htm
+
+O próprio Waller, [no discurso de 10/11](fonte:waller-dinamismo), disse que o equilíbrio de pouca contratação e pouca demissão tira dinamismo do mercado de trabalho, e que esse dinamismo é importante para a produtividade e para o salário real. Nas palavras dele: “I am concerned that the low hire, low fire equilibrium in the labor market means it has lost some of its dynamism, which is important for productivity growth and real wages”.
+
+É o que aparece no salário. O ganho médio por hora subiu 2,97% em 12 meses em novembro, e, descontado o núcleo do PCE, o salário real ficou em −0,08% em outubro, o primeiro resultado negativo desde maio de 2023; em 2019, o ganho real médio foi de 1,6% ao ano.
+
+##
 
 ##
 

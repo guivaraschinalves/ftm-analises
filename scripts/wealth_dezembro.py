@@ -251,6 +251,24 @@ def _corr(a, b):
             / math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)))
 
 
+def grafico_salario_real():
+    """Ganho médio por hora (todos os empregados do setor privado, BLS) em 12 meses, nominal e
+    descontado pelo núcleo do PCE (pedido dele em 04/12/2026)."""
+    ahe, pce = fred("CES0500000003"), fred("PCEPILFE")
+    nom = cf.var(ahe)
+    real = {k: 100 * ((1 + nom[k] / 100) / (pce[k] / pce[cf.mes_mais(k, -12)]) - 1)
+            for k in nom if k in pce and cf.mes_mais(k, -12) in pce}
+    un, ur = max(nom), max(real)
+    print("  salário por hora %s: %.2f%% em 12 meses; real pelo núcleo do PCE %s: %.2f%%" % (un, nom[un], ur, real[ur]))
+    return dict(id="eua-salario-real", titulo="Ganho médio por hora nos EUA: nominal e real, em 12 meses",
+                subtitulo="%; empregados do setor privado; real = descontado o núcleo do PCE; faixas cinza = "
+                          "recessões (NBER)", unidade="pct1", buracoMax=2, sombras=cf.recessoes(),
+                fonte="BLS e BEA (via FRED: CES0500000003 e PCEPILFE) e FtM",
+                series=[mm.linha_fixa("Zero", CINZA, 0.0, nom),
+                        serie("Nominal", AZUL, nom, 2, largura=3, rotulo=True),
+                        serie("Real (núcleo do PCE)", BRANCO, real, 2, largura=4, rotulo=True)])
+
+
 def grafico_vix_spreads():
     """VIX contra os spreads de high yield e grau de investimento (ICE, só desde dez/2023 no FRED) e
     contra o Baa da Moody's sobre o Treasury de 10 anos (desde 1990, média mensal)."""
@@ -1088,7 +1106,8 @@ SECOES = [
     ("Atividade", "ism-pmi", None), ("", "pib-eua-contribuicoes", None), ("", "investimento-tres-booms", None),
     ("", "coreia-cc", None), ("", "taiwan-cc", None),
     ("", "pib-eua-investimento-ti", None), ("", "construcao-datacenters-fabricas", None),
-    ("Emprego", "eua-seguro-desemprego", None), ("", "eua-jolts", None), ("", "eua-payroll-breakeven", None),
+    ("Emprego", "eua-seguro-desemprego", None), ("", "eua-jolts", None), ("", "eua-salario-real", None),
+    ("", "eua-payroll-breakeven", None),
     ("", "eua-u3-u6", None),
     ("Inflação", "cpi-cheio-nucleo", None), ("", "cpi-componentes", None), ("", "pce-nucleos", None),
     ("", "eua-inflacao-implicita", None),
@@ -1137,7 +1156,7 @@ def main():
               grafico_volatilidade, grafico_vix, grafico_brent, grafico_ormuz):
         x = f()
         g[x["id"]] = x
-    for f in (grafico_pce_acima_meta, grafico_vix_spreads):
+    for f in (grafico_pce_acima_meta, grafico_vix_spreads, grafico_salario_real):
         x = f()
         g[x["id"]] = x
     for x in graficos_spreads_rating():
