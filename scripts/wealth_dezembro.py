@@ -751,6 +751,8 @@ def graficos_eua():
     g["pib-eua-investimento-ti"] = mm.adaptar(json.loads(json.dumps(
         mm.graficos_ftm_dados("dados/pib-eua.json")["pib-eua-investimento-ti"])))
     g["construcao-datacenters-fabricas"] = novembro["datacenters"]
+    import missao_desequilibrios                              # Coreia e Taiwan: o equipamento da IA importado
+    g.update({x["id"]: x for x in missao_desequilibrios.graficos_asia()})
     # emprego
     trab = mm.graficos_ftm_dados("dados/trabalho-eua.json")
     for i in ("eua-seguro-desemprego", "eua-jolts", "eua-payroll-breakeven"):
@@ -761,6 +763,22 @@ def graficos_eua():
     iniciais = next(v for v in sd["variantes"] if v["rot"].startswith("Pedidos iniciais, mil"))
     iniciais["limiteEixo"] = 1000
     sd["periodoPadrao"] = "10"
+    # JOLTS: taxas de contratação, pedidos de demissão e demissões ao lado das vagas por
+    # desempregado (pedido dele em 04/12/2026)
+    jo = g["eua-jolts"]
+    taxas = {nome: desde(fred(sid), "2000-12") for sid, nome in
+             (("JTSHIR", "Contratações"), ("JTSQUR", "Pedidos de demissão"), ("JTSLDR", "Demissões pela empresa"))}
+    u = max(taxas["Contratações"])
+    print("  JOLTS %s: contratações %.1f%%, pedidos de demissão %.1f%%, demissões %.1f%%"
+          % (u, taxas["Contratações"][u], taxas["Pedidos de demissão"][u], taxas["Demissões pela empresa"][u]))
+    g["eua-jolts"] = dict({k: v for k, v in jo.items() if k not in ("series", "unidade", "subtitulo")},
+                          titulo="Vagas abertas por desempregado e fluxos do mercado de trabalho (JOLTS)",
+                          subtitulo="Com ajuste sazonal", sombras=cf.recessoes(), variantes=[
+                              dict(rot="vagas abertas por desempregado", unidade=jo["unidade"], series=jo["series"]),
+                              dict(rot="taxas de contratação e de demissão, % do emprego", unidade="pct1", series=[
+                                  serie(n, c, taxas[n], 1, largura=3 if c != BRANCO else 4, rotulo=True)
+                                  for n, c in (("Pedidos de demissão", AZUL), ("Demissões pela empresa", VERMELHO),
+                                               ("Contratações", BRANCO))])])
     # desemprego: só o U-3 (pedido dele em 04/12/2026)
     u = novembro["u6"]
     u3 = [x for x in u["variantes"][0]["series"] if "U-3" in x["nome"]]
@@ -810,6 +828,7 @@ SECOES = [
     ("Ata do Fed", "fed-ata-trechos", "EUA"), ("", "fed-fedwatch", None), ("", "fed-prob-dezembro", None),
     ("", "fed-ativos-juros-pce", None),
     ("Atividade", "ism-pmi", None), ("", "pib-eua-contribuicoes", None), ("", "investimento-tres-booms", None),
+    ("", "coreia-cc", None), ("", "taiwan-cc", None),
     ("", "pib-eua-investimento-ti", None), ("", "construcao-datacenters-fabricas", None),
     ("Emprego", "eua-seguro-desemprego", None), ("", "eua-jolts", None), ("", "eua-payroll-breakeven", None),
     ("", "eua-u3-u6", None),
