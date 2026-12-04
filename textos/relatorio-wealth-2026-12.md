@@ -243,10 +243,36 @@ Do recorde de 29/01 a 30/09, o ouro caiu 21,3%, com o juro real de 10 anos subin
 
 Desde outubro, ela deixou de valer. Em outubro, o ouro caiu 6,9% com o juro real recuando 33 pontos-base, o que o [World Gold Council](fonte:wgc-outubro) atribuiu à rotação de ativos, à redução de posições e à reprecificação dos juros do Fed. De 30/10 a 20/11, caiu 9,8% junto com o S&P 500 (−8,8%), e desde então subiu 4,7%, também junto com as ações (+7,1%).
 
-A demanda oficial segue firme: os bancos centrais compraram 321 toneladas no 3º trimestre, 42% mais que um ano antes, e os ETFs de ouro chegaram ao recorde de 4.256 toneladas, [segundo o World Gold Council](fonte:wgc-3t).
+Boa parte da venda de outubro veio de derivativos: as posições líquidas dos gestores na Comex caíram US$ 7 bi (53 toneladas), [segundo o World Gold Council](fonte:wgc-outubro), enquanto os ETFs de ouro receberam US$ 3 bi (19 toneladas). A demanda oficial também segue firme: os bancos centrais compraram 321 toneladas no 3º trimestre, 42% mais que um ano antes, e os ETFs chegaram ao recorde de 4.256 toneladas, [segundo o relatório de demanda](fonte:wgc-3t).
 
 ##
 
+
+##
+
+fonte: wgc-piso | World Gold Council, Gold Market Commentary de outubro de 2026, "Where floor art thou" (05/11/2026) | https://www.gold.org/goldhub/research/gold-market-commentary-october-2026
+
+Para o [World Gold Council](fonte:wgc-piso), o ouro entrou em 28/10 no que costuma ser um extremo técnico de baixa: 10% abaixo da média de 200 dias. A queda se aprofundou em novembro, até 20,9% abaixo da média em 20/11; hoje a distância é de 14,1%.
+
+O WGC também apontava um suporte em US$ 3.857 por onça, a retração de 38,2% (Fibonacci) da alta desde 2015. Ele foi rompido em novembro, e o ouro segue abaixo dele (US$ 3.771 em 03/12).
+
+##
+
+O WGC procurou o que havia em comum quando o ouro se recuperou dentro de tendências de baixa desde 2005 e chegou a três condições: ouro muito abaixo da média de 200 dias, dólar forte em relação às últimas 52 semanas e posição especulativa em futuros muito baixa. Em 28/10, as duas primeiras estavam presentes; faltava a limpeza do posicionamento.
+
+Na nossa réplica, com dados até o início de dezembro, o quadro é o mesmo. O posicionamento chegou perto do limite em 17/11 (−1,37 desvio, contra −1,38), mas voltou a subir na semana seguinte.
+
+##
+
+Desde 2005, com as três condições juntas o ouro subiu nos três meses seguintes em todos os cinco casos, com mediana de 9,8%; com pelo menos duas, subiu em 90% dos casos. A amostra é pequena, e o próprio WGC diz que o critério não é regra de operação e só vale para três meses.
+
+##
+
+fonte: joshi | Dhaval Joshi, post no X sobre o valor do ouro contra os ativos financeiros (20/11/2026) | https://x.com/DhavalVJoshi/status/2123739651135426811
+
+Para o WGC, o paralelo com 2011, quando começou uma queda de vários anos, não se sustenta. Hoje o juro real está em 2,6% (0,1% em 2011) e tem espaço para cair, o dólar está caro, os spreads de crédito estão apertados, a inflação esperada sobe e os bancos centrais compram cerca de 800 toneladas por ano, contra 500.
+
+Há quem veja mais espaço para cair. O estrategista [Dhaval Joshi](fonte:joshi) mede o valor de mercado do ouro como proporção do valor de ações, títulos e caixa: por essa conta, o ouro ainda está 30% acima da média histórica e só fica atraente para o longo prazo perto de US$ 3.000 por onça.
 
 ## Petróleo
 

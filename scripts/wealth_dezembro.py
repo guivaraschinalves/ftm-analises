@@ -1412,6 +1412,155 @@ EVENTOS_BRENT = [dict(em="2026-03-02", rot="Início da guerra"),
                  dict(em="2026-11-10", rot="Trump: guerra perto do fim")]
 
 
+# ================================================================ ouro: o arcabouço do World Gold Council
+# Gold Market Commentary de outubro de 2026 ("Where floor art thou", publicado em 05/11/2026):
+# PDF que ele mandou. Números copiados do PDF (tabelas 2 e 3 e limites da figura 1). Trocar a cada edição.
+WGC_URL = "https://www.gold.org/goldhub/research/gold-market-commentary-october-2026"
+WGC_LIMITES = {"dist": -6.81, "dxy": 1.62, "pos": -1.38}     # figura 1: 30% mais extremos dos meses de baixa
+WGC_DATA = "2026-10-28"                                      # data dos indicadores no comentário
+WGC_EM_28_10 = {"dist": True, "dxy": True, "pos": False}     # "two of the three conditions are in place"
+WGC_FIBONACCI = 3857                                         # retração de 38,2% da alta desde 2015
+WGC_HISTORICO = [("Todos os meses de baixa", 24, 3.2, 63), ("Pelo menos 2 das 3 condições", 10, 4.2, 90),
+                 ("As 3 condições", 5, 9.8, 100)]
+WGC_EPISODIOS = [("out/2008", 28.2), ("mai/2012", 8.4), ("nov/2015", 16.3), ("dez/2016", 8.9), ("set/2022", 9.8)]
+WGC_2011 = [("Juro real de 10 anos (TIPS), %", "0,1", "2,6"),
+            ("Spread do high yield sobre o Treasury de 10 anos, p.p.", "7,6", "3,3"),
+            ("Dólar, câmbio real efetivo (índice)", "82,3", "106"),
+            ("Correlação entre ações e títulos, 52 semanas", "−0,6", "0,2"),
+            ("Inflação esperada em 10 anos (Fed de Cleveland), %", "1,6", "2,7"),
+            ("Risco geopolítico (índice GPR)", "68", "156"),
+            ("Compras líquidas dos bancos centrais, toneladas por ano", "~500", "~800"),
+            ("Saldo do orçamento dos EUA, % do PIB", "−8", "−6"),
+            ("Desemprego nos EUA, %", "9", "4")]
+CFTC = ("https://publicreporting.cftc.gov/resource/72hh-3qpy.json?$where=cftc_contract_market_code=%270886"
+        "91%27%20AND%20report_date_as_yyyy_mm_dd%3E=%272023-01-01%27&$order=report_date_as_yyyy_mm_dd&$limit=5000")
+
+
+def _zscore(s, n):
+    ks = sorted(s)
+    return {ks[i]: (s[ks[i]] - statistics.mean(s[k] for k in ks[i - n + 1:i + 1]))
+            / statistics.stdev(s[k] for k in ks[i - n + 1:i + 1]) for i in range(n - 1, len(ks))}
+
+
+_IND_OURO = {}
+
+
+def indicadores_ouro(ouro):
+    """Réplica das três condições do WGC: ouro contra a média de 200 dias (%), DXY em z-score de 52
+    semanas e posição especulativa (gestores + não reportáveis, líquida, sobre o contrato em aberto,
+    CFTC, ouro na Comex) em z-score de 52 semanas. Conferência: em 28/10 a réplica tem de dar o
+    mesmo quadro que o WGC publicou (duas condições sim, posicionamento não)."""
+    if _IND_OURO:
+        return _IND_OURO
+    o = {k: v for k, v in ouro.items()}
+    if min(o) > "2025-01-01":
+        o.update({k: v for k, v in yahoo("GC=F", "2024-01-01").items() if k not in o})
+    ks = sorted(o)
+    mm200 = {ks[i]: statistics.mean(o[k] for k in ks[i - 199:i + 1]) for i in range(199, len(ks))}
+    dist = {k: 100 * (o[k] / mm200[k] - 1) for k in mm200}
+    dxy = _zscore(yahoo("DX-Y.NYB", "2024-01-01"), 252)
+    pos = {}
+    for r in json.loads(cf.baixar(CFTC)):
+        oi = float(r["open_interest_all"])
+        pos[r["report_date_as_yyyy_mm_dd"][:10]] = (
+            float(r["m_money_positions_long_all"]) - float(r["m_money_positions_short_all"])
+            + float(r["nonrept_positions_long_all"]) - float(r["nonrept_positions_short_all"])) / oi
+    if len(pos) < 100:
+        raise RuntimeError("CFTC: só %d semanas do ouro" % len(pos))
+    zpos = _zscore(pos, 52)
+    ind = {"dist": dist, "dxy": dxy, "pos": zpos}
+    dispara = lambda c, v: v <= WGC_LIMITES[c] if c != "dxy" else v >= WGC_LIMITES[c]          # noqa: E731
+    for c, s in ind.items():
+        v = ultimo_ate(s, WGC_DATA)
+        if dispara(c, v) != WGC_EM_28_10[c]:
+            raise RuntimeError("ouro, condição %s em %s: réplica %.2f não bate com o WGC" % (c, WGC_DATA, v))
+    _IND_OURO.update(ind=ind, mm200=mm200, ouro=o, dispara=dispara)
+    print("  ouro, réplica do WGC em %s: %s" % (WGC_DATA, ", ".join("%s %.2f" % (c, ultimo_ate(s, WGC_DATA))
+                                                                  for c, s in ind.items())))
+    return _IND_OURO
+
+
+def grafico_ouro_200d(ouro):
+    i = indicadores_ouro(ouro)
+    o, mm200 = desde(i["ouro"], "2025-01-01"), desde(i["mm200"], "2025-01-01")
+    env = {k: 0.9 * v for k, v in mm200.items()}
+    u = max(o)
+    dist = i["ind"]["dist"]
+    pior = min((k for k in dist if k >= "2026"), key=dist.get)
+    print("  ouro %s: US$ %.0f, média de 200 dias US$ %.0f (%.1f%%); maior distância %.1f%% em %s"
+          % (u, o[u], mm200[u], dist[u], dist[pior], pior))
+    return dict(id="ouro-200d", titulo="Ouro, média de 200 dias e faixa de 10% abaixo dela",
+                subtitulo="US$ por onça, diário (futuro do Comex); linha pontilhada = suporte de Fibonacci apontado "
+                          "pelo World Gold Council (US$ %s)" % br(WGC_FIBONACCI, 0).replace(",", "."),
+                unidade="usd", diario=True, buracoMax=6, eixo={"zero": False},
+                fonte="Comex (via Yahoo Finance), World Gold Council (suporte de Fibonacci) e FtM",
+                series=[mm.linha_fixa("Suporte de Fibonacci (WGC)", CINZA, WGC_FIBONACCI, o),
+                        serie("10% abaixo da média de 200 dias", VERMELHO, env, 0, largura=2, traco="pontilhado"),
+                        serie("Média de 200 dias", AZUL, mm200, 0, largura=3, rotulo=True),
+                        serie("Ouro", BRANCO, o, 0, largura=4, rotulo=True)])
+
+
+def tabela_ouro_condicoes(ouro):
+    i = indicadores_ouro(ouro)
+    nomes = {"dist": ("Ouro abaixo da média de 200 dias", "%", "abaixo de %s%%"),
+             "dxy": ("Dólar (DXY) forte contra as últimas 52 semanas", " desvios", "acima de %s desvios"),
+             "pos": ("Posição especulativa em futuros baixa", " desvios", "abaixo de %s desvios")}
+    linhas, datas = [], []
+    for c in ("dist", "dxy", "pos"):
+        s = i["ind"][c]
+        u = max(s)
+        datas.append(u)
+        v0, v1 = ultimo_ate(s, WGC_DATA), s[u]
+        sim = i["dispara"](c, v1)
+        nome, un, lim = nomes[c]
+        linhas.append([dict(t=nome, forte=True), dict(t=lim % br(WGC_LIMITES[c], 2), num=True),
+                       dict(t=br(v0, 1 if un == "%" else 2) + un.strip().replace("desvios", ""), num=True),
+                       dict(t=br(v1, 1 if un == "%" else 2) + un.strip().replace("desvios", ""), num=True,
+                            forte=True),
+                       dict(t="sim (%s)" % rot_dia(u)[:5] if sim else "não (%s)" % rot_dia(u)[:5], forte=True,
+                            cor=VERDE if sim else VERMELHO)])
+        print("  condição %s: 28/10 %.2f, %s %.2f, %s" % (c, v0, u, v1, "dispara" if sim else "não dispara"))
+    zp = i["ind"]["pos"]
+    mn = min((k for k in zp if k >= "2026-10-01"), key=zp.get)
+    print("  posicionamento: mínimo desde outubro %.2f em %s" % (zp[mn], mn))
+    return dict(id="ouro-condicoes-piso", tipo="tabela",
+                titulo="As três condições do World Gold Council para um piso do ouro",
+                subtitulo="Réplica da FtM; limite = 30% mais extremos dos meses de baixa desde 2005 (WGC); desvios = "
+                          "desvios-padrão em relação às últimas 52 semanas",
+                fonte="World Gold Council (critério e limites), Comex, ICE e CFTC (via Yahoo Finance e CFTC) e FtM",
+                link=WGC_URL, rotuloLink="Ler o comentário do WGC",
+                colunas=[dict(rot="Condição"), dict(rot="Dispara quando", num=True), dict(rot="Em 28/10", num=True),
+                         dict(rot="Hoje", num=True), dict(rot="Disparou")],
+                linhas=linhas)
+
+
+def tabela_ouro_piso_historico():
+    linhas = [[dict(t=n, forte=True), dict(t=str(q), num=True), dict(t=br(m, 1) + "%", num=True),
+               dict(t="%d%%" % p, num=True)] for n, q, m, p in WGC_HISTORICO]
+    linhas += [[dict(t="  " + d, cor=CINZA), dict(t=""), dict(t=br(r, 1) + "%", num=True, cor=CINZA), dict(t="")]
+               for d, r in WGC_EPISODIOS]
+    return dict(id="ouro-piso-historico", tipo="tabela",
+                titulo="Retorno do ouro em 3 meses depois das condições do World Gold Council",
+                subtitulo="Meses de tendência de baixa (média de 50 dias abaixo da de 200) desde 2005; em cinza, os "
+                          "cinco casos com as três condições",
+                fonte="World Gold Council (Gold Market Commentary, outubro de 2026)", link=WGC_URL,
+                rotuloLink="Ler o comentário do WGC",
+                colunas=[dict(rot="Condição"), dict(rot="Casos", num=True), dict(rot="Mediana em 3 meses", num=True),
+                         dict(rot="Positivos", num=True)],
+                linhas=linhas)
+
+
+def tabela_ouro_2011():
+    return dict(id="ouro-2011-hoje", tipo="tabela", titulo="Ouro: o quadro de setembro de 2011 e o de outubro de 2026",
+                subtitulo="Comparação do World Gold Council entre o pico de 2011, antes de uma queda de vários anos, e "
+                          "hoje; dados de 30/09/2011 e 28/10/2026",
+                fonte="World Gold Council (Gold Market Commentary, outubro de 2026), com dados da Bloomberg",
+                link=WGC_URL, rotuloLink="Ler o comentário do WGC",
+                colunas=[dict(rot="Variável"), dict(rot="Set/2011", num=True), dict(rot="Out/2026", num=True)],
+                linhas=[[dict(t=a, forte=True), dict(t=b, num=True), dict(t=c, num=True, forte=True)]
+                        for a, b, c in WGC_2011])
+
+
 # ================================================================ montagem
 
 def graficos_eua():
@@ -1556,6 +1705,10 @@ SECOES = [
     ("", "juro-real-dolar-ouro", None),
     ("", "ouro-periodos", None),
     ("", "ouro-dias-queda", None),
+    ("", "ouro-200d", None),
+    ("", "ouro-condicoes-piso", None),
+    ("", "ouro-piso-historico", None),
+    ("", "ouro-2011-hoje", None),
     ("Petróleo", "brent", None),
     ("", "ormuz-travessias", None),
 ]
@@ -1598,9 +1751,13 @@ def main():
               grafico_proxy_funds, grafico_incerteza_juros):
         x = f()
         g[x["id"]] = x
+    for f in (tabela_ouro_piso_historico, tabela_ouro_2011):
+        x = f()
+        g[x["id"]] = x
     for x in graficos_spreads_rating():
         g[x["id"]] = x
-    for f in (grafico_juro_real_dolar, grafico_ouro_real, tabela_dias_queda, tabela_ouro_periodos):
+    for f in (grafico_juro_real_dolar, grafico_ouro_real, tabela_dias_queda, tabela_ouro_periodos, grafico_ouro_200d,
+              tabela_ouro_condicoes):
         x = f(ouro)
         g[x["id"]] = x
     faltam = [i for _, i, _ in SECOES if i not in g]
