@@ -452,6 +452,108 @@ def grafico_spread_ig():
 BIG_TECH = os.path.join(PROJETOS, "credito-big-tech")
 
 
+# Spreads por rating (pedido dele em 04/12/2026: CCC abrindo contra o resto do high yield e um
+# indicador de default por classe). O FRED só publica os índices da ICE desde dez/2023.
+RATINGS = [("AAA", "BAMLC0A1CAAA"), ("AA", "BAMLC0A2CAA"), ("A", "BAMLC0A3CA"), ("BBB", "BAMLC0A4CBBB"),
+           ("BB", "BAMLH0A1HYBB"), ("B", "BAMLH0A2HYB"), ("CCC e abaixo", "BAMLH0A3HYC"),
+           ("High yield (todos)", "BAMLH0A0HYM2")]
+RECUPERACAO = 0.40          # convenção de mercado: o credor recupera 40% num default
+BASE_SPREAD = "2025-12-31"
+
+
+def graficos_spreads_rating():
+    sp = {n: fred(sid, False) for n, sid in RATINGS}
+    bb, b, ccc = sp["BB"], sp["B"], sp["CCC e abaixo"]
+    dif = {k: ccc[k] - bb[k] for k in ccc if k in bb}
+    u = max(ccc)
+    print("  CCC %.2f, B %.2f, BB %.2f (%s); CCC menos BB %.2f (era %.2f em %s)"
+          % (ccc[u], b[u], bb[u], u, dif[u], dif[max(k for k in dif if k <= BASE_SPREAD)], BASE_SPREAD))
+    g1 = dict(id="spreads-hy-rating", titulo="Spreads do high yield americano por rating: BB, B e CCC",
+              subtitulo="Pontos percentuais sobre o Treasury, diário, desde dez/2023; ICE BofA, ajustado por opções",
+              unidade="pp", diario=True, buracoMax=6, fonte="ICE BofA (via FRED) e FtM", variantes=[
+                  dict(rot="BB, B e CCC", series=[serie("BB", AZUL, bb, 2, largura=3, rotulo=True),
+                                                  serie("B", VERDE, b, 2, largura=3, rotulo=True),
+                                                  serie("CCC e abaixo", VERMELHO, ccc, 2, largura=4, rotulo=True)]),
+                  dict(rot="CCC menos BB", series=[serie("CCC menos BB", VERMELHO, dif, 2, largura=4, rotulo=True,
+                                                         legenda=False)])])
+    linhas = []
+    for n, _ in RATINGS:
+        s = sp[n]
+        a, h = s[max(k for k in s if k <= BASE_SPREAD)], s[max(s)]
+        pd = lambda v: 100 * (v / 100) / (1 - RECUPERACAO)                       # noqa: E731
+        linhas.append([dict(t=n, forte=True), dict(t=br(a, 2), num=True), dict(t=br(h, 2), num=True),
+                       dict(t=br(pd(a), 1) + "%", num=True),
+                       dict(t=br(pd(h), 1) + "%", num=True, **({"cor": VERMELHO} if pd(h) > pd(a) * 1.25 else {}))])
+    g2 = dict(id="default-implicito", tipo="tabela",
+              titulo="Spread e probabilidade de default implícita por rating nos EUA",
+              subtitulo="Default implícito ao ano = spread ÷ (1 − 40%% de recuperação); %s contra %s; em vermelho, "
+                        "alta de mais de 25%%" % (rot_dia(max(ccc)), rot_dia(BASE_SPREAD)),
+              fonte="ICE BofA (via FRED) e FtM",
+              colunas=[dict(rot="Rating"), dict(rot="Spread %s" % rot_dia(BASE_SPREAD)[:5] + "/25", num=True),
+                       dict(rot="Spread hoje", num=True), dict(rot="Default implícito %s" % rot_dia(BASE_SPREAD)[:5] +
+                                                              "/25", num=True),
+                       dict(rot="Default implícito hoje", num=True)],
+              linhas=linhas)
+    return [g1, g2]
+
+
+# Alavancagem um ano antes, pelo mesmo cálculo da análise da Apple (credito-big-tech/calcular.py,
+# com os balanços já baixados da SEC). A CoreWeave fica de fora: os trimestres antigos dela na SEC
+# vêm incompletos (dívida de US$ 5 a 10 bi contra US$ 66 bi hoje).
+EVOLUCAO = ["Apple", "Microsoft", "Alphabet", "Amazon", "Meta", "Oracle"]
+
+
+def tabela_alavancagem_evolucao():
+    import importlib.util
+    argv = sys.argv[:]
+    sys.argv = [argv[0], "--cache"]
+    try:
+        spec = importlib.util.spec_from_file_location("calcular_bt", os.path.join(BIG_TECH, "calcular.py"))
+        c = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(c)
+        orig = c.Fatos.fim
+        res = {}
+        for atras in (0, 4):
+            def fim(self, atras=atras):
+                ends = sorted({x["end"] for x in self.serie("OperatingIncomeLoss") if x["start"]})
+                return ends[-1 - atras]
+            c.Fatos.fim = fim
+            for nome in EVOLUCAO:
+                r = c.calcular(nome, c.EMPRESAS[nome])
+                res.setdefault(nome, []).append(r)
+        c.Fatos.fim = orig
+    finally:
+        sys.argv = argv
+    hoje_bt = {x["empresa"]: x for x in json.load(open(os.path.join(BIG_TECH, "dados", "indicadores.json"),
+                                                       encoding="utf-8"))}
+    linhas = []
+    for nome in EVOLUCAO:
+        ant, atu = res[nome][1], res[nome][0]
+        if abs(atu["pecas"]["divida_total"] - hoje_bt[nome]["pecas"]["divida_total"]) > 1e6:
+            raise RuntimeError("alavancagem %s: o cálculo de hoje não bate com o indicadores.json" % nome)
+        da, du = ant["pecas"]["divida_total"] / 1e9, atu["pecas"]["divida_total"] / 1e9
+        fa, fu = 100 * ant["indices"]["fcf_divida"], 100 * atu["indices"]["fcf_divida"]
+        ea, eu = ant["indices"]["divida_ebitda"], atu["indices"]["divida_ebitda"]
+        pior = lambda a, b: {"cor": VERMELHO} if b else {}                       # noqa: E731
+        linhas.append([dict(t=nome, forte=True), dict(t="%s a %s" % (rot_dia(ant["fim"])[3:], rot_dia(atu["fim"])[3:])),
+                       dict(t="US$ %s bi" % br(da, 0), num=True),
+                       dict(t="US$ %s bi" % br(du, 0), num=True, **pior(da, du > da * 1.25)),
+                       dict(t=br(ea, 1) + "x", num=True), dict(t=br(eu, 1) + "x", num=True, **pior(ea, eu > ea * 1.25)),
+                       dict(t=br(fa, 0) + "%", num=True), dict(t=br(fu, 0) + "%", num=True, **pior(fa, fu < fa * 0.75))])
+        print("  %s %s→%s: dívida %.0f→%.0f, dív/EBITDA %.2f→%.2f, FCF/dív %.0f%%→%.0f%%"
+              % (nome, ant["fim"], atu["fim"], da, du, ea, eu, fa, fu))
+    return dict(id="ia-alavancagem-evolucao", tipo="tabela",
+                titulo="Alavancagem das big techs: último balanço e um ano antes",
+                subtitulo="Dívida com arrendamentos; dívida/EBITDA e fluxo de caixa livre/dívida dos 12 meses até "
+                          "cada balanço; em vermelho, piora de mais de 25%",
+                fonte="Balanços na SEC e FtM",
+                colunas=[dict(rot="Empresa"), dict(rot="Balanços"), dict(rot="Dívida antes", num=True),
+                         dict(rot="Dívida agora", num=True), dict(rot="Dív./EBITDA antes", num=True),
+                         dict(rot="Dív./EBITDA agora", num=True), dict(rot="FCF/dívida antes", num=True),
+                         dict(rot="FCF/dívida agora", num=True)],
+                linhas=linhas)
+
+
 def tabela_notas_ia():
     """Nota da Moody's e alavancagem (análise da Apple, projeto credito-big-tech)."""
     import importlib.util
@@ -891,8 +993,9 @@ SECOES = [
     ("Inflação", "cpi-cheio-nucleo", None), ("", "cpi-componentes", None), ("", "pce-nucleos", None),
     ("", "eua-inflacao-implicita", None),
     ("Mercado de crédito", "treasuries-5-10-30", None), ("", "treasuries-curva", None),
-    ("", "spreads-credito", None), ("", "spreads-ig-12m", None), ("", "ia-divida", None),
-    ("", "ia-notas-alavancagem", None), ("", "ia-cds-bloomberg", None),
+    ("", "spreads-credito", None), ("", "spreads-hy-rating", None), ("", "default-implicito", None),
+    ("", "spreads-ig-12m", None), ("", "ia-divida", None),
+    ("", "ia-notas-alavancagem", None), ("", "ia-alavancagem-evolucao", None), ("", "ia-cds-bloomberg", None),
     ("Mercado de ações", "sp500-cape", None), ("", "sp500-pl", None), ("", "sp500-lucro-esperado", None),
     ("", "sp500-lucro-3t", None), ("", "emissao-acoes-m2", None), ("", "acoes-queda", None),
     ("", "nvidia-preco", None), ("", "acoes-vol-realizada", None), ("", "ia-vix", None),
@@ -929,10 +1032,12 @@ def main():
     print("Novos…")
     ouro = ouro_diario()
     for f in (tabela_calendario, grafico_ata, tabela_fedwatch, grafico_prob_dezembro, grafico_tres_booms, grafico_inflacao_implicita,
-              grafico_curva, grafico_spread_ig, tabela_notas_ia, grafico_cape, mm.grafico_pl_sp500,
+              grafico_curva, grafico_spread_ig, tabela_notas_ia, tabela_alavancagem_evolucao, grafico_cape, mm.grafico_pl_sp500,
               grafico_lucro_esperado, grafico_lucro_3t, grafico_emissao_acoes, grafico_queda_acoes, grafico_nvidia,
               grafico_volatilidade, grafico_vix, grafico_brent, grafico_ormuz):
         x = f()
+        g[x["id"]] = x
+    for x in graficos_spreads_rating():
         g[x["id"]] = x
     for f in (grafico_juro_real_dolar, grafico_ouro_real, tabela_dias_queda):
         x = f(ouro)

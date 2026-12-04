@@ -89,13 +89,33 @@ Mas a taxa de contratação está em 3,4% do emprego e a de pedidos de demissão
 
 ##
 
+A alta recente das taxas na ponta curta da curva mostra a convicção de que vem um ciclo de alta de juros nos EUA. O título de 2 anos foi de 3,47% no fim de 2025 para 4,86% em 3/12; desde a reunião de outubro, subiu 19 pontos-base, enquanto o de 10 anos quase não se mexeu (de 5,05% para 5,08%).
+
 ##
+
+Os spreads de crédito estão dando um sinal ruim para a economia americana: o do high yield foi de 2,81 pontos no fim de 2025 para 3,48 em 2/12, e o do grau de investimento, de 0,79 para 0,94.
+
+##
+
+Os títulos com rating CCC estão abrindo contra o resto do high yield: o spread deles foi de 8,85 para 13,46 pontos desde o fim de 2025, contra uma alta de 1,69 para 2,04 no BB e de 3,01 para 3,81 no B. A correção nas ações de IA pode estar finalmente seguindo o mercado de crédito.
+
+##
+fonte: sp-default | S&P Global, estudo de default e transição de rating dos EUA de 2019 (média de 1981 a 2019) | https://www.spglobal.com/ratings/en/research/articles/200617-default-transition-and-recovery-2019-annual-u-s-corporate-default-and-rating-transition-study-11498915
+fonte: moodys-default | First Trust, taxa de default do grau especulativo nos EUA pela Moody's (28/10/2026) | https://www.ftportfolios.com/Blogs/InvestBlog/2026/10/28/factoid---wednesday,-october-28,-2026
+
+Pelo spread, o mercado embute um default de 22% ao ano nos títulos CCC, contra 15% no fim de 2025, perto da [média histórica de 26% ao ano](fonte:sp-default) dessa classe nos EUA. No high yield como um todo, o spread embute 5,8% ao ano, e a [taxa de default realizada foi de 5,2%](fonte:moodys-default) em 12 meses até setembro.
 
 ##
 
 ##
 
 ##
+
+##
+
+Na nossa leitura, a alta dos spreads tem relação com a concentração de liquidez nas empresas de IA, com IPOs trilionários, e no governo, com juros subindo para um patamar historicamente normal, mas ao qual as empresas não estão habituadas: o título de 10 anos está em 5,08%, abaixo da média de 5,8% desde 1962, mas muito acima dos 2,3% de 2009 a 2021. Portanto, o que se passa não é um estresse generalizado ligado ao ciclo, e sim uma mudança de regime e uma inovação rara, que pode, sim, influenciar o ciclo.
+
+Por isso é fundamental olhar os balanços. Em um ano, a dívida da Alphabet foi de US$ 44 bi para US$ 150 bi, a da Meta, de US$ 52 bi para US$ 116 bi, e a da Amazon, de US$ 153 bi para US$ 295 bi, e o fluxo de caixa livre delas caiu em relação à dívida; a Apple foi na direção contrária.
 
 ##
 
