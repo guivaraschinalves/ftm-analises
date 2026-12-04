@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Monta dados/relatorio-wealth-2026-12.json, o Relatório Wealth/FtM de Dezembro
-(por enquanto, só a parte dos EUA), na ordem pedida por ele em 03/12/2026:
-ata do Fed, atividade, emprego, inflação, mercado de crédito (Treasuries e, por
-último, IA), mercado de ações, ouro e petróleo.
+(por enquanto, só a parte dos EUA), na ordem pedida por ele em 04/12/2026:
+mercado de ações, mercado de crédito (com IA), Fed e condições financeiras,
+atividade, emprego, inflação, ouro e petróleo.
 
 Uso:
     python3 scripts/wealth_dezembro.py
@@ -964,11 +964,13 @@ def grafico_brent():
     b = desde(fred("DCOILBRENTEU", False), "2025-06-01")
     pico = max(b, key=b.get)
     print("  Brent %s: US$ %.2f; pico US$ %.2f em %s" % (max(b), b[max(b)], b[pico], pico))
+    for e in EVENTOS_BRENT:
+        k = max(x for x in b if x <= e["em"])
+        print("    %s (%s): US$ %.2f" % (e["rot"], k, b[k]))
     return dict(id="brent", titulo="Preço do petróleo Brent", subtitulo="US$ por barril, diário (spot, Europa)",
                 unidade="usd-bbl", diario=True, buracoMax=8, eixo={"zero": False},
                 fonte="EIA (via FRED: DCOILBRENTEU)",
-                eventos=[dict(em="2026-03-02", rot="Início da guerra"),
-                         dict(em="2026-11-10", rot="Trump: guerra perto do fim")],
+                eventos=EVENTOS_BRENT,
                 series=[serie("Brent", BRANCO, b, 2, largura=4, rotulo=True)])
 
 
@@ -1008,6 +1010,330 @@ def grafico_ormuz():
                 eventos=[dict(em="2026-03-02", rot="Início da guerra")],
                 series=[serie("Petroleiros", AZUL, p7, 1, largura=3, rotulo=True),
                         serie("Todos os navios", BRANCO, t7, 1, largura=4, rotulo=True)])
+
+
+# ================================================================ pedidos de 04/12/2026 (tarde)
+# Ordem nova da página: ações, crédito, Fed (com condições financeiras), atividade, emprego,
+# inflação, ouro e petróleo.
+
+MINIMA_ACOES = "2026-11-20"         # fechamento mais baixo do S&P 500 e do Nasdaq desde o pico
+
+
+def grafico_valor_mercado():
+    """O gráfico da análise da Nvidia (scripts/nvidia.py), rodado com o dado de hoje. A barra
+    semanal da semana corrente é intradia: fica de fora."""
+    import nvidia as nv
+    g = nv.valor_de_mercado()
+    corte = (datetime.date.fromisoformat(HOJE) - datetime.timedelta(days=6)).isoformat()
+    for s in g["series"]:
+        s["dados"] = [d for d in s["dados"] if d[0] < corte]
+        print("  valor de mercado %s, última semana completa %s: US$ %.2f tri"
+              % (s["nome"], s["dados"][-1][0], s["dados"][-1][1]))
+    g["subtitulo"] = ("US$ trilhões, semanal (só semanas completas); preço vezes as ações em circulação da capa de "
+                      "cada balanço")
+    return g
+
+
+def graficos_setores():
+    """Índices Nasdaq US Benchmark por indústria (ICB) e o S&P 500, do pico de 06/10 e da mínima
+    de 20/11 até o último fechamento comum a todos."""
+    s = {nome: fred(sid, False) for sid, nome in [("SP500", "S&P 500")] + cn.SETORES}
+    fim = min(max(x) for x in s.values())
+    itens = {}
+    for chave, base in (("pico", PICO_ACOES), ("min", MINIMA_ACOES)):
+        lst = []
+        for nome, x in s.items():
+            v = cn.variacao(x, base, fim)
+            lst.append([nome, round(v, 1), BRANCO if nome == "S&P 500" else (VERMELHO if v < 0 else VERDE)])
+        lst.sort(key=lambda i: -i[1])
+        itens[chave] = lst
+        print("  setores de %s a %s: %s" % (base, fim, ", ".join("%s %+.1f%%" % (a, b) for a, b, _ in lst)))
+    return dict(id="acoes-setores", tipo="ranking", sinal=True, unidade="pct1",
+                titulo="Ações nos EUA por setor: variação desde o pico de 06/10/2026",
+                subtitulo="%%, até %s; índices Nasdaq US Benchmark por indústria (ICB), SOX e chips de IA (PHLX)"
+                          % rot_dia(fim),
+                fonte="Nasdaq e S&P Dow Jones Indices (via FRED) e FtM", itens=itens["pico"],
+                variantes=[dict(rot="desde o pico de 06/10", itens=itens["pico"]),
+                           dict(rot="desde a mínima de 20/11", itens=itens["min"],
+                                titulo="Ações nos EUA por setor: variação desde a mínima de 20/11/2026")])
+
+
+def drawdown(px):
+    pico, out = 0.0, {}
+    for k in sorted(px):
+        pico = max(pico, px[k])
+        out[k] = 100 * (px[k] / pico - 1)
+    return out
+
+
+def grafico_drawdown():
+    """Distância do recorde histórico (fechamento), desde 1990 para os índices e 1999 para a Nvidia."""
+    ndx = yahoo("^NDX", "1990-01-01")
+    conferir("Nasdaq 100 (Yahoo × FRED, desde 2015)", desde(ndx, "2015-01-01"), fred("NASDAQ100", False), 0.5)
+    series = []
+    for tk, nome, cor in (("^GSPC", "S&P 500", BRANCO), ("^NDX", "Nasdaq 100", AZUL), ("NVDA", "Nvidia", VERMELHO)):
+        dd = drawdown(yahoo(tk, "1990-01-01"))
+        u = max(dd)
+        print("  drawdown %s %s: %.1f%%; pior desde 2025: %.1f%%"
+              % (nome, u, dd[u], min(v for k, v in dd.items() if k >= "2025")))
+        series.append(serie(nome, cor, desde(dd, "2025-01-01"), 1, largura=4 if cor == BRANCO else 3, rotulo=True))
+    return dict(id="acoes-drawdown", titulo="Queda desde o recorde: S&P 500, Nasdaq 100 e Nvidia",
+                subtitulo="%, fechamento diário contra o maior fechamento até o dia", unidade="pct1", diario=True,
+                buracoMax=6, fonte="S&P Dow Jones Indices, Nasdaq (Yahoo Finance, conferido com o FRED) e FtM",
+                eventos=EVENTOS_ACOES, series=series[::-1])
+
+
+def grafico_drawdown_retorno():
+    """Um ponto por ano: maior queda dentro do ano (preço, do maior ao menor fechamento posterior,
+    partindo do fim do ano anterior) e retorno total do ano (com dividendos, ^SP500TR)."""
+    px, tr = yahoo("^GSPC", "1990-01-01"), yahoo("^SP500TR", "1990-01-01")
+    anos = sorted({k[:4] for k in tr})
+    pontos, xs, ys = [], [], []
+    for a in anos[1:]:
+        ant = str(int(a) - 1)
+        f0p, f0t = max(k for k in px if k[:4] == ant), max(k for k in tr if k[:4] == ant)
+        dias = sorted(k for k in px if k[:4] == a)
+        f1t = max(k for k in tr if k[:4] == a)
+        seq = {f0p: px[f0p]}
+        seq.update({k: px[k] for k in dias})
+        mdd = min(drawdown(seq).values())
+        ret = 100 * (tr[f1t] / tr[f0t] - 1)
+        rp = 100 * (px[dias[-1]] / px[f0p] - 1)
+        parcial = a == HOJE[:4]
+        if not parcial and not 0 <= ret - rp <= 4.5:
+            raise RuntimeError("S&P 500 %s: retorno total %.1f%% contra preço %.1f%%: dividendo fora do normal" % (a, ret, rp))
+        p = dict(x=round(mdd, 1), y=round(ret, 1), n=a + (" (até %s)" % rot_dia(dias[-1])[:5] if parcial else ""))
+        if parcial:
+            p.update(destaque=True, rot=a, cor=VERMELHO, nota="%s%%, queda de %s%%" % (br(ret, 1), br(-mdd, 1)))
+        else:
+            xs.append(mdd)
+            ys.append(ret)
+            if mdd < -25 or ret < -15 or ret > 30:
+                p["rot"] = a
+        pontos.append(p)
+    a_, b_ = _ols_simples(ys, xs)
+    r = _corr(xs, ys)
+    print("  drawdown × retorno total do S&P 500 (%s a %s, %d anos): r = %.2f; retorno = %.1f + %.2f × queda; "
+          "mediana da queda %.1f%%" % (anos[1], anos[-2], len(xs), r, a_, b_, statistics.median(xs)))
+    pontos.sort(key=lambda q: 1 if q.get("destaque") else 0)
+    return dict(id="sp500-drawdown-retorno", tipo="dispersao",
+                titulo="S&P 500: maior queda dentro do ano e retorno total do ano",
+                subtitulo="%%, um ponto por ano de %s a %s; queda do maior ao menor fechamento no ano; retorno com "
+                          "dividendos; em vermelho, %s até agora" % (anos[1], anos[-2], HOJE[:4]),
+                fonte="S&P Dow Jones Indices (S&P 500 e S&P 500 Total Return, via Yahoo Finance) e FtM",
+                pontoPadrao=dict(cor=AZUL, opacidade=0.8),
+                dicaModelo=["{n}", "Maior queda no ano: {x:1}%", "Retorno total: {y:1}%"],
+                eixoX=dict(unidade="pct1", rot="Maior queda dentro do ano, %", zero=False),
+                eixoY=dict(unidade="pct1", rot="Retorno total do ano, %", zero=False),
+                legenda=[dict(rot="Anos completos (%d)" % len(xs), cor=AZUL),
+                         dict(rot=HOJE[:4] + " até agora", cor=VERMELHO),
+                         dict(rot="Tendência linear (r = %s)" % br(r, 2).replace("-", "−"), cor="linha:" + BRANCO)],
+                reta=dict(a=round(a_, 3), b=round(b_, 4), de=round(min(xs), 1), ate=round(max(xs), 1), cor=BRANCO),
+                pontos=pontos)
+
+
+def grafico_vix_ig_revelar():
+    """VIX contra o spread do grau de investimento, desenhado até 30/09 e com o botão de animar
+    dali em diante (pedido dele: a abertura entre os dois e o VIX indo atrás)."""
+    vix, ig = (desde(fred(s, False), "2026-06-01") for s in ("VIXCLS", "BAMLC0A0CM"))
+    ks = sorted(set(vix) & set(ig))
+    for d in ("2026-09-30", ks[-1]):
+        k = max(x for x in ks if x <= d)
+        print("  VIX × IG %s: VIX %.1f, spread IG %.2f" % (k, vix[k], ig[k]))
+    return mm.direita(dict(
+        id="vix-ig-animado", titulo="VIX e spread do grau de investimento nos EUA desde junho de 2026",
+        subtitulo="Diário; VIX em pontos; spread em pontos percentuais sobre o Treasury, no eixo da direita",
+        unidade="pts", unidade2="pp", diario=True, buracoMax=6, eixo={"zero": False},
+        revelar=dict(unidade="Dia", inicio="2026-09-30", animar=250),
+        fonte="Cboe e ICE BofA (via FRED: VIXCLS e BAMLC0A0CM) e FtM",
+        eventos=[dict(em="2026-09-30", rot="30/09")],
+        series=[serie("VIX", BRANCO, {k: vix[k] for k in ks}, 2, largura=3, rotulo=True),
+                serie("Spread do grau de investimento", AZUL, {k: ig[k] for k in ks}, 2, largura=4, rotulo=True,
+                      dir=True)]))
+
+
+def grafico_nfci():
+    """Índice de condições financeiras do Fed de Chicago: desvios-padrão contra a média desde 1971;
+    positivo = mais apertado que a média. Conferência: o NFCI é a média ponderada dos três
+    subíndices, então o sinal da variação do NFCI acompanha a soma das variações deles."""
+    nfci, anfci = fred("NFCI", False), fred("ANFCI", False)
+    sub = {n: fred(s, False) for s, n in (("NFCIRISK", "Risco"), ("NFCICREDIT", "Crédito"),
+                                          ("NFCILEVERAGE", "Alavancagem"))}
+    u = max(nfci)
+    base = max(k for k in nfci if k <= "2026-10-03")
+    acima = [k for k, v in sub["Crédito"].items() if v > 0]
+    ult_pos = max((k for k in acima if k < "2026-10-01"), default=None)
+    print("  NFCI %s: %.3f (era %.3f em %s); ajustado %.3f; risco %.3f, crédito %.3f, alavancagem %.3f; "
+          "crédito positivo antes de out/2026 pela última vez em %s"
+          % (u, nfci[u], nfci[base], base, anfci[max(anfci)], sub["Risco"][u], sub["Crédito"][u],
+             sub["Alavancagem"][u], ult_pos))
+    zero = lambda d: mm.linha_fixa("Média desde 1971", CINZA, 0.0, d)                        # noqa: E731
+    return dict(id="nfci", titulo="Índice de condições financeiras do Fed de Chicago (NFCI)",
+                subtitulo="Desvios-padrão em relação à média desde 1971; acima de zero = condições mais apertadas que "
+                          "a média; semanal; faixas cinza = recessões (NBER)",
+                unidade="n2", diario=True, buracoMax=10, sombras=cf.recessoes(True),
+                fonte="Federal Reserve Bank of Chicago (via FRED: NFCI, ANFCI, NFCIRISK, NFCICREDIT e NFCILEVERAGE)",
+                variantes=[
+                    dict(rot="NFCI desde 1971", series=[zero(nfci), serie("NFCI", BRANCO, nfci, 3, largura=3,
+                                                                          rotulo=True)]),
+                    dict(rot="NFCI e ajustado ao ciclo, desde 2024", series=[
+                        zero(desde(nfci, "2024-01-01")),
+                        serie("Ajustado ao ciclo e à inflação (ANFCI)", AZUL, desde(anfci, "2024-01-01"), 3, largura=3,
+                              rotulo=True),
+                        serie("NFCI", BRANCO, desde(nfci, "2024-01-01"), 3, largura=4, rotulo=True)]),
+                    dict(rot="subíndices, desde 2024", series=[zero(desde(nfci, "2024-01-01"))] + [
+                        serie(n, c, desde(sub[n], "2024-01-01"), 3, largura=3, rotulo=True)
+                        for n, c in (("Risco", AZUL), ("Crédito", VERMELHO), ("Alavancagem", VERDE))])])
+
+
+SFFED = "https://www.frbsf.org/wp-content/uploads/"
+
+
+def _xlsx_linhas(conteudo, aba):
+    """Linhas de uma aba de .xlsx só com a biblioteca padrão: [(coluna, valor), ...] por linha."""
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(conteudo))
+    ss = [re.sub(r"<[^>]+>", "", x) for x in re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode(), re.S)]
+    out = []
+    for r in re.findall(r"<row[^>]*>(.*?)</row>", z.read("xl/worksheets/%s.xml" % aba).decode(), re.S):
+        cel = {}
+        for col, tipo, v in re.findall(r'<c r="([A-Z]+)\d+"[^>]*?(?: t="(\w+)")?[^>]*>(?:<f>.*?</f>)?<v>(.*?)</v>', r):
+            cel[col] = ss[int(v)] if tipo == "s" else v
+        out.append(cel)
+    return out
+
+
+def grafico_incerteza_juros():
+    """Incerteza de mercado sobre o juro curto (Bauer, Lakdawala e Mueller; SF Fed): desvio-padrão
+    neutro ao risco da taxa futura, de opções e futuros (SOFR desde out/2022). Diário desde 1990,
+    da planilha; conferido contra o CSV do gráfico do site (desde 2020)."""
+    linhas = _xlsx_linhas(cf.baixar(SFFED + "market-based-monetary-policy-uncertainty-data.xlsx",
+                                    headers={"User-Agent": "Mozilla/5.0"}), "sheet2")
+    cab = linhas[0]
+    if [cab.get(c) for c in "BCDE"] != ["6 months", "12 months", "18 months", "24 months"]:
+        raise RuntimeError("SF Fed, incerteza: colunas mudaram: %s" % cab)
+    d0 = datetime.date(1899, 12, 30)
+    s = {h: {} for h in ("6", "12", "24")}
+    for l in linhas[1:]:
+        if "A" not in l:
+            continue
+        k = (d0 + datetime.timedelta(days=int(float(l["A"])))).isoformat()
+        for h, c in (("6", "B"), ("12", "C"), ("24", "E")):
+            if l.get(c):
+                s[h][k] = float(l[c])
+    csv_ = list(csv.DictReader(io.StringIO(cf.baixar(SFFED + "chart1-market-based-monetary-policy-uncertainty.csv",
+                                                     headers={"User-Agent": "Mozilla/5.0"}).decode("utf-8-sig"))))
+    dif = max(abs(float(r["12 months"]) - s["12"][r["Date"]]) for r in csv_ if r["Date"] in s["12"])
+    if dif > 1e-6:
+        raise RuntimeError("SF Fed, incerteza: planilha e CSV diferem %.6f" % dif)
+    um = s["12"]
+    u = max(um)
+    pct = 100 * sum(v < um[u] for v in um.values()) / len(um)
+    maior = max((k for k in um if um[k] >= um[u] and k < u), default=None)
+    print("  incerteza de juros 12 meses %s: %.2f p.p. (percentil %.0f desde 1990; fim de 2025 %.2f; "
+          "pico de 2023 %.2f); último dia com valor igual ou maior: %s"
+          % (u, um[u], pct, um[max(k for k in um if k <= "2025-12-31")],
+             max(v for k, v in um.items() if k[:4] == "2023"), maior))
+    return dict(id="sffed-incerteza-juros", titulo="Incerteza do mercado sobre o juro de curto prazo nos EUA",
+                subtitulo="Desvio-padrão da taxa de juros curta esperada daqui a 6, 12 e 24 meses, em pontos "
+                          "percentuais, implícito em futuros e opções; diário",
+                unidade="pp", diario=True, buracoMax=6, sombras=cf.recessoes(True),
+                fonte="Federal Reserve Bank of San Francisco (Bauer, Lakdawala e Mueller, 2022; CME) e FtM",
+                link="https://www.frbsf.org/research-and-insights/data-and-indicators/market-based-monetary-policy-uncertainty/",
+                rotuloLink="Ver no SF Fed",
+                variantes=[
+                    dict(rot="desde 2024", series=[
+                        serie("24 meses", AZUL_CLARO, desde(s["24"], "2024-01-01"), 2, largura=2, rotulo=True),
+                        serie("6 meses", AZUL, desde(s["6"], "2024-01-01"), 2, largura=3, rotulo=True),
+                        serie("12 meses", BRANCO, desde(um, "2024-01-01"), 2, largura=4, rotulo=True)]),
+                    dict(rot="12 meses, desde 1990", series=[
+                        mm.linha_fixa("Mediana desde 1990 (%s)" % br(statistics.median(um.values()), 2), CINZA,
+                                      round(statistics.median(um.values()), 2), um),
+                        serie("12 meses", BRANCO, um, 2, largura=3, rotulo=True)])])
+
+
+def grafico_proxy_funds():
+    """Proxy funds rate do SF Fed: a taxa de fed funds equivalente às condições financeiras (12
+    variáveis: juros, hipotecas, spreads). Conferência: a coluna de fed funds efetiva do arquivo
+    contra a EFFR do FRED no mesmo dia (tolerância de 0,05)."""
+    linhas = list(csv.DictReader(io.StringIO(cf.baixar(SFFED + "proxy-funds-rate-chart1-data.csv",
+                                                       headers={"User-Agent": "Mozilla/5.0"}).decode("utf-8-sig"))))
+    if set(linhas[0]) != {"Date", "Effective funds rate", "Proxy funds rate"}:
+        raise RuntimeError("SF Fed, proxy funds rate: colunas mudaram: %s" % list(linhas[0]))
+    proxy = {l["Date"]: float(l["Proxy funds rate"]) for l in linhas if l["Proxy funds rate"]}
+    efetiva = {l["Date"]: float(l["Effective funds rate"]) for l in linhas if l["Effective funds rate"]}
+    diaria = fred("EFFR", False)
+    effr = {}                    # o arquivo é semanal: média dos 7 dias corridos até a data (fim de semana
+    for k in efetiva:            # com a taxa do último dia útil), como a série semanal do Fed
+        if "2015-01-01" <= k <= max(diaria):
+            dias = [(datetime.date.fromisoformat(k) - datetime.timedelta(days=i)).isoformat() for i in range(7)]
+            effr[k] = statistics.mean(ultimo_ate(diaria, d) for d in dias)
+    comuns = sorted(effr)
+    pior = max(comuns, key=lambda k: abs(efetiva[k] - effr[k]))
+    if abs(efetiva[pior] - effr[pior]) > 0.05:
+        raise RuntimeError("proxy funds rate: fed funds do arquivo %.2f contra EFFR %.2f em %s"
+                           % (efetiva[pior], effr[pior], pior))
+    u = max(proxy)
+    gap = {k: proxy[k] - efetiva[k] for k in proxy if k in efetiva}
+    maior = max((k for k in gap if gap[k] >= gap[u] and k < "2026-01-01"), default=None)
+    print("  proxy funds rate %s: %.2f%% contra efetiva %.2f%% (diferença %.2f; %d dias conferidos com a EFFR, "
+          "maior diferença %.2f); antes de 2026, última vez com diferença igual ou maior: %s"
+          % (u, proxy[u], efetiva[u], gap[u], len(comuns), abs(efetiva[pior] - effr[pior]), maior))
+    return dict(id="sffed-proxy-funds", titulo="Fed funds efetiva e taxa equivalente às condições financeiras",
+                subtitulo="% ao ano, semanal; proxy funds rate = a taxa de fed funds compatível com juros longos, "
+                          "hipotecas e spreads de crédito (SF Fed)",
+                unidade="%", diario=True, buracoMax=10, sombras=cf.recessoes(True),
+                fonte="Federal Reserve Bank of San Francisco (proxy funds rate) e Federal Reserve (via FRED: EFFR)",
+                link="https://www.frbsf.org/research-and-insights/data-and-indicators/proxy-funds-rate/",
+                rotuloLink="Ver no SF Fed",
+                series=[serie("Fed funds efetiva", AZUL, efetiva, 2, largura=3, rotulo=True),
+                        serie("Proxy funds rate", BRANCO, proxy, 2, largura=4, rotulo=True)])
+
+
+def tabela_ouro_periodos(ouro):
+    """O ouro e o que costuma movê-lo, em trechos do ano: do recorde a 30/09, outubro, de 31/10 à
+    mínima das ações (20/11) e dali até o último dia."""
+    tips, dgs2 = fred("DFII10", False), fred("DGS2", False)
+    dxy, sp = yahoo("DX-Y.NYB", "2025-12-01"), fred("SP500", False)
+    rec = max((k for k in ouro if k >= "2026-01-01"), key=ouro.get)
+    fim = min(max(ouro), max(tips), max(dxy), max(sp), max(dgs2))
+    trechos = [(rec, "2026-09-30"), ("2026-09-30", "2026-10-30"), ("2026-10-30", MINIMA_ACOES), (MINIMA_ACOES, fim),
+               (rec, fim)]
+    linhas = []
+    for a, b in trechos:
+        v = lambda s: (ultimo_ate(s, a), ultimo_ate(s, b))                                   # noqa: E731
+        o, t, d, x, y = v(ouro), v(tips), v(dxy), v(sp), v(dgs2)
+        r = [100 * (o[1] / o[0] - 1), 100 * (t[1] - t[0]), 100 * (y[1] - y[0]), 100 * (d[1] / d[0] - 1),
+             100 * (x[1] / x[0] - 1)]
+        cor = lambda w: VERMELHO if w < 0 else VERDE                                        # noqa: E731
+        linhas.append([dict(t="%s a %s" % (rot_dia(a), rot_dia(b)), forte=True),
+                       dict(t=br(r[0], 1, True) + "%", num=True, cor=cor(r[0]), forte=True),
+                       dict(t=br(r[1], 0, True) + " pb", num=True), dict(t=br(r[2], 0, True) + " pb", num=True),
+                       dict(t=br(r[3], 1, True) + "%", num=True), dict(t=br(r[4], 1, True) + "%", num=True)])
+        print("  ouro %s a %s: ouro %+.1f%%, juro real %+.0f pb, 2 anos %+.0f pb, DXY %+.1f%%, S&P %+.1f%%"
+              % (a, b, *r))
+    linhas[-1][0]["t"] = "Do recorde até %s" % rot_dia(fim)
+    return dict(id="ouro-periodos", tipo="tabela",
+                titulo="Ouro, juro real, juro de 2 anos, dólar e S&P 500 desde o recorde do ouro",
+                subtitulo="Variação em cada trecho; juros em pontos-base; ouro no futuro do Comex; recorde de "
+                          "fechamento em %s" % rot_dia(rec),
+                fonte="Comex e ICE (via Yahoo Finance), Federal Reserve e S&P Dow Jones Indices (via FRED) e FtM",
+                colunas=[dict(rot="Trecho"), dict(rot="Ouro", num=True), dict(rot="Juro real 10 anos", num=True),
+                         dict(rot="Treasury 2 anos", num=True), dict(rot="DXY", num=True),
+                         dict(rot="S&P 500", num=True)],
+                linhas=linhas)
+
+
+# Brent: datas conferidas na cronologia da Wikipedia ("2026–present world oil market
+# chronology", com citações de Reuters e CNBC) e na CNBC de 21/04/2026. Trocar a cada revisão.
+EVENTOS_BRENT = [dict(em="2026-03-02", rot="Início da guerra"),
+                 dict(em="2026-04-08", rot="Cessar-fogo"),
+                 dict(em="2026-04-13", rot="Bloqueio naval dos EUA"),
+                 dict(em="2026-06-24", rot="Petroleiros voltam a Ormuz"),
+                 dict(em="2026-07-23", rot="Ataques a petroleiros"),
+                 dict(em="2026-09-09", rot="Escalada EUA × Irã"),
+                 dict(em="2026-11-03", rot="Midterms"),
+                 dict(em="2026-11-10", rot="Trump: guerra perto do fim")]
 
 
 # ================================================================ montagem
@@ -1100,27 +1426,62 @@ def recolorir(g):
 
 
 SECOES = [
-    ("Calendário", "calendario-eua", "EUA"), ("Fed", "pce-acima-meta", None),
-    ("Ata do Fed", "fed-ata-trechos", None), ("", "fed-fedwatch", None), ("", "fed-prob-dezembro", None),
+    ("Calendário", "calendario-eua", "EUA"),
+    ("Mercado de ações", "acoes-queda", None),
+    ("", "nvidia-preco", None),
+    ("", "nvda-valor-mercado", None),
+    ("", "acoes-setores", None),
+    ("", "acoes-drawdown", None),
+    ("", "sp500-drawdown-retorno", None),
+    ("", "sp500-cape", None),
+    ("", "sp500-pl", None),
+    ("", "sp500-lucro-esperado", None),
+    ("", "sp500-lucro-3t", None),
+    ("", "acoes-vol-realizada", None),
+    ("", "ia-vix", None),
+    ("Mercado de crédito", "vix-ig-animado", None),
+    ("", "vix-spreads", None),
+    ("", "spreads-credito", None),
+    ("", "spreads-hy-rating", None),
+    ("", "default-implicito", None),
+    ("", "treasuries-5-10-30", None),
+    ("", "treasuries-curva", None),
+    ("", "emissao-acoes-m2", None),
+    ("", "ia-notas-alavancagem", None),
+    ("", "ia-alavancagem-evolucao", None),
+    ("", "spreads-ig-12m", None),
+    ("", "ia-divida", None),
+    ("", "ia-cds-bloomberg", None),
+    ("Fed", "pce-acima-meta", None),
+    ("Ata do Fed", "fed-ata-trechos", None),
+    ("", "fed-fedwatch", None),
+    ("", "fed-prob-dezembro", None),
     ("", "fed-ativos-juros-pce", None),
-    ("Atividade", "ism-pmi", None), ("", "pib-eua-contribuicoes", None), ("", "investimento-tres-booms", None),
-    ("", "coreia-cc", None), ("", "taiwan-cc", None),
-    ("", "pib-eua-investimento-ti", None), ("", "construcao-datacenters-fabricas", None),
-    ("Emprego", "eua-seguro-desemprego", None), ("", "eua-jolts", None), ("", "eua-salario-real", None),
+    ("Condições financeiras", "nfci", None),
+    ("", "sffed-proxy-funds", None),
+    ("", "sffed-incerteza-juros", None),
+    ("Atividade", "ism-pmi", None),
+    ("", "pib-eua-contribuicoes", None),
+    ("", "investimento-tres-booms", None),
+    ("", "coreia-cc", None),
+    ("", "taiwan-cc", None),
+    ("", "pib-eua-investimento-ti", None),
+    ("", "construcao-datacenters-fabricas", None),
+    ("Emprego", "eua-seguro-desemprego", None),
+    ("", "eua-jolts", None),
+    ("", "eua-salario-real", None),
     ("", "eua-payroll-breakeven", None),
     ("", "eua-u3-u6", None),
-    ("Inflação", "cpi-cheio-nucleo", None), ("", "cpi-componentes", None), ("", "pce-nucleos", None),
+    ("Inflação", "cpi-cheio-nucleo", None),
+    ("", "cpi-componentes", None),
+    ("", "pce-nucleos", None),
     ("", "eua-inflacao-implicita", None),
-    ("Mercado de crédito", "treasuries-5-10-30", None), ("", "treasuries-curva", None),
-    ("", "spreads-credito", None), ("", "vix-spreads", None), ("", "spreads-hy-rating", None), ("", "default-implicito", None),
-    ("", "spreads-ig-12m", None), ("", "ia-divida", None),
-    ("", "ia-notas-alavancagem", None), ("", "ia-alavancagem-evolucao", None), ("", "ia-cds-bloomberg", None),
-    ("Mercado de ações", "sp500-cape", None), ("", "sp500-pl", None), ("", "sp500-lucro-esperado", None),
-    ("", "sp500-lucro-3t", None), ("", "emissao-acoes-m2", None), ("", "acoes-queda", None),
-    ("", "nvidia-preco", None), ("", "acoes-vol-realizada", None), ("", "ia-vix", None),
+    ("Ouro", "ouro-juro-real", None),
     ("", "juro-real-dolar-ouro", None),
-    ("Ouro", "ouro-juro-real", None), ("", "ouro-dias-queda", None),
-    ("Petróleo", "brent", None), ("", "ormuz-travessias", None),
+    ("", "ouro-periodos", None),
+    ("", "ouro-dias-queda", None),
+    ("Petróleo", "brent", None),
+    ("", "ormuz-travessias", None),
 ]
 
 
@@ -1156,12 +1517,14 @@ def main():
               grafico_volatilidade, grafico_vix, grafico_brent, grafico_ormuz):
         x = f()
         g[x["id"]] = x
-    for f in (grafico_pce_acima_meta, grafico_vix_spreads, grafico_salario_real):
+    for f in (grafico_pce_acima_meta, grafico_vix_spreads, grafico_salario_real, grafico_valor_mercado,
+              graficos_setores, grafico_drawdown, grafico_drawdown_retorno, grafico_vix_ig_revelar, grafico_nfci,
+              grafico_proxy_funds, grafico_incerteza_juros):
         x = f()
         g[x["id"]] = x
     for x in graficos_spreads_rating():
         g[x["id"]] = x
-    for f in (grafico_juro_real_dolar, grafico_ouro_real, tabela_dias_queda):
+    for f in (grafico_juro_real_dolar, grafico_ouro_real, tabela_dias_queda, tabela_ouro_periodos):
         x = f(ouro)
         g[x["id"]] = x
     faltam = [i for _, i, _ in SECOES if i not in g]
@@ -1175,8 +1538,8 @@ def main():
             s["parte"] = parte
         secoes.append(s)
     doc = dict(atualizado=HOJE, referencia=HOJE, formato="artigo", grupo=GRUPO, assunto=ASSUNTO, marca="wealth",
-               fonte="Federal Reserve, CME, FRED, BEA, BLS, Tesouro dos EUA, ICE BofA, FactSet, Robert Shiller, "
-                     "Moody's, Nasdaq, Yahoo Finance, EIA e FMI (PortWatch)",
+               fonte="Federal Reserve, Fed de Chicago, Fed de San Francisco, CME, FRED, BEA, BLS, Tesouro dos EUA, "
+                     "ICE BofA, FactSet, Robert Shiller, Moody's, SEC, Nasdaq, Yahoo Finance, EIA e FMI (PortWatch)",
                reordenar="dados/ordens/%s.json" % NOME, secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)

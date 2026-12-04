@@ -19,7 +19,109 @@ fonte: jolts | BLS, JOLTS de outubro de 2026 (01/12/2026) | https://www.bls.gov/
 fonte: mrvl-crm | Newsquawk, balanços da semana de 30/11 a 04/12/2026 | https://www.newsquawk.com/headlines/newsquawk-weekly-us-earnings-estimates-30th-november-4th-december-2026-mrvl-crm-snow-the-highlights
 fonte: cpi-agenda | BLS, calendário do CPI | https://www.bls.gov/schedule/news_release/cpi.htm
 
+## Mercado de ações
+
+fonte: chase-novembro | Chase, resumo do mercado de ações de novembro de 2026 (04/12/2026) | https://www.chase.com/personal/investments/learning-and-insights/article/november-2026-stock-market-recap
+fonte: cnbc-correcao | CNBC, as cinco forças por trás da correção do S&P 500 (20/11/2026) | https://www.cnbc.com/2026/11/20/sp-500-correction-market-sell-off.html
+
+O S&P 500 está 5,3% abaixo do recorde de 06/10, e o Nasdaq Composite, 10,2%. No pior momento, em 20/11, as quedas chegaram a 11,6% e 18,1%.
+
+A queda veio em duas ondas. Em 05/11, dois dias depois das midterms, o S&P 500 caiu 4,4% e o Nasdaq 5,5%, com a vitória democrata no Congresso trazendo o [risco de regras mais duras para data centers](fonte:chase-novembro). Em 20/11, a [reportagem sobre a SEC e a contabilidade da Nvidia](fonte:cnbc-correcao) derrubou a ação 14% e o S&P 500 3,7%, um dia depois da estreia da Anthropic na bolsa.
+
+Por trás das duas ondas, a dúvida sobre o retorno do investimento em IA financiado com dívida e os juros mais altos: o Treasury de 10 anos ficou acima de 5% em boa parte de outubro e novembro, com o mercado esperando alta do Fed em dezembro.
+
+##
+
+
+##
+
+A Nvidia chegou a valer US$ 5,64 tri na semana de 28/09, a maior das quatro. Na semana de 23/11, valia US$ 3,63 tri, atrás da Apple (US$ 5,21 tri) e da Microsoft (US$ 3,66 tri).
+
+##
+
+Desde o pico, a queda ficou concentrada em tecnologia: os chips de IA caíram 26,2%, os semicondutores 24,3% e o setor de tecnologia 16,8%. Os setores defensivos subiram: consumo básico 9,3%, saúde 8,4% e utilidades 7,7%.
+
+Desde a mínima de 20/11, a ordem se inverteu: semicondutores subiram 19,0% e tecnologia 10,2%, contra 1,1% do consumo básico.
+
+##
+
+A Nvidia está 37,1% abaixo do recorde de 06/10 e chegou a 47,5% abaixo em 20/11. O Nasdaq 100 está 11,6% abaixo do recorde, e o S&P 500, 5,3%; na queda de abril de 2025, os dois chegaram a 22,9% e 18,9%.
+
+##
+
+Quedas de 10% dentro do ano são comuns: de 1991 a 2025, a maior queda no ano teve mediana de 10,3%. Anos com quedas maiores tiveram, em média, retorno menor (r = 0,65): pela reta, um ano com queda máxima de 10% rende 17,2% com dividendos.
+
+Em 2026, a maior queda foi de 11,6% (de 06/10 a 20/11), e o retorno total até 03/12 é de 9,3%.
+
+##
+
+
+##
+
+
+##
+
+
+##
+
+
+##
+
+
+##
+
+
+## Mercado de crédito
+
+Entre junho e o fim de setembro, o spread do grau de investimento subiu de 0,73 para 0,84 ponto, com o VIX parado perto de 16. O VIX só foi atrás em novembro: chegou a 35,9 em 20/11, e o spread a 0,99 em 25/11.
+
+##
+
+
+##
+
+Os spreads de crédito estão dando um sinal ruim para a economia americana: o do high yield foi de 2,81 pontos no fim de 2025 para 3,48 em 2/12, e o do grau de investimento, de 0,79 para 0,94.
+
+##
+
+Os títulos com rating CCC estão abrindo contra o resto do high yield: o spread deles foi de 8,85 para 13,46 pontos desde o fim de 2025, contra uma alta de 1,69 para 2,04 no BB e de 3,01 para 3,81 no B. A correção nas ações de IA pode estar finalmente seguindo o mercado de crédito.
+
+##
+fonte: sp-default | S&P Global, estudo de default e transição de rating dos EUA de 2019 (média de 1981 a 2019) | https://www.spglobal.com/ratings/en/research/articles/200617-default-transition-and-recovery-2019-annual-u-s-corporate-default-and-rating-transition-study-11498915
+fonte: moodys-default | First Trust, taxa de default do grau especulativo nos EUA pela Moody's (28/10/2026) | https://www.ftportfolios.com/Blogs/InvestBlog/2026/10/28/factoid---wednesday,-october-28,-2026
+
+Pelo spread, o mercado embute um default de 22% ao ano nos títulos CCC, contra 15% no fim de 2025, perto da [média histórica de 26% ao ano](fonte:sp-default) dessa classe nos EUA. No high yield como um todo, o spread embute 5,8% ao ano, e a [taxa de default realizada foi de 5,2%](fonte:moodys-default) em 12 meses até setembro.
+
+##
+
+
+##
+
+A alta recente das taxas na ponta curta da curva mostra a convicção de que vem um ciclo de alta de juros nos EUA. O título de 2 anos foi de 3,47% no fim de 2025 para 4,86% em 3/12; desde a reunião de outubro, subiu 19 pontos-base, enquanto o de 10 anos quase não se mexeu (de 5,05% para 5,08%).
+
+##
+
+
+##
+
+
+##
+
+Na nossa leitura, a alta dos spreads tem relação com a concentração de liquidez nas empresas de IA, com IPOs trilionários, e no governo, com juros subindo para um patamar historicamente normal, mas ao qual as empresas não estão habituadas: o título de 10 anos está em 5,08%, abaixo da média de 5,8% desde 1962, mas muito acima dos 2,3% de 2009 a 2021. Portanto, o que se passa não é um estresse generalizado ligado ao ciclo, e sim uma mudança de regime e uma inovação rara, que pode, sim, influenciar o ciclo.
+
+Por isso é fundamental olhar os balanços. Em um ano, a dívida da Alphabet foi de US$ 44 bi para US$ 150 bi, a da Meta, de US$ 52 bi para US$ 116 bi, e a da Amazon, de US$ 153 bi para US$ 295 bi, e o fluxo de caixa livre delas caiu em relação à dívida; a Apple foi na direção contrária.
+
+##
+
+
+##
+
+
+##
+
+
 ## Fed
+
 
 ## Ata do Fed
 
@@ -40,6 +142,28 @@ O núcleo veio em 0,3%. A probabilidade de alta de 0,50 ponto foi de zero para 1
 ##
 
 O juro real básico ex post está praticamente zerado nos EUA: a fed funds efetiva ficou em 3,88% em outubro, e o PCE subiu 3,84% em 12 meses.
+
+## Condições financeiras
+
+fonte: chicago-nfci | Federal Reserve Bank of Chicago, National Financial Conditions Index | https://www.chicagofed.org/research/data/nfci/current-data
+
+O [índice de condições financeiras do Fed de Chicago](fonte:chicago-nfci) (NFCI) resume indicadores de juros, crédito, ações e alavancagem. Zero é a média desde 1971; valor positivo indica condições mais apertadas que a média, e negativo, mais frouxas.
+
+O índice ainda está do lado frouxo (−0,41 em 27/11), mas aperta desde o início de outubro (−0,50). O subíndice de crédito passou para o lado apertado (0,01), o que não acontecia desde abril de 2025.
+
+##
+
+fonte: sffed-proxy | Federal Reserve Bank of San Francisco, Proxy Funds Rate | https://www.frbsf.org/research-and-insights/data-and-indicators/proxy-funds-rate/
+
+A [proxy funds rate do Fed de San Francisco](fonte:sffed-proxy) traduz as condições financeiras (juros longos, hipotecas e spreads de crédito) em uma taxa de fed funds equivalente. Ela estava em 5,26% em 27/11, contra 3,88% da efetiva: o mercado já aperta como se os juros estivessem 1,38 ponto acima.
+
+No início do ano, a proxy estava abaixo da efetiva (−0,10 ponto). Uma diferença desse tamanho não aparecia desde novembro de 2023.
+
+##
+
+fonte: sffed-mpu | Federal Reserve Bank of San Francisco, Market-Based Monetary Policy Uncertainty | https://www.frbsf.org/research-and-insights/data-and-indicators/market-based-monetary-policy-uncertainty/
+
+Na nossa leitura, condições financeiras mais apertadas, spreads de crédito abrindo e um ciclo de alta de juros esperado se somam em incerteza. A [medida do Fed de San Francisco](fonte:sffed-mpu) aponta nessa direção: a incerteza do mercado sobre o juro curto daqui a 12 meses foi de 0,81 ponto no fim de 2025 para 1,46 em 20/11, o maior nível desde dezembro de 2023 e acima de 93% dos dias desde 1990.
 
 ## Atividade
 
@@ -63,7 +187,9 @@ E nas de Taiwan, que exporta chips e semicondutores: o superávit em conta corre
 
 ##
 
+
 ##
+
 
 ## Emprego
 
@@ -84,76 +210,44 @@ O próprio Waller, [no discurso de 10/11](fonte:waller-dinamismo), disse que o e
 
 ##
 
+
 ##
+
 
 ## Inflação
 
-##
 
 ##
 
-##
-
-## Mercado de crédito
 
 ##
 
-A alta recente das taxas na ponta curta da curva mostra a convicção de que vem um ciclo de alta de juros nos EUA. O título de 2 anos foi de 3,47% no fim de 2025 para 4,86% em 3/12; desde a reunião de outubro, subiu 19 pontos-base, enquanto o de 10 anos quase não se mexeu (de 5,05% para 5,08%).
 
 ##
 
-Os spreads de crédito estão dando um sinal ruim para a economia americana: o do high yield foi de 2,81 pontos no fim de 2025 para 3,48 em 2/12, e o do grau de investimento, de 0,79 para 0,94.
-
-##
-
-##
-
-Os títulos com rating CCC estão abrindo contra o resto do high yield: o spread deles foi de 8,85 para 13,46 pontos desde o fim de 2025, contra uma alta de 1,69 para 2,04 no BB e de 3,01 para 3,81 no B. A correção nas ações de IA pode estar finalmente seguindo o mercado de crédito.
-
-##
-fonte: sp-default | S&P Global, estudo de default e transição de rating dos EUA de 2019 (média de 1981 a 2019) | https://www.spglobal.com/ratings/en/research/articles/200617-default-transition-and-recovery-2019-annual-u-s-corporate-default-and-rating-transition-study-11498915
-fonte: moodys-default | First Trust, taxa de default do grau especulativo nos EUA pela Moody's (28/10/2026) | https://www.ftportfolios.com/Blogs/InvestBlog/2026/10/28/factoid---wednesday,-october-28,-2026
-
-Pelo spread, o mercado embute um default de 22% ao ano nos títulos CCC, contra 15% no fim de 2025, perto da [média histórica de 26% ao ano](fonte:sp-default) dessa classe nos EUA. No high yield como um todo, o spread embute 5,8% ao ano, e a [taxa de default realizada foi de 5,2%](fonte:moodys-default) em 12 meses até setembro.
-
-##
-
-##
-
-##
-
-##
-
-Na nossa leitura, a alta dos spreads tem relação com a concentração de liquidez nas empresas de IA, com IPOs trilionários, e no governo, com juros subindo para um patamar historicamente normal, mas ao qual as empresas não estão habituadas: o título de 10 anos está em 5,08%, abaixo da média de 5,8% desde 1962, mas muito acima dos 2,3% de 2009 a 2021. Portanto, o que se passa não é um estresse generalizado ligado ao ciclo, e sim uma mudança de regime e uma inovação rara, que pode, sim, influenciar o ciclo.
-
-Por isso é fundamental olhar os balanços. Em um ano, a dívida da Alphabet foi de US$ 44 bi para US$ 150 bi, a da Meta, de US$ 52 bi para US$ 116 bi, e a da Amazon, de US$ 153 bi para US$ 295 bi, e o fluxo de caixa livre delas caiu em relação à dívida; a Apple foi na direção contrária.
-
-##
-
-## Mercado de ações
-
-##
-
-##
-
-##
-
-##
-
-##
-
-##
-
-##
-
-##
-
-##
 
 ## Ouro
 
+
 ##
+
+
+##
+
+fonte: wgc-3t | World Gold Council, Gold Demand Trends do 3º trimestre de 2026 (03/11/2026) | https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-q3-2026
+fonte: wgc-outubro | World Gold Council, comentário de mercado de outubro de 2026 (05/11/2026) | https://www.gold.org/goldhub/research/gold-market-commentary-october-2026
+
+Do recorde de 29/01 a 30/09, o ouro caiu 21,3%, com o juro real de 10 anos subindo 104 pontos-base, o Treasury de 2 anos 135 e o dólar (DXY) 5,4%. É a relação clássica: juro real e dólar em alta pesam sobre o ouro.
+
+Desde outubro, ela deixou de valer. Em outubro, o ouro caiu 6,9% com o juro real recuando 33 pontos-base, o que o [World Gold Council](fonte:wgc-outubro) atribuiu à rotação de ativos, à redução de posições e à reprecificação dos juros do Fed. De 30/10 a 20/11, caiu 9,8% junto com o S&P 500 (−8,8%), e desde então subiu 4,7%, também junto com as ações (+7,1%).
+
+A demanda oficial segue firme: os bancos centrais compraram 321 toneladas no 3º trimestre, 42% mais que um ano antes, e os ETFs de ouro chegaram ao recorde de 4.256 toneladas, [segundo o World Gold Council](fonte:wgc-3t).
+
+##
+
 
 ## Petróleo
 
+
 ##
+

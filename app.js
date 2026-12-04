@@ -4038,7 +4038,7 @@
     palco.appendChild(d.svg);
     // "revelar": → e ← andam as semanas antes de passar de lâmina
     if (g.revelar && c.irPasso) {
-      apres.passos = { total: passosDe(g).length, n: c.passo || passosDe(g).length, mostrar: function (n) {
+      apres.passos = { total: passosDe(g).length, n: c.passo || passosDe(g).length, piso: c.pisoPasso || 1, mostrar: function (n) {
         c.irPasso(n);
         var d2 = construir(c, LAYOUTS.wide, tema());
         ligarHover(c, d2);
@@ -4095,14 +4095,14 @@
     p.img.classList.toggle("desfocada", p.n > 0);
   }
   function passoOuLamina(dir) {
-    var p = apres.passos, total = p ? (p.mostrar ? p.total : p.linhas.length) : 0, piso = p && p.mostrar ? 1 : 0;
+    var p = apres.passos, total = p ? (p.mostrar ? p.total : p.linhas.length) : 0, piso = p && p.mostrar ? (p.piso || 1) : 0;
     if (p && ((dir > 0 && p.n < total) || (dir < 0 && p.n > piso))) { mostrarPasso(p.n + dir); return; }
     irNaApresentacao(apres.i + dir);
     var q = apres.passos;
     // voltando para a lâmina dos passos, ela aparece completa, como no PowerPoint;
     // indo para a frente, o gráfico que se revela começa do primeiro passo
     if (dir < 0 && q) mostrarPasso(q.mostrar ? q.total : q.linhas.length);
-    else if (dir > 0 && q && q.mostrar) mostrarPasso(1);
+    else if (dir > 0 && q && q.mostrar) mostrarPasso(q.piso || 1);
   }
 
   function irNaApresentacao(i, animar) {
@@ -4363,29 +4363,52 @@
     // "revelar": ◀ ▶ andam um passo (semana ou mês), e o rótulo diz onde está
     if (g.revelar) {
       var passosC = passosDe(g), uniRev = g.revelar.unidade || "Passo";
-      cartao.passo = 1;
+      // "inicio" (data): o gráfico já abre desenhado até ali e anda dali em
+      // diante; "animar" (ms por passo) põe o botão que anda sozinho
+      var n0 = 1;
+      if (g.revelar.inicio) {
+        var iIni = idxDe(g, g.revelar.inicio);
+        n0 = Math.max(1, passosC.filter(function (i) { return i <= iIni; }).length);
+      }
+      cartao.passo = cartao.pisoPasso = n0;
       var grupoRev = html("div", { "class": "periodos revelar", role: "group", "aria-label": "Passo a passo de " + g.titulo });
       var bAnt = html("button", { type: "button", texto: "◀", "aria-label": uniRev + " anterior" });
       var bProx = html("button", { type: "button", texto: "▶", "aria-label": uniRev + " seguinte" });
       var bTudo = html("button", { type: "button", texto: "Ver tudo" });
+      var bAnim = g.revelar.animar ? html("button", { type: "button", texto: "▶ Animar" }) : null, timerRev = null;
       var rotRev = html("span", { "class": "revelar-rot", "aria-live": "polite" });
+      function pararRev() {
+        if (timerRev) { clearInterval(timerRev); timerRev = null; }
+        if (bAnim) bAnim.textContent = "▶ Animar";
+      }
       cartao.atualizarRevelar = function () {
         var n = cartao.passo, i = passosC[n - 1];
-        rotRev.textContent = (n === 1 ? "Início" : uniRev + " " + (n - 1) + " de " + (passosC.length - 1)) +
+        rotRev.textContent = (n <= n0 ? "Início" : uniRev + " " + (n - n0) + " de " + (passosC.length - n0)) +
           " · " + rotuloX(g, i, true);
-        bAnt.disabled = n <= 1;
+        bAnt.disabled = n <= n0;
         bProx.disabled = bTudo.disabled = n >= passosC.length;
       };
       cartao.irPasso = function (n) {
-        cartao.passo = Math.max(1, Math.min(passosC.length, n));
+        cartao.passo = Math.max(n0, Math.min(passosC.length, n));
         cartao.atualizarRevelar();
         desenhar(cartao, true);
         if (visor && visor.cartao === cartao && !visor.box.hidden) pintarVisor();
       };
-      bAnt.addEventListener("click", function () { cartao.irPasso(cartao.passo - 1); });
-      bProx.addEventListener("click", function () { cartao.irPasso(cartao.passo + 1); });
-      bTudo.addEventListener("click", function () { cartao.irPasso(passosC.length); });
-      [bAnt, bProx, bTudo, rotRev].forEach(function (x) { grupoRev.appendChild(x); });
+      bAnt.addEventListener("click", function () { pararRev(); cartao.irPasso(cartao.passo - 1); });
+      bProx.addEventListener("click", function () { pararRev(); cartao.irPasso(cartao.passo + 1); });
+      bTudo.addEventListener("click", function () { pararRev(); cartao.irPasso(passosC.length); });
+      if (bAnim) {
+        bAnim.addEventListener("click", function () {
+          if (timerRev) { pararRev(); return; }
+          if (cartao.passo >= passosC.length) cartao.irPasso(n0);
+          bAnim.textContent = "❚❚ Pausar";
+          timerRev = setInterval(function () {
+            if (cartao.passo >= passosC.length) { pararRev(); return; }
+            cartao.irPasso(cartao.passo + 1);
+          }, +g.revelar.animar || 300);
+        });
+      }
+      [bAnim, bAnt, bProx, bTudo, rotRev].forEach(function (x) { if (x) grupoRev.appendChild(x); });
       cartao.atualizarRevelar();
       esquerda.appendChild(grupoRev);
     }
