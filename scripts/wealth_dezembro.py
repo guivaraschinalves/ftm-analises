@@ -142,6 +142,62 @@ def conferir(nome, a, b, tol_pct):
     print("  %s: %d dias conferidos, maior diferença %.2f%% (%s)" % (nome, len(comuns), dif, pior))
 
 
+# ================================================================ 0. calendário
+
+# Datas e números conferidos nas fontes de cada evento (pedido dele em 04/12/2026: desde
+# 09/11, a gravação da última apresentação da carteira). Os números dos indicadores são os
+# mesmos dos gráficos desta página. "agendado" = ainda não aconteceu. Trocar a cada revisão.
+CALENDARIO = [
+    ("2026-11-09", "Nvidia", "Reportagens sobre o caso de Jensen Huang com uma executiva investigada por "
+                             "suspeita de espionagem chinesa; ele admite o relacionamento (8 e 9/11)"),
+    ("2026-11-10", "Indicador", "CPI de outubro: núcleo +0,3% no mês"),
+    ("2026-11-10", "Fed", "Waller, em Londres: alta de 0,25 em dezembro, e de 0,50 se o núcleo do CPI viesse "
+                          "em 0,3% ou mais"),
+    ("2026-11-12", "Nvidia", "Huang renuncia; a diretora financeira, Colette Kress, assume interinamente"),
+    ("2026-11-17", "Indicador", "Varejo de outubro: +0,2% no mês"),
+    ("2026-11-17", "Balanço", "Home Depot; Nvidia (receita de US$ 115,8 bi no 3º tri fiscal, +103% em um ano)"),
+    ("2026-11-18", "Fed", "Ata da reunião de outubro: quase todos veem novas altas como apropriadas"),
+    ("2026-11-18", "Balanço", "Target; Anthropic fixa o preço do IPO em US$ 83, acima da faixa de US$ 70 a 78"),
+    ("2026-11-19", "Balanço", "Walmart; estreia da Anthropic na Nasdaq: fecha a US$ 97,17 (+17%)"),
+    ("2026-11-20", "Mercado", "Reportagem sobre a SEC e a contabilidade da Nvidia: a ação cai 14%, o S&P 500 "
+                              "3,7% e o VIX vai a 35,9"),
+    ("2026-11-23", "Nvidia", "O conselho reconduz Huang à presidência; a investigação continua"),
+    ("2026-11-25", "Indicador", "PIB do 3º tri, 2ª estimativa: 4,3% anualizado (era 3,4%); PCE de outubro: "
+                                "3,84% em 12 meses"),
+    ("2026-11-27", "Cripto", "Chamath Palihapitiya publica ensaio sobre a IA quebrar a criptografia do "
+                             "bitcoin; Michael Saylor e Adam Back rebatem"),
+    ("2026-12-01", "Indicador", "PMI da manufatura do ISM: 55,4; JOLTS de outubro: 7,74 milhões de vagas"),
+    ("2026-12-01", "Balanço", "Marvell"),
+    ("2026-12-02", "Balanço", "Salesforce"),
+    ("2026-12-03", "Indicador", "PMI de serviços do ISM: 55,8; pedidos de seguro-desemprego: 181 mil"),
+    ("2026-12-04", "Indicador", "Payroll de novembro"),
+    ("2026-12-09", "Fed", "Decisão do FOMC (agendado)"),
+    ("2026-12-10", "Indicador", "CPI de novembro (agendado)"),
+    ("2026-12-16", "Indicador", "Varejo de novembro (agendado)"),
+    ("2026-12-23", "Indicador", "PIB do 3º tri, 3ª estimativa (agendado)"),
+]
+DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
+CORES_TIPO = {"Fed": AZUL_CLARO, "Indicador": None, "Balanço": VERDE, "Nvidia": VERMELHO, "Mercado": VERMELHO,
+              "Cripto": AZUL_CLARO}
+
+
+def tabela_calendario():
+    linhas = []
+    for d, tipo, ev in sorted(CALENDARIO, key=lambda x: x[0]):
+        futuro = d > HOJE
+        cel_tipo = dict(t=tipo, forte=True)
+        if CORES_TIPO.get(tipo):
+            cel_tipo["cor"] = CORES_TIPO[tipo]
+        linhas.append([dict(t="%s/%s" % (d[8:], d[5:7]), forte=True),
+                       dict(t=DIAS[datetime.date.fromisoformat(d).weekday()]), cel_tipo,
+                       dict(t=ev, **({"cor": CINZA} if futuro else {}))])
+    return dict(id="calendario-eua", tipo="tabela", titulo="Calendário dos EUA desde 09/11/2026",
+                subtitulo="Indicadores, Fed, balanços e eventos de mercado; em cinza, o que ainda vai acontecer",
+                fonte="BLS, BEA, Census, ISM, Federal Reserve, empresas e imprensa (Reuters, TechCrunch, CNBC)",
+                colunas=[dict(rot="Data"), dict(rot="Dia"), dict(rot="Tipo"), dict(rot="Evento")],
+                linhas=linhas)
+
+
 # ================================================================ 1. ata do Fed
 
 ATA_URL = "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm"
@@ -520,7 +576,7 @@ def grafico_emissao_acoes():
 
 PICO_ACOES = "2026-10-06"
 EVENTOS_ACOES = [dict(em="2026-11-03", rot="Midterms"), dict(em="2026-11-12", rot="Huang renuncia"),
-                 dict(em="2026-11-20", rot="Reportagem sobre a SEC")]
+                 dict(em="2026-11-20", rot="Reportagem sobre a SEC"), dict(em="2026-11-23", rot="Huang volta")]
 
 
 def grafico_queda_acoes():
@@ -549,7 +605,7 @@ def grafico_nvidia():
                 unidade="usd", diario=True, buracoMax=6, eixo={"zero": False},
                 fonte="Nasdaq (conferido com o Yahoo Finance)",
                 eventos=[dict(em="2026-11-12", rot="Huang renuncia"), dict(em="2026-11-17", rot="Resultado do 3º tri"),
-                         dict(em="2026-11-20", rot="Reportagem sobre a SEC")],
+                         dict(em="2026-11-20", rot="Reportagem sobre a SEC"), dict(em="2026-11-23", rot="Huang volta")],
                 series=[serie("Nvidia", BRANCO, nas, 2, largura=4, rotulo=True)])
 
 
@@ -825,7 +881,7 @@ def recolorir(g):
 
 
 SECOES = [
-    ("Ata do Fed", "fed-ata-trechos", "EUA"), ("", "fed-fedwatch", None), ("", "fed-prob-dezembro", None),
+    ("Calendário", "calendario-eua", "EUA"), ("Ata do Fed", "fed-ata-trechos", None), ("", "fed-fedwatch", None), ("", "fed-prob-dezembro", None),
     ("", "fed-ativos-juros-pce", None),
     ("Atividade", "ism-pmi", None), ("", "pib-eua-contribuicoes", None), ("", "investimento-tres-booms", None),
     ("", "coreia-cc", None), ("", "taiwan-cc", None),
@@ -872,7 +928,7 @@ def main():
     g = graficos_eua()
     print("Novos…")
     ouro = ouro_diario()
-    for f in (grafico_ata, tabela_fedwatch, grafico_prob_dezembro, grafico_tres_booms, grafico_inflacao_implicita,
+    for f in (tabela_calendario, grafico_ata, tabela_fedwatch, grafico_prob_dezembro, grafico_tres_booms, grafico_inflacao_implicita,
               grafico_curva, grafico_spread_ig, tabela_notas_ia, grafico_cape, mm.grafico_pl_sp500,
               grafico_lucro_esperado, grafico_lucro_3t, grafico_emissao_acoes, grafico_queda_acoes, grafico_nvidia,
               grafico_volatilidade, grafico_vix, grafico_brent, grafico_ormuz):
