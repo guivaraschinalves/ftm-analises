@@ -19,6 +19,8 @@ fonte: jolts | BLS, JOLTS de outubro de 2026 (01/12/2026) | https://www.bls.gov/
 fonte: mrvl-crm | Newsquawk, balanços da semana de 30/11 a 04/12/2026 | https://www.newsquawk.com/headlines/newsquawk-weekly-us-earnings-estimates-30th-november-4th-december-2026-mrvl-crm-snow-the-highlights
 fonte: cpi-agenda | BLS, calendário do CPI | https://www.bls.gov/schedule/news_release/cpi.htm
 
+## Fed
+
 ## Ata do Fed
 
 A ata do Fed mostrou um comitê mais duro do que o esperado. Quase todos os participantes veem novas altas como provavelmente apropriadas, e dois admitem uma alta de mais de 0,25 ponto em dezembro se a inflação vier ruim.
@@ -94,6 +96,8 @@ A alta recente das taxas na ponta curta da curva mostra a convicção de que vem
 ##
 
 Os spreads de crédito estão dando um sinal ruim para a economia americana: o do high yield foi de 2,81 pontos no fim de 2025 para 3,48 em 2/12, e o do grau de investimento, de 0,79 para 0,94.
+
+##
 
 ##
 

@@ -198,6 +198,105 @@ def tabela_calendario():
                 linhas=linhas)
 
 
+# ================================================================ PCE acima da meta e VIX × spreads
+# (pedido dele em 04/12/2026)
+
+def mes_n(a, b):
+    return (int(b[:4]) - int(a[:4])) * 12 + int(b[5:7]) - int(a[5:7]) + 1
+
+
+def grafico_pce_acima_meta():
+    """PCE e núcleo em 12 meses desde 1960, com faixas nos meses de PCE acima de 2%."""
+    cheio, nucleo = (cf.desde(cf.var(fred(sid)), "1960-01") for sid in ("PCEPI", "PCEPILFE"))
+    ks = sorted(cheio)
+    faixas, ini, ant = [], None, None
+    for k in ks:
+        if cheio[k] > 2 and ini is None:
+            ini = k
+        if cheio[k] <= 2 and ini is not None:
+            faixas.append((ini, ant))
+            ini = None
+        ant = k
+    if ini is not None:
+        faixas.append((ini, ks[-1]))
+    atual = faixas[-1]
+    if atual[1] != ks[-1]:
+        raise RuntimeError("PCE: o último mês não está acima de 2%; revisar o subtítulo")
+    n = mes_n(*atual)
+    maiores = sorted(faixas, key=lambda f: -mes_n(*f))
+    print("  PCE acima de 2%%: %d meses seguidos (%s a %s); maiores: %s"
+          % (n, atual[0], atual[1], ", ".join("%s a %s (%d)" % (a, b, mes_n(a, b)) for a, b in maiores[:4])))
+    sombras = [dict(de=a, ate=b) for a, b in faixas]
+    meta = lambda d: mm.linha_fixa("Meta de 2%", CINZA, 2.0, d)                   # noqa: E731
+    series = lambda ini: [meta(cf.desde(cheio, ini)),                              # noqa: E731
+                          serie("Núcleo do PCE", AZUL, cf.desde(nucleo, ini), 2, largura=3, rotulo=True),
+                          serie("PCE", BRANCO, cf.desde(cheio, ini), 2, largura=4, rotulo=True)]
+    return dict(id="pce-acima-meta", titulo="PCE e núcleo em 12 meses e a meta de 2% do Fed",
+                subtitulo="%%; faixas cinza = meses com o PCE acima de 2%%; sequência atual: %d meses, desde %s"
+                          % (n, cf.rot_mes(atual[0])),
+                unidade="pct1", buracoMax=2, sombras=sombras, fonte="BEA (via FRED: PCEPI e PCEPILFE) e FtM",
+                variantes=[dict(rot="Desde 2012 (meta explícita de 2%)", series=series("2012-01")),
+                           dict(rot="Desde 1960", series=series("1960-01"))])
+
+
+def _ols_simples(y, x):
+    mx, my = statistics.mean(x), statistics.mean(y)
+    b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sum((a - mx) ** 2 for a in x)
+    return my - b * mx, b
+
+
+def _corr(a, b):
+    ma, mb = statistics.mean(a), statistics.mean(b)
+    return (sum((x - ma) * (y - mb) for x, y in zip(a, b))
+            / math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)))
+
+
+def grafico_vix_spreads():
+    """VIX contra os spreads de high yield e grau de investimento (ICE, só desde dez/2023 no FRED) e
+    contra o Baa da Moody's sobre o Treasury de 10 anos (desde 1990, média mensal)."""
+    vix, hy, ig, baa = (fred(s, False) for s in ("VIXCLS", "BAMLH0A0HYM2", "BAMLC0A0CM", "BAA10Y"))
+    ks = sorted(set(vix) & set(hy) & set(ig))
+    a, b = _ols_simples([hy[k] for k in ks], [vix[k] for k in ks])
+    expl = {k: a + b * vix[k] for k in ks}
+    for nome, s in (("HY", hy), ("IG", ig)):
+        x, y = [vix[k] for k in ks], [s[k] for k in ks]
+        dx, dy = [x[i] - x[i - 1] for i in range(1, len(x))], [y[i] - y[i - 1] for i in range(1, len(y))]
+        print("  VIX × %s (%s a %s): correlação nível %.2f, variação diária %.2f"
+              % (nome, ks[0], ks[-1], _corr(x, y), _corr(dx, dy)))
+    u = ks[-1]
+    print("  HY %s: %.2f; explicado pelo VIX (%.2f + %.3f × %.1f) %.2f; diferença %.2f"
+          % (u, hy[u], a, b, vix[u], expl[u], hy[u] - expl[u]))
+
+    def mensal(s):
+        m = {}
+        for k, v in s.items():
+            if k >= "1990-01-01":
+                m.setdefault(k[:7], []).append(v)
+        return {k: statistics.mean(v) for k, v in m.items() if k < HOJE[:7]}
+    vm, bm = mensal(vix), mensal(baa)
+    km = sorted(set(vm) & set(bm))
+    print("  VIX × Baa mensal (%s a %s): correlação %.2f" % (km[0], km[-1], _corr([vm[k] for k in km], [bm[k] for k in km])))
+    par = lambda nome, cor, s, dados_vix, casas=2: [                                   # noqa: E731
+        serie("VIX", BRANCO, dados_vix, 2, largura=3, rotulo=True),
+        serie(nome, cor, s, casas, largura=4, rotulo=True, dir=True)]
+    return mm.direita(dict(
+        id="vix-spreads", titulo="VIX e spreads de crédito corporativo nos EUA",
+        subtitulo="VIX em pontos; spreads em pontos percentuais sobre o Treasury, no eixo da direita; ICE BofA "
+                  "diário desde dez/2023 (limite do FRED)",
+        unidade="pts", unidade2="pp", diario=True, buracoMax=6, eixo={"zero": False},
+        fonte="Cboe, ICE BofA e Moody's (via FRED: VIXCLS, BAMLH0A0HYM2, BAMLC0A0CM e BAA10Y) e FtM",
+        variantes=[
+            dict(rot="VIX e high yield", series=par("Spread do high yield", VERMELHO, {k: hy[k] for k in ks},
+                                                    {k: vix[k] for k in ks})),
+            dict(rot="VIX e grau de investimento", series=par("Spread do grau de investimento", AZUL,
+                                                              {k: ig[k] for k in ks}, {k: vix[k] for k in ks})),
+            dict(rot="high yield: observado e explicado pelo VIX", unidade="pp", unidade2=None, series=[
+                serie("Explicado pelo VIX (regressão desde dez/2023)", CINZA, expl, 2, largura=3, rotulo=True),
+                serie("Spread do high yield", VERMELHO, {k: hy[k] for k in ks}, 2, largura=4, rotulo=True)]),
+            dict(rot="VIX e Baa da Moody's desde 1990, mensal", diario=False, buracoMax=2, sombras=cf.recessoes(),
+                 series=par("Baa menos Treasury de 10 anos", AZUL_CLARO, bm, vm))]))
+
+
 # ================================================================ 1. ata do Fed
 
 ATA_URL = "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm"
@@ -983,7 +1082,8 @@ def recolorir(g):
 
 
 SECOES = [
-    ("Calendário", "calendario-eua", "EUA"), ("Ata do Fed", "fed-ata-trechos", None), ("", "fed-fedwatch", None), ("", "fed-prob-dezembro", None),
+    ("Calendário", "calendario-eua", "EUA"), ("Fed", "pce-acima-meta", None),
+    ("Ata do Fed", "fed-ata-trechos", None), ("", "fed-fedwatch", None), ("", "fed-prob-dezembro", None),
     ("", "fed-ativos-juros-pce", None),
     ("Atividade", "ism-pmi", None), ("", "pib-eua-contribuicoes", None), ("", "investimento-tres-booms", None),
     ("", "coreia-cc", None), ("", "taiwan-cc", None),
@@ -993,7 +1093,7 @@ SECOES = [
     ("Inflação", "cpi-cheio-nucleo", None), ("", "cpi-componentes", None), ("", "pce-nucleos", None),
     ("", "eua-inflacao-implicita", None),
     ("Mercado de crédito", "treasuries-5-10-30", None), ("", "treasuries-curva", None),
-    ("", "spreads-credito", None), ("", "spreads-hy-rating", None), ("", "default-implicito", None),
+    ("", "spreads-credito", None), ("", "vix-spreads", None), ("", "spreads-hy-rating", None), ("", "default-implicito", None),
     ("", "spreads-ig-12m", None), ("", "ia-divida", None),
     ("", "ia-notas-alavancagem", None), ("", "ia-alavancagem-evolucao", None), ("", "ia-cds-bloomberg", None),
     ("Mercado de ações", "sp500-cape", None), ("", "sp500-pl", None), ("", "sp500-lucro-esperado", None),
@@ -1035,6 +1135,9 @@ def main():
               grafico_curva, grafico_spread_ig, tabela_notas_ia, tabela_alavancagem_evolucao, grafico_cape, mm.grafico_pl_sp500,
               grafico_lucro_esperado, grafico_lucro_3t, grafico_emissao_acoes, grafico_queda_acoes, grafico_nvidia,
               grafico_volatilidade, grafico_vix, grafico_brent, grafico_ormuz):
+        x = f()
+        g[x["id"]] = x
+    for f in (grafico_pce_acima_meta, grafico_vix_spreads):
         x = f()
         g[x["id"]] = x
     for x in graficos_spreads_rating():
