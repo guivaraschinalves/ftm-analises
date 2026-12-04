@@ -315,6 +315,22 @@ def grafico_tres_booms():
 
 # ================================================================ 4. inflação
 
+def cpi_com_diferenca(g):
+    """CPI cheio e núcleo com a diferença (cheio menos núcleo) em barras, no mesmo
+    eixo (pedido dele em 04/12/2026): mostra o peso de alimentos e energia."""
+    s = {x["nome"]: dict(x["dados"]) for x in g["series"]}
+    cheio, nucleo = s["CPI cheio"], s["Núcleo"]
+    dif = {k: cheio[k] - nucleo[k] for k in cheio if k in nucleo and cheio[k] is not None and nucleo[k] is not None}
+    u = max(dif)
+    print("  CPI cheio menos núcleo %s: %.2f p.p. (%.2f - %.2f)" % (u, dif[u], cheio[u], nucleo[u]))
+    cores = {"CPI cheio": BRANCO, "Núcleo": AZUL}
+    series = [dict(x, cor=cores[x["nome"]]) for x in g["series"]]
+    g = dict(g, series=[serie("Cheio menos núcleo, p.p.", VERMELHO, dif, 2, tipo="barra")] + series)
+    g["subtitulo"] = ("% em 12 meses; núcleo = sem alimentos e energia; barras = cheio menos núcleo, em pontos "
+                      "percentuais; faixas cinza = recessões (NBER)")
+    return g
+
+
 def grafico_inflacao_implicita():
     dez, cinco = (desde(fred(s, False), "2024-01-01") for s in ("T10YIE", "T5YIE"))
     u = max(dez)
@@ -724,7 +740,6 @@ def grafico_ormuz():
 def graficos_eua():
     g = {}
     novembro = cn.fomc()
-    g["fomc-comunicados"] = novembro["comunicados"]
     g["fed-ativos-juros-pce"] = mm.balanco_fed_pce()
     # atividade
     g["ism-pmi"] = mm.ultimos_5_anos(novembro["pmi"])
@@ -740,10 +755,22 @@ def graficos_eua():
     trab = mm.graficos_ftm_dados("dados/trabalho-eua.json")
     for i in ("eua-seguro-desemprego", "eua-jolts", "eua-payroll-breakeven"):
         g[i] = mm.adaptar(json.loads(json.dumps(trab[i])))
-    g["eua-u3-u6"] = novembro["u6"]
+    # pedidos iniciais: eixo até 1.000 mil (o pico da pandemia, 6 milhões, achata o resto);
+    # duplo clique no gráfico mostra a escala inteira (pedido dele em 04/12/2026)
+    sd = g["eua-seguro-desemprego"]
+    iniciais = next(v for v in sd["variantes"] if v["rot"].startswith("Pedidos iniciais, mil"))
+    iniciais["limiteEixo"] = 1000
+    sd["periodoPadrao"] = "10"
+    # desemprego: só o U-3 (pedido dele em 04/12/2026)
+    u = novembro["u6"]
+    u3 = [x for x in u["variantes"][0]["series"] if "U-3" in x["nome"]]
+    if len(u3) != 1:
+        raise RuntimeError("desemprego dos EUA: série do U-3 não encontrada")
+    g["eua-u3-u6"] = dict({k: v for k, v in u.items() if k != "variantes"}, titulo="Taxa de desemprego (U-3)",
+                          subtitulo="% da força de trabalho, com ajuste sazonal", series=u3)
     # inflação
     infl = {x["id"]: x for x in cf.graficos_inflacao(com_ppi=False)}
-    g["cpi-cheio-nucleo"] = mm.cpi_com_outubro_estimado(infl["cpi-cheio-nucleo"])
+    g["cpi-cheio-nucleo"] = cpi_com_diferenca(mm.cpi_com_outubro_estimado(infl["cpi-cheio-nucleo"]))
     g["cpi-componentes"] = mm.cpi_componentes_com_outubro_estimado(infl["cpi-componentes"])
     pce = novembro["pce"]
     for grupo in [pce] + pce.get("variantes", []):
@@ -764,11 +791,7 @@ def graficos_eua():
 
 # Cores da paleta oficial (o laranja com verde e os tons fora da paleta não passam no auditor)
 CORES = {"pce-nucleos": {"Núcleo do PCE": AZUL, "Supercore (serviços sem energia e moradia)": VERMELHO,
-                         "Média aparada do PCE (Dallas)": VERDE},
-         "eua-u3-u6": {"Desemprego ampliado (U-6)": AZUL, "Desempregados (U-3)": AZUL_CLARO, "Desalentados": VERMELHO,
-                       "Outros marginalmente ligados": AZUL, "Meio período por falta de opção": VERDE,
-                       "Horas cortadas (pouco serviço)": AZUL, "Só achou meio período": VERMELHO,
-                       "Outros motivos econômicos": CINZA}}
+                         "Média aparada do PCE (Dallas)": VERDE}}
 
 
 def recolorir(g):
@@ -785,7 +808,7 @@ def recolorir(g):
 
 SECOES = [
     ("Ata do Fed", "fed-ata-trechos", "EUA"), ("", "fed-fedwatch", None), ("", "fed-prob-dezembro", None),
-    ("", "fomc-comunicados", None), ("", "fed-ativos-juros-pce", None),
+    ("", "fed-ativos-juros-pce", None),
     ("Atividade", "ism-pmi", None), ("", "pib-eua-contribuicoes", None), ("", "investimento-tres-booms", None),
     ("", "pib-eua-investimento-ti", None), ("", "construcao-datacenters-fabricas", None),
     ("Emprego", "eua-seguro-desemprego", None), ("", "eua-jolts", None), ("", "eua-payroll-breakeven", None),

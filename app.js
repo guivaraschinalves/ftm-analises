@@ -2472,7 +2472,15 @@
     // numa série de barras empilhada (o número em cima) pedem folga no alto
     if (g.series.some(function (s) { return s.setasVar; })) mx *= 1.14;
     if (g.series.some(function (s) { return s.tipo === "barra" && s.valores && !s.dentro; })) { mx *= 1.1; if (mn < 0) mn *= 1.1; }
-    var esc = escalaY(mn, mx, g.eixo);
+    // "limiteEixo": teto do eixo Y que corta um pico extremo (o seguro-desemprego
+    // na pandemia). A linha passa do teto e é cortada; duplo clique no gráfico
+    // mostra a escala inteira, e outro duplo clique volta ao teto.
+    var eixoY = g.eixo;
+    if (g.limiteEixo !== undefined && !cartao.eixoLivre && mx > g.limiteEixo) {
+      eixoY = Object.assign({}, g.eixo, { max: g.limiteEixo });
+      mx = g.limiteEixo;
+    }
+    var esc = escalaY(mn, mx, eixoY);
     var escDir = mnD === Infinity ? null : escalaCasada(mnD, mxD, g.eixo2, esc.ticks.length - 1);
     var FD = escDir ? (UNIDADES[g.unidade2] || F) : F;
     var twD = escDir ? Math.max.apply(null, escDir.ticks.map(function (t) { return largura(FD.eixo(t, escDir.passo), L.tick); })) : 0;
@@ -3247,7 +3255,10 @@
         aplicarJanela(cartao, i0, i1);
       });
       alvo.addEventListener("pointercancel", encerrar);
-      alvo.addEventListener("dblclick", function () { aplicarJanela(cartao, null, null); });
+      alvo.addEventListener("dblclick", function () {
+        if (graficoDe(cartao).limiteEixo !== undefined) cartao.eixoLivre = !cartao.eixoLivre;
+        aplicarJanela(cartao, null, null);
+      });
     }
 
     alvo.addEventListener("pointermove", function (ev) { if (!arrasto) mover(ev); else limpar(); });

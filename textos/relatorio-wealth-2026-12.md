@@ -9,8 +9,6 @@ parte: EUA
 
 ##
 
-##
-
 ## Atividade
 
 ##
