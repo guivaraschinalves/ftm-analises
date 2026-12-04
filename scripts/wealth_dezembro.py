@@ -1086,10 +1086,15 @@ def grafico_drawdown():
 
 def grafico_drawdown_retorno():
     """Um ponto por ano: maior queda dentro do ano (preço, do maior ao menor fechamento posterior,
-    partindo do fim do ano anterior) e retorno total do ano (com dividendos, ^SP500TR)."""
+    partindo do fim do ano anterior) contra o retorno total (com dividendos, ^SP500TR).
+
+    Viés do mesmo ano (apontado por ele em 04/12/2026): queda e retorno partem do mesmo preço, então
+    o retorno de preço nunca fica abaixo da queda; todos os pontos caem acima da diagonal e a
+    correlação sai positiva por construção. Por isso o recorte principal usa o retorno do ano
+    SEGUINTE, que não tem ligação mecânica com a queda; o do mesmo ano fica com a diagonal à vista."""
     px, tr = yahoo("^GSPC", "1990-01-01"), yahoo("^SP500TR", "1990-01-01")
     anos = sorted({k[:4] for k in tr})
-    pontos, xs, ys = [], [], []
+    res, ult = {}, {}
     for a in anos[1:]:
         ant = str(int(a) - 1)
         f0p, f0t = max(k for k in px if k[:4] == ant), max(k for k in tr if k[:4] == ant)
@@ -1100,37 +1105,80 @@ def grafico_drawdown_retorno():
         mdd = min(drawdown(seq).values())
         ret = 100 * (tr[f1t] / tr[f0t] - 1)
         rp = 100 * (px[dias[-1]] / px[f0p] - 1)
-        parcial = a == HOJE[:4]
-        if not parcial and not 0 <= ret - rp <= 4.5:
+        if rp < mdd - 1e-9:
+            raise RuntimeError("S&P 500 %s: retorno de preço %.1f%% abaixo da queda %.1f%%: conta errada" % (a, rp, mdd))
+        if a != HOJE[:4] and not 0 <= ret - rp <= 4.5:
             raise RuntimeError("S&P 500 %s: retorno total %.1f%% contra preço %.1f%%: dividendo fora do normal" % (a, ret, rp))
-        p = dict(x=round(mdd, 1), y=round(ret, 1), n=a + (" (até %s)" % rot_dia(dias[-1])[:5] if parcial else ""))
-        if parcial:
-            p.update(destaque=True, rot=a, cor=VERMELHO, nota="%s%%, queda de %s%%" % (br(ret, 1), br(-mdd, 1)))
+        res[a], ult[a] = (mdd, ret), dias[-1]
+    atual = HOJE[:4]
+    completos = [a for a in res if a < atual]
+    parcial = " (até %s)" % rot_dia(ult[atual])[:5]
+
+    # recorte 1: queda no ano t, retorno total no ano t+1
+    pares = [(a, str(int(a) + 1)) for a in completos if str(int(a) + 1) in res]
+    pts1, xs1, ys1 = [], [], []
+    for a, b in pares:
+        x, y = res[a][0], res[b][1]
+        p = dict(x=round(x, 1), y=round(y, 1), n="Queda em %s, retorno em %s%s" % (a, b, parcial if b == atual else ""))
+        if b == atual:
+            p.update(destaque=True, rot="%s → %s" % (a, b), cor=VERMELHO,
+                     nota="queda de %s%%; %s%% até agora" % (br(-x, 1), br(y, 1)))
         else:
-            xs.append(mdd)
-            ys.append(ret)
-            if mdd < -25 or ret < -15 or ret > 30:
+            xs1.append(x)
+            ys1.append(y)
+            if x < -25 or y < -15 or y > 30:
+                p["rot"] = "%s→%s" % (a, b[2:])
+        pts1.append(p)
+    a1, b1 = _ols_simples(ys1, xs1)
+    r1 = _corr(xs1, ys1)
+    grande = [y for x, y in zip(xs1, ys1) if x <= -10]
+    resto = [y for x, y in zip(xs1, ys1) if x > -10]
+    print("  queda no ano × retorno no ano seguinte (%d pares): r = %.2f; depois de queda de 10%% ou mais, mediana %.1f%% "
+          "(%d de %d positivos); depois das demais, %.1f%%" % (len(xs1), r1, statistics.median(grande),
+                                                             sum(v > 0 for v in grande), len(grande), statistics.median(resto)))
+
+    # recorte 2: mesmo ano, com a diagonal (retorno = queda), que é o piso mecânico
+    pts2, xs2, ys2 = [], [], []
+    for a in res:
+        x, y = res[a]
+        p = dict(x=round(x, 1), y=round(y, 1), n=a + (parcial if a == atual else ""))
+        if a == atual:
+            p.update(destaque=True, rot=a, cor=VERMELHO, nota="queda de %s%%; %s%% até agora" % (br(-x, 1), br(y, 1)))
+        else:
+            xs2.append(x)
+            ys2.append(y)
+            if x < -25 or y < -15 or y > 30:
                 p["rot"] = a
-        pontos.append(p)
-    a_, b_ = _ols_simples(ys, xs)
-    r = _corr(xs, ys)
-    print("  drawdown × retorno total do S&P 500 (%s a %s, %d anos): r = %.2f; retorno = %.1f + %.2f × queda; "
-          "mediana da queda %.1f%%" % (anos[1], anos[-2], len(xs), r, a_, b_, statistics.median(xs)))
-    pontos.sort(key=lambda q: 1 if q.get("destaque") else 0)
-    return dict(id="sp500-drawdown-retorno", tipo="dispersao",
-                titulo="S&P 500: maior queda dentro do ano e retorno total do ano",
-                subtitulo="%%, um ponto por ano de %s a %s; queda do maior ao menor fechamento no ano; retorno com "
-                          "dividendos; em vermelho, %s até agora" % (anos[1], anos[-2], HOJE[:4]),
+        pts2.append(p)
+    r2 = _corr(xs2, ys2)
+    print("  queda × retorno no mesmo ano: r = %.2f (mecânico); %d de %d anos com queda de 10%% ou mais terminaram "
+          "positivos" % (r2, sum(1 for x, y in zip(xs2, ys2) if x <= -10 and y > 0), sum(1 for x in xs2 if x <= -10)))
+    for pts in (pts1, pts2):
+        pts.sort(key=lambda q: 1 if q.get("destaque") else 0)
+    lo = min(xs2 + xs1)
+    v1 = dict(rot="retorno no ano seguinte", titulo="S&P 500: maior queda dentro do ano e retorno total do ano seguinte",
+              eixoY=dict(unidade="pct1", rot="Retorno total do ano seguinte, %", zero=False),
+              legenda=[dict(rot="Pares de anos (%d)" % len(xs1), cor=AZUL),
+                       dict(rot="%s → %s até agora" % (str(int(atual) - 1), atual), cor=VERMELHO),
+                       dict(rot="Tendência linear (r = %s)" % br(r1, 2).replace("-", "−"), cor="linha:" + BRANCO)],
+              reta=dict(a=round(a1, 3), b=round(b1, 4), de=round(min(xs1), 1), ate=round(max(xs1), 1), cor=BRANCO),
+              pontos=pts1)
+    v2 = dict(rot="retorno no mesmo ano", titulo="S&P 500: maior queda dentro do ano e retorno total do mesmo ano",
+              eixoY=dict(unidade="pct1", rot="Retorno total do ano, %", zero=False),
+              legenda=[dict(rot="Anos completos (%d)" % len(xs2), cor=AZUL),
+                       dict(rot=atual + " até agora", cor=VERMELHO),
+                       dict(rot="Piso mecânico: retorno igual à queda", cor="linha:" + BRANCO)],
+              reta=dict(a=0, b=1, de=round(lo, 1), ate=0, cor=BRANCO),
+              pontos=pts2)
+    return dict(id="sp500-drawdown-retorno", tipo="dispersao", titulo=v1["titulo"],
+                subtitulo="%%, um ponto por ano desde %s; queda do maior ao menor fechamento no ano; retorno com "
+                          "dividendos; em vermelho, %s até agora" % (anos[1], atual),
                 fonte="S&P Dow Jones Indices (S&P 500 e S&P 500 Total Return, via Yahoo Finance) e FtM",
                 pontoPadrao=dict(cor=AZUL, opacidade=0.8),
                 dicaModelo=["{n}", "Maior queda no ano: {x:1}%", "Retorno total: {y:1}%"],
                 eixoX=dict(unidade="pct1", rot="Maior queda dentro do ano, %", zero=False),
-                eixoY=dict(unidade="pct1", rot="Retorno total do ano, %", zero=False),
-                legenda=[dict(rot="Anos completos (%d)" % len(xs), cor=AZUL),
-                         dict(rot=HOJE[:4] + " até agora", cor=VERMELHO),
-                         dict(rot="Tendência linear (r = %s)" % br(r, 2).replace("-", "−"), cor="linha:" + BRANCO)],
-                reta=dict(a=round(a_, 3), b=round(b_, 4), de=round(min(xs), 1), ate=round(max(xs), 1), cor=BRANCO),
-                pontos=pontos)
+                eixoY=v1["eixoY"], legenda=v1["legenda"], reta=v1["reta"], pontos=pts1,
+                variantes=[v1, v2])
 
 
 def grafico_vix_ig_revelar():

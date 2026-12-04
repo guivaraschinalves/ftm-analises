@@ -49,9 +49,11 @@ O drawdown do Nasdaq 100 está em 11,6%, e o do S&P 500, em 5,3%. Na queda de ab
 
 ##
 
-Quedas de 10% dentro do ano são comuns: de 1991 a 2025, a maior queda no ano teve mediana de 10,3%. Anos com quedas maiores tiveram, em média, retorno menor (r = 0,65): pela reta, um ano com queda máxima de 10% rende 17,2% com dividendos.
+Quedas de 10% dentro do ano são comuns: de 1991 a 2025, a maior queda no ano teve mediana de 10,3%, e 13 dos 19 anos com queda de 10% ou mais terminaram no positivo. Em 2026, a maior queda foi de 11,6% (de 06/10 a 20/11), e o retorno total até 03/12 é de 9,3%.
 
-Em 2026, a maior queda foi de 11,6% (de 06/10 a 20/11), e o retorno total até 03/12 é de 9,3%.
+Uma queda grande também não antecipou um ano seguinte ruim. Depois de anos com queda de 10% ou mais, o retorno total do ano seguinte teve mediana de 18,5% (14 de 18 positivos), contra 11,9% depois dos demais anos; a correlação é fraca (r = −0,19).
+
+No mesmo ano, a relação parece forte (r = 0,65), mas é mecânica: queda e retorno partem do mesmo preço, e o retorno nunca fica abaixo da queda.
 
 ##
 
