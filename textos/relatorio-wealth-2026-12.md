@@ -45,7 +45,7 @@ Desde a mínima de 20/11, a ordem se inverteu: semicondutores subiram 19,0% e te
 
 ##
 
-A Nvidia está 37,1% abaixo do recorde de 06/10 e chegou a 47,5% abaixo em 20/11. O Nasdaq 100 está 11,6% abaixo do recorde, e o S&P 500, 5,3%; na queda de abril de 2025, os dois chegaram a 22,9% e 18,9%.
+O drawdown do Nasdaq 100 está em 11,6%, e o do S&P 500, em 5,3%. Na queda de abril de 2025, os dois chegaram a 22,9% e 18,9%.
 
 ##
 

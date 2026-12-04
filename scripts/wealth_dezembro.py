@@ -1067,20 +1067,21 @@ def drawdown(px):
 
 
 def grafico_drawdown():
-    """Distância do recorde histórico (fechamento), desde 1990 para os índices e 1999 para a Nvidia."""
+    """Drawdown: distância do recorde histórico de fechamento, calculada desde 1990."""
     ndx = yahoo("^NDX", "1990-01-01")
     conferir("Nasdaq 100 (Yahoo × FRED, desde 2015)", desde(ndx, "2015-01-01"), fred("NASDAQ100", False), 0.5)
     series = []
-    for tk, nome, cor in (("^GSPC", "S&P 500", BRANCO), ("^NDX", "Nasdaq 100", AZUL), ("NVDA", "Nvidia", VERMELHO)):
+    for tk, nome, cor in (("^GSPC", "S&P 500", BRANCO), ("^NDX", "Nasdaq 100", AZUL)):
         dd = drawdown(yahoo(tk, "1990-01-01"))
         u = max(dd)
         print("  drawdown %s %s: %.1f%%; pior desde 2025: %.1f%%"
               % (nome, u, dd[u], min(v for k, v in dd.items() if k >= "2025")))
         series.append(serie(nome, cor, desde(dd, "2025-01-01"), 1, largura=4 if cor == BRANCO else 3, rotulo=True))
-    return dict(id="acoes-drawdown", titulo="Queda desde o recorde: S&P 500, Nasdaq 100 e Nvidia",
-                subtitulo="%, fechamento diário contra o maior fechamento até o dia", unidade="pct1", diario=True,
-                buracoMax=6, fonte="S&P Dow Jones Indices, Nasdaq (Yahoo Finance, conferido com o FRED) e FtM",
-                eventos=EVENTOS_ACOES, series=series[::-1])
+    return dict(id="acoes-drawdown", titulo="Drawdown do S&P 500 e do Nasdaq 100",
+                subtitulo="%, queda do fechamento diário em relação ao maior fechamento até o dia", unidade="pct1",
+                diario=True, buracoMax=6,
+                fonte="S&P Dow Jones Indices e Nasdaq (Yahoo Finance, conferido com o FRED) e FtM",
+                series=series[::-1])
 
 
 def grafico_drawdown_retorno():
