@@ -327,23 +327,35 @@ fonte: pmi-servicos | S&P Global, PMI de serviços do Brasil de novembro de 2026
 
 ##
 
-- **Crédito mais curto:** as concessões de capital de giro de até 1 ano somaram R$ 415 bi em 12 meses até outubro, contra R$ 177 bi um ano antes, em valores corrigidos pelo IPCA; as de mais de 1 ano caíram de R$ 175 bi para R$ 148 bi.
-- **O mesmo saldo renovado mais vezes:** as concessões de até 1 ano equivalem a 4,6 vezes o saldo médio, o maior giro da série, contra 2,3 um ano antes. Como cada renovação conta como concessão nova, o volume concedido exagera o crédito novo.
-- **Inadimplência maior no longo:** 6,8% nas operações de mais de 1 ano, contra 2,4% nas de até 1 ano.
+- **Concessões aceleraram:** as concessões de crédito livre às empresas cresceram 12,4% em 12 meses até outubro, contra 6,5% em maio e 9,6% um ano antes.
+- **Puxadas pelo capital de giro:** a modalidade respondeu por 7,0 pontos do crescimento, contra 1,3 ponto um ano antes. A antecipação de faturas de cartão somou 2,4 pontos.
+
+##
+
+- **O mesmo saldo renovado mais vezes:** no capital de giro de até 1 ano, as concessões em 12 meses equivalem a 4,6 vezes o saldo médio, o maior giro da série iniciada em 2012, contra 2,3 um ano antes e 1,2 na mínima de junho de 2021.
+- **Crédito mais curto:** nas operações de mais de 1 ano, o giro caiu para 0,37 vez, perto da mínima da série (0,36, em dezembro de 2016). Como cada renovação conta como concessão nova, o volume concedido exagera o crédito novo.
 
 ## Inflação no Brasil
 
 - **Acima do teto pelo segundo mês:** o IPCA subiu 4,63% em 12 meses em outubro, acima do teto da meta (4,5%) desde setembro.
 - **Pico esperado em fevereiro:** pela trajetória das projeções mensais do Focus de 27/11, a inflação em 12 meses fecha 2026 em 5,15% e chega a 5,60% em fevereiro de 2027; no Focus de 06/11, eram 5,08% e 5,39%. Na mediana da projeção anual, o IPCA de 2026 está em 5,17%, contra 5,22% em 06/11.
+- **IPCA-15 de novembro:** a prévia subiu 0,22% no mês e 4,64% em 12 meses. Alimentação e bebidas subiu 1,51% e contribuiu com cerca de 0,33 ponto, mais que o índice inteiro; sem o grupo, o IPCA-15 teria caído cerca de 0,14%. A alimentação no domicílio subiu 2,02%.
 - **Pendente:** o IPCA de novembro sai depois do Copom.
 
 ##
 
-- **Serviços em desaceleração, acima do teto:** a inflação de serviços foi de 6,17% em 12 meses em outubro de 2025 para 5,65% em outubro de 2026, e a dos serviços subjacentes, de 6,29% para 5,26%.
+- **Alimentos explicam a alta:** alimentação e bebidas contribuiu com 1,22 ponto da inflação de 12 meses em outubro, contra 0,49 em janeiro. Os outros grupos foram de 3,96 para 3,40 pontos no mesmo período.
+- **Alimentos no domicílio:** a alta foi de 0,45% em 12 meses em janeiro para 5,72% em outubro; só em outubro, subiu 1,31%.
 
 ##
 
-- **Direções opostas:** desde janeiro, os preços administrados desaceleraram de 7,47% para 3,84% em 12 meses, e os livres aceleraram de 3,40% para 4,87%.
+- **Difusão subiu com os alimentos:** a parcela dos subitens do IPCA em alta foi de 54,9% em setembro para 61,3% em outubro. Os subitens de alimentação e bebidas em alta passaram de 24,1% para 30,5% de todos os subitens.
+- **Fora dos alimentos, estável:** sem alimentação e bebidas, a difusão ficou em 55,5% nos dois meses.
+- **Perto da média:** em outubros de 2012 a 2025, a difusão foi de 62,4% em média.
+
+##
+
+- **Direções opostas:** desde janeiro, os preços administrados desaceleraram de 7,47% para 3,84% em 12 meses, e os livres aceleraram de 3,40% para 4,87%, puxados pelos alimentos.
 
 ## Copom
 

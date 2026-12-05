@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Parte Brasil do Relatório Wealth/FtM de Dezembro (até 20 gráficos), chamada
+Parte Brasil do Relatório Wealth/FtM de Dezembro (22 gráficos), chamada
 por wealth_dezembro.py: graficos() devolve {id: cartão} e SECOES a ordem.
 
 Roteiro (pedido em 05/12/2026): os posts dele no X desde 09/11 e a política
@@ -176,9 +176,11 @@ SECOES = [   # títulos diferentes dos da parte EUA: o texto casa com a seção 
     ("", "br-desemprego", None),
     ("Crédito no Brasil", "credito-inadimplencia", None),
     ("", "credito-servico-divida", None),
+    ("", "credito-concessoes-tab10", None),
     ("", "credito-capital-giro-prazo", None),
     ("Inflação no Brasil", "ipca-projecoes-focus", None),
-    ("", "servicos", None),
+    ("", "contribuicao-12m", None),
+    ("", "ipca-difusao-grupos", None),
     ("", "administrados-livres", None),
     ("Copom", "br-focus-dez", None),
     ("", "juros-expost", None),
@@ -195,8 +197,15 @@ def graficos():
     g["br-pmi-sp"] = grafico_pmi()
     g.update(cartoes("confianca", ["confianca-fgv"]))
     g.update(cartoes("trabalho", ["br-caged-mes", "br-desemprego"]))
-    g.update(cartoes("credito", ["credito-inadimplencia", "credito-servico-divida", "credito-capital-giro-prazo"]))
-    g.update(cartoes("ipca", ["ipca-projecoes-focus", "servicos", "administrados-livres"]))
+    g.update(cartoes("credito", ["credito-inadimplencia", "credito-servico-divida", "credito-concessoes-tab10",
+                                 "credito-capital-giro-prazo"]))
+    # do capital de giro, só concessões ÷ saldo (pedido dele em 05/12/2026)
+    cg = g["credito-capital-giro-prazo"]
+    v = next(x for x in cg["variantes"] if x["rot"] == "Concessões ÷ saldo")
+    g["credito-capital-giro-prazo"] = dict({k: x for k, x in cg.items() if k != "variantes"},
+                                           **{k: x for k, x in v.items() if k != "rot"},
+                                           titulo="Capital de giro a empresas: concessões em relação ao saldo, por prazo")
+    g.update(cartoes("ipca", ["ipca-projecoes-focus", "contribuicao-12m", "ipca-difusao-grupos", "administrados-livres"]))
     foc = cn.graficos_focus()[0]
     foc.update(id="br-focus-dez", eventos=EVENTOS)
     g["br-focus-dez"] = foc
@@ -205,8 +214,8 @@ def graficos():
     faltam = [i for _, i, _ in SECOES if i not in g]
     if faltam:
         raise RuntimeError("parte Brasil sem: %s" % ", ".join(faltam))
-    if len(SECOES) > 20:
-        raise RuntimeError("parte Brasil passou de 20 gráficos")
+    if len(SECOES) > 22:                    # eram 20; concessões PJ, contribuições e difusão do IPCA pedidos em 05/12
+        raise RuntimeError("parte Brasil passou de 22 gráficos")
     return g
 
 
