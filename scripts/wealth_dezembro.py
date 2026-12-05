@@ -1261,7 +1261,7 @@ def grafico_drawdown_retorno():
 
 def grafico_vix_ig_revelar():
     """VIX contra o spread do grau de investimento desde junho, estático (sem animação, pedido
-    dele em 05/12/2026), com 30/09 marcado: a abertura entre os dois e o VIX indo atrás."""
+    dele em 05/12/2026), sem marca em 30/09: a abertura entre os dois e o VIX indo atrás."""
     vix, ig = (desde(fred(s, False), "2026-06-01") for s in ("VIXCLS", "BAMLC0A0CM"))
     ks = sorted(set(vix) & set(ig))
     for d in ("2026-09-30", ks[-1]):
@@ -1272,7 +1272,6 @@ def grafico_vix_ig_revelar():
         subtitulo="Diário; VIX em pontos; spread em pontos percentuais sobre o Treasury, no eixo da direita",
         unidade="pts", unidade2="pp", diario=True, buracoMax=6, eixo={"zero": False},
         fonte="Cboe e ICE BofA (via FRED: VIXCLS e BAMLC0A0CM) e FtM",
-        eventos=[dict(em="2026-09-30", rot="30/09")],
         series=[serie("VIX", BRANCO, {k: vix[k] for k in ks}, 2, largura=3, rotulo=True),
                 serie("Spread do grau de investimento", AZUL, {k: ig[k] for k in ks}, 2, largura=4, rotulo=True,
                       dir=True)]))
