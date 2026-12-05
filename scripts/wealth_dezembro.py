@@ -1694,8 +1694,10 @@ SECOES = [
     ("Calendário", "calendario-eua", "EUA"),
     ("Mercado de ações", "acoes-queda", None),
     ("", "nvda-valor-mercado", None),
-    ("", "acoes-setores", None),
-    ("Lucros e valuation", "sp500-lucro-esperado", None),
+    ("", "vix-spreads", None),
+    ("", "fed-fedwatch", None),
+    ("Lucros e valuation", "acoes-setores", None),
+    ("", "sp500-lucro-esperado", None),
     ("", "sp500-lucro-3t", None),
     ("", "tec-lucro-preco", None),
     ("", "sp500-pl", None),
@@ -1711,10 +1713,6 @@ SECOES = [
     ("Fed", "treasuries-curva", None),
     ("", "pce-acima-meta", None),
     ("Ata do Fed", "fed-ata-trechos", None),
-    ("", "fed-fedwatch", None),
-    ("Condições financeiras", "nfci", None),
-    ("", "sffed-proxy-funds", None),
-    ("", "sffed-incerteza-juros", None),
     ("Atividade", "ism-pmi", None),
     ("", "vendas-finais-privadas", None),
     ("", "pib-eua-contribuicoes", None),
@@ -1730,6 +1728,9 @@ SECOES = [
     ("", "eua-jolts", None),
     ("", "eua-salario-real", None),
     ("", "eua-u3-u6", None),
+    ("Condições financeiras", "nfci", None),
+    ("", "sffed-proxy-funds", None),
+    ("", "sffed-incerteza-juros", None),
     ("Ouro", "ouro-preco", None),
     ("", "ouro-demanda", None),
     ("", "ouro-200d", None),
@@ -1960,6 +1961,14 @@ def main():
               tabela_ouro_condicoes, grafico_ouro_preco):
         x = f(ouro)
         g[x["id"]] = x
+    # na abertura das ações, só o recorte do grau de investimento (pedido dele em 05/12/2026)
+    vs = g["vix-spreads"]
+    ig = next(v for v in vs["variantes"] if v["rot"] == "VIX e grau de investimento")
+    g["vix-spreads"] = dict({k: v for k, v in vs.items() if k != "variantes"},
+                            **{k: v for k, v in ig.items() if k != "rot"},
+                            titulo="VIX e spread do grau de investimento nos EUA",
+                            subtitulo="VIX em pontos; spread em pontos percentuais sobre o Treasury, no eixo da direita; "
+                                      "ICE BofA, diário, desde dez/2023 (limite do FRED)")
     faltam = [i for _, i, _ in SECOES if i not in g and not i.startswith("-")]
     if faltam:
         raise SystemExit("gráficos que ninguém gerou: %s" % ", ".join(faltam))

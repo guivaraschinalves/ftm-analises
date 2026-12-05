@@ -22,11 +22,19 @@ A Nvidia chegou a valer US$ 5,64 tri na semana de 28/09, a maior das quatro. Na 
 
 ##
 
+O crédito deu o sinal antes da bolsa. Entre junho e setembro, o spread do grau de investimento subiu de 0,73 para 0,84 ponto, com o VIX parado perto de 16; no fim de outubro, o VIX foi atrás e chegou a 35,9 em 20/11.
+
+##
+
+O mercado precifica a meta dos fed funds entre 4,50% e 4,75% em março de 2027 (52,8% de probabilidade), e esse intervalo segue o mais provável até a reunião de novembro de 2027. A assimetria é de alta: em novembro de 2027, a chance de juros acima desse intervalo soma 45%, contra 21% de juros abaixo.
+
+## Lucros e valuation
+
 Desde o pico, a queda ficou concentrada em tecnologia: os chips de IA caíram 26,2%, os semicondutores 24,3% e o setor de tecnologia 16,8%. Os setores defensivos subiram: consumo básico 9,3%, saúde 8,4% e utilidades 7,7%.
 
 Desde a mínima de 20/11, a ordem se inverteu: semicondutores subiram 19,0% e tecnologia 10,2%, contra 1,1% do consumo básico.
 
-## Lucros e valuation
+##
 
 O mercado de ações dos EUA é uma aposta num crescimento de lucro sem precedentes. O lucro projetado pelos analistas para o S&P 500 cresce 37,8% em 12 meses (novembro), enquanto o PIB real cresce 2,3% (3º trimestre); desde 1985, ritmos assim só apareceram na saída de recessões, em 2010 e 2021.
 
@@ -56,9 +64,9 @@ Também vimos uma onda de emissão de ações que só encontra paralelo na bolha
 
 ## Mercado de crédito
 
-Há também um movimento mais estrutural: o crédito vinha dando sinal, e a bolsa não seguia. Entre junho e o fim de setembro, o spread do grau de investimento subiu de 0,73 para 0,84 ponto, com o VIX parado perto de 16; nesse período, a correlação entre os dois no nível foi negativa (−0,30).
+No mercado de crédito, o descolamento e a volta aparecem na correlação entre o VIX e o spread do grau de investimento. Entre junho e setembro, ela foi negativa no nível (−0,30), com o spread subindo e o VIX parado.
 
-No fim de outubro, a bolsa passou a seguir o crédito: o VIX estava em 19,4 em 30/10, chegou a 35,9 em 20/11, e o spread foi a 0,99 em 25/11. Desde outubro, a correlação no nível voltou a 0,81, e a das variações diárias subiu de 0,16 para 0,59; só em novembro, foi a 0,76.
+Desde outubro, a correlação no nível voltou a 0,81, e a das variações diárias subiu de 0,16 para 0,59; só em novembro, foi a 0,76.
 
 ##
 
@@ -114,29 +122,6 @@ E a inflação do PCE está acima de 2% há 68 meses seguidos, desde março de 2
 A ata do Fed mostrou um comitê mais duro do que o esperado. Quase todos os participantes veem novas altas como provavelmente apropriadas, e dois admitem uma alta de mais de 0,25 ponto em dezembro se a inflação vier ruim.
 
 Quem votou pela alta aceitaria a manutenção desde que o mercado entendesse que novas altas eram prováveis, ou seja, uma sinalização (forward guidance) de alta.
-
-##
-
-O mercado precifica a meta dos fed funds entre 4,50% e 4,75% em março de 2027 (52,8% de probabilidade), e esse intervalo segue o mais provável até a reunião de novembro de 2027. A assimetria é de alta: em novembro de 2027, a chance de juros acima desse intervalo soma 45%, contra 21% de juros abaixo.
-
-## Condições financeiras
-fonte: chicago-nfci | Federal Reserve Bank of Chicago, National Financial Conditions Index | https://www.chicagofed.org/research/data/nfci/current-data
-
-O aperto não ficou só no crédito. O [índice de condições financeiras do Fed de Chicago](fonte:chicago-nfci) (NFCI) resume juros, crédito, ações e alavancagem; zero é a média desde 1971, valor positivo indica condições mais apertadas que a média, e negativo, mais frouxas.
-
-O índice ainda está do lado frouxo (−0,41 em 27/11), mas aperta desde o início de outubro (−0,50). O subíndice de crédito, que capta o mesmo estresse visto nos spreads, passou para o lado apertado (0,01), o que não acontecia desde abril de 2025.
-
-##
-fonte: sffed-proxy | Federal Reserve Bank of San Francisco, Proxy Funds Rate | https://www.frbsf.org/research-and-insights/data-and-indicators/proxy-funds-rate/
-
-Com juros longos mais altos e spreads abrindo, o mercado já faz parte do trabalho do Fed. A [proxy funds rate do Fed de San Francisco](fonte:sffed-proxy) traduz as condições financeiras (juros longos, hipotecas e spreads de crédito) em uma taxa de fed funds equivalente: ela estava em 5,26% em 27/11, contra 3,88% da efetiva, como se os juros já estivessem 1,38 ponto acima.
-
-No início do ano, a proxy estava abaixo da efetiva (−0,10 ponto). Uma diferença desse tamanho não aparecia desde novembro de 2023.
-
-##
-fonte: sffed-mpu | Federal Reserve Bank of San Francisco, Market-Based Monetary Policy Uncertainty | https://www.frbsf.org/research-and-insights/data-and-indicators/market-based-monetary-policy-uncertainty/
-
-Condições financeiras mais apertadas, spreads de crédito abrindo e um ciclo de alta de juros esperado se somam em incerteza. A [medida do Fed de San Francisco](fonte:sffed-mpu) aponta nessa direção: a incerteza do mercado sobre o juro curto daqui a 12 meses foi de 0,81 ponto no fim de 2025 para 1,46 em 20/11, o maior nível desde dezembro de 2023 e acima de 93% dos dias desde 1990.
 
 ## Atividade
 
@@ -210,6 +195,25 @@ Essa facilidade de trocar de emprego é a marca do mercado de trabalho americano
 ##
 
 A taxa de desemprego segue estável: 4,0% em novembro, com participação de 61,8%. O equilíbrio de pouca contratação e pouca demissão pode ser efeito da IA, mas é difícil medir a produtividade no curto prazo.
+
+## Condições financeiras
+fonte: chicago-nfci | Federal Reserve Bank of Chicago, National Financial Conditions Index | https://www.chicagofed.org/research/data/nfci/current-data
+
+O aperto não ficou só no crédito. O [índice de condições financeiras do Fed de Chicago](fonte:chicago-nfci) (NFCI) resume juros, crédito, ações e alavancagem; zero é a média desde 1971, valor positivo indica condições mais apertadas que a média, e negativo, mais frouxas.
+
+O índice ainda está do lado frouxo (−0,41 em 27/11), mas aperta desde o início de outubro (−0,50). O subíndice de crédito, que capta o mesmo estresse visto nos spreads, passou para o lado apertado (0,01), o que não acontecia desde abril de 2025.
+
+##
+fonte: sffed-proxy | Federal Reserve Bank of San Francisco, Proxy Funds Rate | https://www.frbsf.org/research-and-insights/data-and-indicators/proxy-funds-rate/
+
+Com juros longos mais altos e spreads abrindo, o mercado já faz parte do trabalho do Fed. A [proxy funds rate do Fed de San Francisco](fonte:sffed-proxy) traduz as condições financeiras (juros longos, hipotecas e spreads de crédito) em uma taxa de fed funds equivalente: ela estava em 5,26% em 27/11, contra 3,88% da efetiva, como se os juros já estivessem 1,38 ponto acima.
+
+No início do ano, a proxy estava abaixo da efetiva (−0,10 ponto). Uma diferença desse tamanho não aparecia desde novembro de 2023.
+
+##
+fonte: sffed-mpu | Federal Reserve Bank of San Francisco, Market-Based Monetary Policy Uncertainty | https://www.frbsf.org/research-and-insights/data-and-indicators/market-based-monetary-policy-uncertainty/
+
+Condições financeiras mais apertadas, spreads de crédito abrindo e um ciclo de alta de juros esperado se somam em incerteza. A [medida do Fed de San Francisco](fonte:sffed-mpu) aponta nessa direção: a incerteza do mercado sobre o juro curto daqui a 12 meses foi de 0,81 ponto no fim de 2025 para 1,46 em 20/11, o maior nível desde dezembro de 2023 e acima de 93% dos dias desde 1990.
 
 ## Ouro
 fonte: wgc-outubro | World Gold Council, comentário de mercado de outubro de 2026 (05/11/2026) | https://www.gold.org/goldhub/research/gold-market-commentary-october-2026
