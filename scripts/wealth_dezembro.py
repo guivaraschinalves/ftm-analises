@@ -170,14 +170,19 @@ CALENDARIO = [
     ("2026-12-01", "Balanço", "Marvell"),
     ("2026-12-02", "Balanço", "Salesforce"),
     ("2026-12-03", "Indicador", "PMI de serviços do ISM: 55,8; pedidos de seguro-desemprego: 181 mil"),
-    ("2026-12-04", "Indicador", "Payroll de novembro"),
+    ("2026-12-01", "Nvidia", "Huang depõe a portas fechadas a comissões da Câmara sobre o caso"),
+    ("2026-12-03", "Cripto", "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI e Oracle pedem a migração "
+                             "rápida para a criptografia pós-quântica; o bitcoin cai de US$ 58,9 mil (02/12) para "
+                             "US$ 45,2 mil (04/12)"),
+    ("2026-12-04", "Indicador", "Payroll de novembro: −6 mil vagas; desemprego em 4,0%"),
+    ("2026-12-04", "Crédito", "BIS: o boom de investimento em IA passa a ser financiado com dívida em moeda estrangeira"),
     ("2026-12-09", "Fed", "Decisão do FOMC (agendado)"),
     ("2026-12-10", "Indicador", "CPI de novembro (agendado)"),
     ("2026-12-16", "Indicador", "Varejo de novembro (agendado)"),
     ("2026-12-23", "Indicador", "PIB do 3º tri, 3ª estimativa (agendado)"),
 ]
 DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
-CORES_TIPO = {"Fed": AZUL_CLARO, "Indicador": None, "Balanço": VERDE, "Nvidia": VERMELHO, "Mercado": VERMELHO,
+CORES_TIPO = {"Crédito": AZUL_CLARO, "Fed": AZUL_CLARO, "Indicador": None, "Balanço": VERDE, "Nvidia": VERMELHO, "Mercado": VERMELHO,
               "Cripto": AZUL_CLARO}
 
 
@@ -422,7 +427,20 @@ def grafico_prob_dezembro():
     média de novembro (sem reunião) é a de partida; a de dezembro mistura 9
     dias da taxa velha (1 a 9/12) e 22 da nova (a decisão vale a partir de 10/12)."""
     ini = "2026-09-17"                                           # dia seguinte à reunião de setembro
-    nov, dez = yahoo("ZQX26.CBT", ini), yahoo("ZQZ26.CBT", ini)
+    dez = yahoo("ZQZ26.CBT", ini)
+    try:
+        nov = yahoo("ZQX26.CBT", ini)
+    except RuntimeError:
+        # o contrato de novembro venceu e saiu do Yahoo: ele liquida pela média da fed funds
+        # efetiva de novembro (FRED DFF), que vira a taxa de partida de todos os dias
+        dff = [v for k, v in fred("DFF", False).items() if k[:7] == "2026-11"]
+        if len(dff) != 30:
+            raise RuntimeError("DFF de novembro incompleta (%d dias)" % len(dff))
+        r_nov = sum(dff) / len(dff)
+        print("  AVISO: ZQX26 fora do Yahoo (vencido); taxa de partida = média da DFF de novembro, %.4f%%" % r_nov)
+        # antes da reunião de 28/10, o contrato de novembro ainda embutia uma alta em outubro:
+        # com a taxa fixa, o gráfico só vale do dia seguinte à reunião em diante
+        nov = {k: 100 - r_nov for k in dez if k >= "2026-10-29"}
     sem, um, dois = {}, {}, {}
     for d in sorted(dez):
         p_nov = ultimo_ate(nov, d)
@@ -750,7 +768,7 @@ def grafico_lucro_esperado():
 # FactSet Earnings Insight de 20/11/2026: crescimento do lucro no 3º trimestre de 2026,
 # esperado em 30/09 e realizado (S&P 500: "blended"; Mag 7: todas já publicaram).
 # Trocar a cada relatório.
-LUCRO_3T = [("S&P 500", 29.1, 32.9), ("Magnificent 7", 33.6, 27.0)]
+LUCRO_3T = [("S&P 500", 29.1, 32.9), ("Tecnologia", 63.8, 72.7), ("Magnificent 7", 33.6, 27.0)]
 LUCRO_3T_DATA = "20/11/2026"
 
 
@@ -1658,60 +1676,179 @@ SECOES = [
     ("", "acoes-setores", None),
     ("", "acoes-drawdown", None),
     ("", "sp500-drawdown-retorno", None),
-    ("", "sp500-cape", None),
-    ("", "sp500-pl", None),
-    ("", "sp500-lucro-esperado", None),
+    ("Lucros e valuation", "sp500-lucro-esperado", None),
     ("", "sp500-lucro-3t", None),
-    ("", "acoes-vol-realizada", None),
-    ("", "ia-vix", None),
+    ("", "tec-lucro-preco", None),
+    ("", "sp500-pl", None),
+    ("", "sp500-cape", None),
+    ("", "emissao-acoes-m2", None),
     ("Mercado de crédito", "vix-ig-animado", None),
     ("", "vix-spreads", None),
-    ("", "spreads-credito", None),
     ("", "spreads-hy-rating", None),
     ("", "default-implicito", None),
-    ("", "treasuries-5-10-30", None),
-    ("", "treasuries-curva", None),
-    ("", "emissao-acoes-m2", None),
+    ("", "ia-spreads-ig-gs", None),
     ("", "ia-notas-alavancagem", None),
     ("", "ia-alavancagem-evolucao", None),
-    ("", "spreads-ig-12m", None),
-    ("", "ia-divida", None),
-    ("", "ia-cds-bloomberg", None),
+    ("", "bis-ia-fx", None),
+    ("", "treasuries-5-10-30", None),
+    ("", "treasuries-curva", None),
+    ("Condições financeiras", "nfci", None),
+    ("", "sffed-proxy-funds", None),
+    ("", "sffed-incerteza-juros", None),
     ("Fed", "pce-acima-meta", None),
     ("Ata do Fed", "fed-ata-trechos", None),
     ("", "fed-fedwatch", None),
     ("", "fed-prob-dezembro", None),
     ("", "fed-ativos-juros-pce", None),
-    ("Condições financeiras", "nfci", None),
-    ("", "sffed-proxy-funds", None),
-    ("", "sffed-incerteza-juros", None),
     ("Atividade", "ism-pmi", None),
+    ("", "vendas-finais-privadas", None),
     ("", "pib-eua-contribuicoes", None),
     ("", "investimento-tres-booms", None),
     ("", "coreia-cc", None),
     ("", "taiwan-cc", None),
-    ("", "pib-eua-investimento-ti", None),
     ("", "construcao-datacenters-fabricas", None),
-    ("Emprego", "eua-seguro-desemprego", None),
+    ("Renda e consumo", "eci-salarios-beneficios", None),
+    ("", "renda-poupanca", None),
+    ("Inflação", "cpi-cheio-nucleo", None),
+    ("", "pce-nucleos", None),
+    ("", "expectativas-inflacao", None),
+    ("Petróleo", "brent", None),
+    ("", "ormuz-travessias", None),
+    ("Emprego", "eua-payroll-breakeven", None),
     ("", "eua-jolts", None),
     ("", "eua-salario-real", None),
-    ("", "eua-payroll-breakeven", None),
     ("", "eua-u3-u6", None),
-    ("Inflação", "cpi-cheio-nucleo", None),
-    ("", "cpi-componentes", None),
-    ("", "pce-nucleos", None),
-    ("", "eua-inflacao-implicita", None),
+    ("", "eua-seguro-desemprego", None),
     ("Ouro", "ouro-juro-real", None),
-    ("", "juro-real-dolar-ouro", None),
     ("", "ouro-periodos", None),
-    ("", "ouro-dias-queda", None),
     ("", "ouro-200d", None),
     ("", "ouro-condicoes-piso", None),
     ("", "ouro-piso-historico", None),
     ("", "ouro-2011-hoje", None),
-    ("Petróleo", "brent", None),
-    ("", "ormuz-travessias", None),
+    ("", "ouro-ativos-financeiros", None),
+    ("Bitcoin", "btc-preco", None),
+    ("", "btc-mvrv", None),
 ]
+
+
+# ================================================================ plano do áudio de 05/12/2026
+# Atividade (vendas finais privadas), renda e consumo (ECI, renda disponível e poupança),
+# expectativas de inflação, lucro da tecnologia contra o preço, figuras de terceiros (Goldman,
+# BIS e Dhaval Joshi) e bitcoin.
+
+def trim_fim(d):
+    """Chave trimestral do FRED (mês de início) vira o mês em que o trimestre termina."""
+    return {"%s-%02d" % (k[:4], int(k[5:7]) + 2): v for k, v in d.items()}
+
+
+def grafico_vendas_finais():
+    nivel = trim_fim(fred("LB0000031Q020SBEA"))
+    pib = trim_fim(fred("A191RL1Q225SBEA"))
+    ks = sorted(nivel)
+    anual = {ks[i]: 100 * ((nivel[ks[i]] / nivel[ks[i - 1]]) ** 4 - 1) for i in range(1, len(ks))}
+    u = ks[-1]
+    if abs(anual[u] - 5.8) > 0.15 and u == "2026-09":
+        raise RuntimeError("vendas finais privadas 3T26: %.2f%%, o BEA publicou 5,8%%" % anual[u])
+    print("  vendas finais reais a compradores privados domésticos %s: %.1f%% anualizado (PIB %.1f%%)"
+          % (u, anual[u], pib[u]))
+    return dict(id="vendas-finais-privadas",
+                titulo="Vendas finais reais a compradores privados domésticos e PIB dos EUA",
+                subtitulo="Variação sobre o trimestre anterior, anualizada, em %; vendas finais privadas = consumo "
+                          "das famílias + investimento fixo privado", unidade="pct1", buracoMax=3, barra=0.8,
+                fonte="BEA (via FRED: LB0000031Q020SBEA e A191RL1Q225SBEA) e FtM",
+                series=[serie("Vendas finais a compradores privados domésticos", AZUL, desde(anual, "2022-01"), 1,
+                              tipo="barra", valores=True),
+                        serie("PIB", BRANCO, desde(pib, "2022-01"), 1, largura=4, rotulo=True)])
+
+
+def grafico_eci():
+    sal, ben = (cf.var(trim_fim(fred(s)), 12) for s in ("ECIWAG", "ECIBEN"))
+    u = max(sal)
+    print("  ECI %s: salários %.2f%%, benefícios %.2f%% em 12 meses" % (u, sal[u], ben[u]))
+    return dict(id="eci-salarios-beneficios",
+                titulo="Custo do trabalho nos EUA (ECI): salários e benefícios, em 12 meses",
+                subtitulo="%; trabalhadores do setor privado; trimestral", unidade="pct1", buracoMax=3,
+                sombras=cf.recessoes(), fonte="BLS (via FRED: ECIWAG e ECIBEN) e FtM",
+                series=[serie("Benefícios", VERMELHO, desde(ben, "2015-01"), 2, largura=3, rotulo=True),
+                        serie("Salários", BRANCO, desde(sal, "2015-01"), 2, largura=4, rotulo=True)])
+
+
+def grafico_renda_poupanca():
+    renda = cf.var(fred("DSPIC96"))
+    poup = fred("PSAVERT")
+    ur, up = max(renda), max(poup)
+    print("  renda disponível real %s: %.2f%% em 12 meses; poupança %s: %.1f%%" % (ur, renda[ur], up, poup[up]))
+    return dict(id="renda-poupanca", titulo="Renda disponível real e taxa de poupança das famílias nos EUA",
+                subtitulo="Mensal, com ajuste sazonal", buracoMax=2, sombras=cf.recessoes(),
+                fonte="BEA (via FRED: DSPIC96 e PSAVERT) e FtM", variantes=[
+                    dict(rot="taxa de poupança, % da renda disponível", unidade="pct1", series=[
+                        serie("Taxa de poupança", BRANCO, desde(poup, "2015-01"), 1, largura=4, rotulo=True)]),
+                    dict(rot="renda disponível real, % em 12 meses", unidade="pct1", series=[
+                        mm.linha_fixa("Zero", CINZA, 0.0, desde(renda, "2015-01")),
+                        serie("Renda disponível real", AZUL, desde(renda, "2015-01"), 1, largura=4, rotulo=True)])])
+
+
+def grafico_expectativas():
+    def mensal(dd):
+        m = {}
+        for k, v in dd.items():
+            m.setdefault(k[:7], []).append(v)
+        return {k: statistics.mean(v) for k, v in m.items() if k < HOJE[:7]}
+    f = mensal(fred("T5YIFR", False))
+    cl10 = fred("EXPINF10YR")
+    u, uc = max(f), max(cl10)
+    print("  5y5y %s: %.2f%%; Cleveland 10 anos %s: %.2f%%" % (u, f[u], uc, cl10[uc]))
+    return dict(id="expectativas-inflacao",
+                titulo="Expectativas de inflação de longo prazo nos EUA: 5y5y e Fed de Cleveland",
+                subtitulo="% ao ano, mensal; 5y5y = inflação implícita nos títulos do Tesouro para os 5 anos que "
+                          "começam daqui a 5; Cleveland = modelo com juros, inflação e pesquisas, 10 anos",
+                unidade="pct1", buracoMax=2, eixo={"zero": False},
+                fonte="Federal Reserve e Fed de Cleveland (via FRED: T5YIFR e EXPINF10YR) e FtM",
+                series=[mm.linha_fixa("Meta de 2%", CINZA, 2.0, desde(f, "2015-01")),
+                        serie("Fed de Cleveland, 10 anos", AZUL, desde(cl10, "2015-01"), 2, largura=3, rotulo=True),
+                        serie("5y5y", BRANCO, desde(f, "2015-01"), 2, largura=4, rotulo=True)])
+
+
+# FactSet Earnings Insight de 04/12/2026: variação desde 30/09/2026. Trocar a cada relatório.
+LUCRO_PRECO = [("Tecnologia: lucro esperado no 4º tri", 3.7), ("Tecnologia: preço", -14.4),
+               ("S&P 500: lucro esperado em 12 meses", 4.8), ("S&P 500: preço", -3.2)]
+
+
+def grafico_lucro_preco():
+    return dict(id="tec-lucro-preco", tipo="ranking", sinal=True, unidade="pct1",
+                titulo="Lucro esperado e preço desde 30/09/2026: setor de tecnologia e S&P 500",
+                subtitulo="Variação em %; lucro esperado em dólares pelos analistas (tecnologia: 4º tri de 2026; "
+                          "S&P 500: próximos 12 meses)", fonte="FactSet (Earnings Insight de 04/12/2026)",
+                itens=[[n, v, VERDE if v >= 0 else VERMELHO] for n, v in LUCRO_PRECO])
+
+
+FIGURAS = [
+    dict(id="ia-spreads-ig-gs", tipo="figura", imagem="assets/wealth-dez/gs-ia-spreads-ig.png",
+         titulo="Spreads do grau de investimento em dólar: empresas de IA e as demais",
+         subtitulo="Pontos-base, de jan/2025 a nov/2026", fonte="iBoxx e Goldman Sachs, gráfico publicado no X",
+         link="https://x.com/GlobalMktObserv/status/2120973789416628252", rotuloLink="Ver o post (12/11/26)"),
+    dict(id="bis-ia-fx", tipo="figura", imagem="assets/wealth-dez/bis-ia-fx.jpg",
+         titulo="Títulos e empréstimos em moeda estrangeira das empresas de IA",
+         subtitulo="US$ bilhões, por moeda, no 1º semestre de 2024, 2025 e 2026",
+         fonte="BIS (BIS Bulletin, 04/12/2026)", link="https://x.com/BIS_org/status/2128809043468636171",
+         rotuloLink="Ver o post do BIS"),
+    dict(id="ouro-ativos-financeiros", tipo="figura", imagem="assets/wealth-dez/joshi-ouro-ativos.png",
+         titulo="Valor de mercado do ouro em proporção de ações, títulos e caixa",
+         subtitulo="Desde 1975, escala logarítmica; linha horizontal = média de longo prazo (0,053)",
+         fonte="Dhaval Joshi, gráfico publicado no X (20/11/2026)",
+         link="https://x.com/DhavalVJoshi/status/2123739651135426811", rotuloLink="Ver o post"),
+]
+
+
+def graficos_bitcoin():
+    gs = {x["id"]: x for x in mm.graficos_bitcoin()}
+    for i in ("btc-preco", "btc-mvrv"):
+        x = gs[i]
+        for v in [x] + x.get("variantes", []):
+            for sr in v.get("series") or []:
+                if sr.get("nome") in ("MVRV", "Bitcoin"):
+                    print("  %s %s: %s" % (i, sr["nome"], sr["dados"][-1]))
+    return [gs["btc-preco"], gs["btc-mvrv"]]
 
 
 def escrever_texto():
@@ -1755,6 +1892,11 @@ def main():
         x = f()
         g[x["id"]] = x
     for x in graficos_spreads_rating():
+        g[x["id"]] = x
+    for f in (grafico_vendas_finais, grafico_eci, grafico_renda_poupanca, grafico_expectativas, grafico_lucro_preco):
+        x = f()
+        g[x["id"]] = x
+    for x in FIGURAS + graficos_bitcoin():
         g[x["id"]] = x
     for f in (grafico_juro_real_dolar, grafico_ouro_real, tabela_dias_queda, tabela_ouro_periodos, grafico_ouro_200d,
               tabela_ouro_condicoes):
