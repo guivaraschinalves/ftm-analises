@@ -100,12 +100,6 @@ O mercado precifica um ciclo de alta de juros nos EUA, e isso aparece na ponta c
 
 Desde a reunião do Fed de 28/10, o de 2 anos subiu mais 19 pontos-base, enquanto o de 10 anos quase não se mexeu (de 5,05% para 5,08%).
 
-##
-
-A política monetária não está restritiva a ponto de pedir cortes, e a assimetria dos juros é de alta: o juro real básico ex post está praticamente zerado, com a fed funds efetiva em 3,88% em outubro e o PCE em 3,84% em 12 meses. Mesmo vendo choques de oferta, o Fed não quer deixar as expectativas piorarem: quanto piores elas ficam, mais difícil trazer a inflação de volta à meta.
-
-E a inflação do PCE está acima de 2% há 68 meses seguidos, desde março de 2021. Desde 1960, só duas sequências foram mais longas: 1966 a 1986 e 1987 a 1993.
-
 ## Ata do Fed
 
 A ata do Fed mostrou um comitê mais duro do que o esperado. Quase todos os participantes veem novas altas como provavelmente apropriadas, e dois admitem uma alta de mais de 0,25 ponto em dezembro se a inflação vier ruim.
@@ -145,6 +139,10 @@ A inflação segue muito alta para os padrões dos EUA, com grande diferença en
 ##
 
 No PCE, a medida que o Fed persegue, a inflação foi de 3,84% em 12 meses em outubro, e o núcleo, de 3,26%.
+
+##
+
+E a inflação do PCE está acima de 2% há 68 meses seguidos, desde março de 2021. Desde 1960, só duas sequências foram mais longas: 1966 a 1986 e 1987 a 1993.
 
 ##
 
