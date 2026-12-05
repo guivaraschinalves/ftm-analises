@@ -600,7 +600,8 @@ def graficos_spreads_rating():
                        dict(t=br(pd(h), 1) + "%", num=True, **({"cor": VERMELHO} if pd(h) > pd(a) * 1.25 else {}))])
     g2 = dict(id="default-implicito", tipo="tabela",
               titulo="Spread e probabilidade de default implícita por rating nos EUA",
-              subtitulo="Default implícito ao ano = spread ÷ (1 − 40%% de recuperação); %s contra %s; em vermelho, "
+              subtitulo="Default implícito ao ano = spread ÷ (1 − 40%% de recuperação), probabilidade neutra ao risco "
+                        "(inclui prêmios de risco e de liquidez, não só a perda esperada); %s contra %s; em vermelho, "
                         "alta de mais de 25%%" % (rot_dia(max(ccc)), rot_dia(BASE_SPREAD)),
               fonte="ICE BofA (via FRED) e FtM",
               colunas=[dict(rot="Rating"), dict(rot="Spread %s" % rot_dia(BASE_SPREAD)[:5] + "/25", num=True),
@@ -658,26 +659,35 @@ def tabela_alavancagem_evolucao():
         da, du = ant["pecas"]["divida_total"] / 1e9, atu["pecas"]["divida_total"] / 1e9
         fa, fu = 100 * ant["indices"]["fcf_divida"], 100 * atu["indices"]["fcf_divida"]
         ea, eu = ant["indices"]["divida_ebitda"], atu["indices"]["divida_ebitda"]
+        # dívida líquida: desconta caixa e títulos de dívida (caixa_total do calcular.py)
+        liq = lambda r: (r["pecas"]["divida_total"] - r["pecas"]["caixa_total"]) / r["pecas"]["ebitda"]  # noqa: E731
+        la, lu = liq(ant), liq(atu)
+        if abs(atu["pecas"]["divida_total"] - atu["pecas"]["caixa_total"]
+               - (hoje_bt[nome]["pecas"]["divida_total"] - hoje_bt[nome]["pecas"]["caixa_total"])) > 1e6:
+            raise RuntimeError("alavancagem %s: a dívida líquida não bate com o indicadores.json" % nome)
         pior = lambda a, b: {"cor": VERMELHO} if b else {}                       # noqa: E731
         nota = NOTAS_MOODYS[nome]
+        # cada medida numa coluna só, "2025 → 2026", para a tabela caber sem rolagem
+        seta = lambda a, b: "%s → %s" % (a, b)                                    # noqa: E731
         linhas.append([dict(t=nome, forte=True), dict(t=nota["atual"], forte=True), dict(t=nota["persp"]),
-                       dict(t="US$ %s bi" % br(da, 0), num=True),
-                       dict(t="US$ %s bi" % br(du, 0), num=True, **pior(da, du > da * 1.25)),
-                       dict(t=br(ea, 1) + "x", num=True), dict(t=br(eu, 1) + "x", num=True, **pior(ea, eu > ea * 1.25)),
-                       dict(t=br(fa, 0) + "%", num=True), dict(t=br(fu, 0) + "%", num=True, **pior(fa, fu < fa * 0.75))])
-        print("  %s %s→%s: dívida %.0f→%.0f, dív/EBITDA %.2f→%.2f, FCF/dív %.0f%%→%.0f%%"
-              % (nome, ant["fim"], atu["fim"], da, du, ea, eu, fa, fu))
+                       dict(t=seta(br(da, 0), br(du, 0)), num=True, **pior(da, du > da * 1.25)),
+                       dict(t=seta(br(ea, 1) + "x", br(eu, 1) + "x"), num=True, **pior(ea, eu > ea * 1.25)),
+                       dict(t=seta(br(la, 1) + "x", br(lu, 1) + "x"), num=True),
+                       dict(t=seta(br(fa, 0) + "%", br(fu, 0) + "%"), num=True, **pior(fa, fu < fa * 0.75))])
+        print("  %s %s→%s: dívida %.0f→%.0f, dív/EBITDA %.2f→%.2f, dív líq/EBITDA %.2f→%.2f (caixa líq. %.0f→%.0f bi), "
+              "FCF/dív %.0f%%→%.0f%%"
+              % (nome, ant["fim"], atu["fim"], da, du, ea, eu, la, lu,
+                 (ant["pecas"]["caixa_total"] - ant["pecas"]["divida_total"]) / 1e9,
+                 (atu["pecas"]["caixa_total"] - atu["pecas"]["divida_total"]) / 1e9, fa, fu))
     return dict(id="ia-alavancagem-evolucao", tipo="tabela",
                 titulo="Nota de crédito da Moody's e alavancagem das big techs: último balanço e um ano antes",
-                subtitulo="Nota da dívida sênior sem garantia; dívida com arrendamentos; dívida/EBITDA e fluxo de caixa "
-                          "livre/dívida dos 12 meses até o balanço de set/2026 (Oracle: ago/2026) e um ano antes; em "
-                          "vermelho, piora de mais de 25%",
+                subtitulo="Nota da dívida sênior sem garantia; dívida com arrendamentos; dívida/EBITDA, dívida líquida "
+                          "(menos caixa e títulos de dívida)/EBITDA e fluxo de caixa livre/dívida dos 12 meses até o balanço "
+                          "de set/2026 (Oracle: ago/2026), contra um ano antes (2025 → 2026); em vermelho, piora de mais de 25%",
                 fonte="Balanços na SEC e FtM",
                 colunas=[dict(rot="Empresa"), dict(rot="Moody's"), dict(rot="Perspectiva"),
-                         dict(rot="Dívida 2025", num=True),
-                         dict(rot="Dívida 2026", num=True), dict(rot="Dív./EBITDA 2025", num=True),
-                         dict(rot="Dív./EBITDA 2026", num=True), dict(rot="FCF/dívida 2025", num=True),
-                         dict(rot="FCF/dívida 2026", num=True)],
+                         dict(rot="Dívida, US$ bi", num=True), dict(rot="Dív./EBITDA", num=True),
+                         dict(rot="Dív. líq./EBITDA", num=True), dict(rot="FCF/dívida", num=True)],
                 linhas=linhas)
 
 
