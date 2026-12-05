@@ -46,10 +46,6 @@ E o lucro está vindo. No 3º trimestre, o do S&P 500 cresceu 32,9%, acima dos 2
 
 ##
 
-Mesmo assim, o mercado vende a IA. Desde 30/09, o lucro esperado do setor de tecnologia para o 4º trimestre subiu 3,7%, e o preço do setor caiu 14,4%; no S&P 500, o lucro esperado para os próximos 12 meses subiu 4,8%, e o preço caiu 3,2%.
-
-##
-
 Com o lucro subindo e o preço caindo, o P/L projetado do S&P 500 caiu para 17,6 em 04/12, pela Yardeni, contra mais de 23 no fim de 2025. A queda já é uma correção, e o múltiplo se aproxima da média desde 1985 (16,0), longe dos quase 25 da bolha de 2000.
 
 ##
@@ -82,8 +78,6 @@ Dentro do grau de investimento, as empresas de IA se descolaram das demais. Pelo
 Seguindo a metodologia da Moody's sobre os balanços da SEC, a alavancagem das big techs piorou bastante, mas as notas quase não mudaram: Alphabet segue Aa2, Meta Aa3 e Amazon A1, todas com perspectiva estável, e só a Oracle está com perspectiva negativa.
 
 Em um ano, a dívida da Alphabet foi de US$ 44 bi para US$ 150 bi, a da Meta, de US$ 52 bi para US$ 116 bi, e a da Amazon, de US$ 153 bi para US$ 295 bi, e o fluxo de caixa livre delas caiu em relação à dívida; a Apple foi na direção contrária.
-
-A alta dos spreads parece ter relação com a concentração de liquidez nas empresas de IA, com grandes IPOs, e no governo. Não parece um estresse generalizado ligado ao ciclo, e sim uma mudança de regime e uma inovação rara, que pode, sim, influenciar o ciclo.
 
 ##
 fonte: bis-ia | BIS, BIS Bulletin sobre o financiamento em moeda estrangeira das empresas de IA (04/12/2026) | https://x.com/BIS_org/status/2128809043468636171
@@ -207,7 +201,7 @@ No início do ano, a proxy estava abaixo da efetiva (−0,10 ponto). Uma diferen
 ##
 fonte: sffed-mpu | Federal Reserve Bank of San Francisco, Market-Based Monetary Policy Uncertainty | https://www.frbsf.org/research-and-insights/data-and-indicators/market-based-monetary-policy-uncertainty/
 
-Condições financeiras mais apertadas, spreads de crédito abrindo e um ciclo de alta de juros esperado se somam em incerteza. A [medida do Fed de San Francisco](fonte:sffed-mpu) aponta nessa direção: a incerteza do mercado sobre o juro curto daqui a 12 meses foi de 0,81 ponto no fim de 2025 para 1,46 em 20/11, o maior nível desde dezembro de 2023 e acima de 93% dos dias desde 1990.
+Condições financeiras mais apertadas e um ciclo de alta de juros esperado se somam em incerteza. A [medida do Fed de San Francisco](fonte:sffed-mpu) aponta nessa direção: a incerteza do mercado sobre o juro curto daqui a 12 meses foi de 0,81 ponto no fim de 2025 para 1,46 em 20/11, o maior nível desde dezembro de 2023 e acima de 93% dos dias desde 1990.
 
 ## Ouro
 fonte: wgc-outubro | World Gold Council, comentário de mercado de outubro de 2026 (05/11/2026) | https://www.gold.org/goldhub/research/gold-market-commentary-october-2026
@@ -247,7 +241,7 @@ No bitcoin, o assunto foi o risco de a computação quântica e a IA quebrarem a
 
 [figura:anthropic-pqc]
 
-O bitcoin caiu de US$ 58,9 mil em 02/12 para US$ 45,2 mil em 04/12. Ficamos com a visão de Gui Gomes (CEO da OranjeBTC) de que há muito alarmismo nas empresas de IA, mas o bitcoin precisa, sim, tratar do tema.
+O bitcoin caiu de US$ 58,9 mil em 02/12 para US$ 45,2 mil em 04/12.
 
 ##
 
