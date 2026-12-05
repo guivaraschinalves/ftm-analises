@@ -272,11 +272,13 @@ Desde o relatório de novembro, dois fatos políticos marcaram os preços: a san
 ## Fiscal
 fonte: trabuco-febraban | Tribuna PR, futuro ministro da Fazenda promete cumprir metas fiscais em 2027 (dezembro de 2026) | https://www.tribunapr.com.br/noticias/economia/futuro-ministro-da-fazenda-promete-cumprir-metas-fiscais-em-2027/
 fonte: orcamento-2027 | Agência Senado, Congresso prevê votar o Orçamento de 2027 até 17 de dezembro (04/11/2026) | https://www12.senado.leg.br/noticias/materias/2026/11/04/congresso-preve-votar-orcamento-de-2027-ate-17-de-dezembro
+fonte: ifi-neutro | IFI, Nota Técnica nº 63, Taxa de Juros Real Neutra no Brasil (dezembro de 2026) | https://www12.senado.leg.br/ifi/pdf/nt63_dez2026.pdf
 
 O pacote sancionado em 24/11 prevê [um ajuste de R$ 45,1 bi a R$ 56,1 bi no resultado de 2027](fonte:pacote-fiscal), pelas contas do governo, com cortes de gastos e de benefícios tributários. No primeiro discurso, no almoço da Febraban em 01/12, Trabuco [prometeu cumprir as metas fiscais de 2027](fonte:trabuco-febraban). O [Orçamento de 2027](fonte:orcamento-2027) deve ser votado até 17/12.
 
-- **Déficit menor em 12 meses:** o setor público consolidado teve déficit primário de 0,40% do PIB nos 12 meses até outubro, contra 1,19% em junho e 0,30% um ano antes.
-- **Superávit só de passagem:** desde meados de 2023, o resultado em 12 meses só ficou positivo em maio e junho de 2025 (0,20% e 0,15% do PIB).
+Com o [juro real neutro estimado pela IFI](fonte:ifi-neutro) em nota técnica de dezembro (mediana de 6,1% ao ano no 3º trimestre) e o crescimento de longo prazo do Focus de 27/11 (2,0% ao ano em 2029 e 2030), a dívida bruta de 83,7% do PIB só se estabiliza com um superávit primário de cerca de 3,4% do PIB. Com o PIB esperado para 2027 (0,9%), seriam 4,3% do PIB.
+
+A conta é dívida × (juro real − crescimento) ÷ (1 + crescimento). Ela usa o juro neutro sem o prêmio que o Tesouro paga sobre a Selic e, por isso, é um piso.
 
 ##
 
@@ -307,7 +309,6 @@ fonte: pmi-servicos | S&P Global, PMI de serviços do Brasil de novembro de 2026
 ## Emprego no Brasil
 
 - **Pior outubro desde 2016:** o Caged registrou saldo de 3,3 mil vagas formais em outubro, contra 85,1 mil um ano antes; em 2016, ainda no Caged antigo, foram −74,7 mil.
-- **Mudança de série:** o Novo Caged, que desde 2020 usa as declarações do eSocial, não é diretamente comparável ao Caged antigo.
 
 ##
 
