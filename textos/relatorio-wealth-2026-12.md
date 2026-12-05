@@ -251,7 +251,7 @@ parte: Brasil
 fonte: pacote-fiscal | Agência Brasil, o pacote fiscal que prevê ajuste de até R$ 56 bilhões (novembro de 2026) | https://agenciabrasil.ebc.com.br/economia/noticia/2026-11/entenda-o-pacote-fiscal-que-preve-ajuste-de-ate-r-56-bilhoes
 fonte: trabuco | Imirante, Luiz Carlos Trabuco confirmado como ministro da Fazenda (26/11/2026) | https://m.imirante.com/noticias/brasil/2026/11/26/ipolitica-luiz-carlos-trabuco-confirmado-como-ministro-fazenda
 
-Desde o relatório de novembro, dois fatos políticos marcaram os preços: a sanção do [pacote fiscal](fonte:pacote-fiscal), em 24/11, e a [confirmação de Luiz Carlos Trabuco](fonte:trabuco), presidente do conselho do Bradesco, como ministro da Fazenda do novo governo, em 26/11. Até lá, o dólar e os juros futuros seguiram subindo; depois, parte da piora pós-eleição foi devolvida.
+Desde o relatório de novembro, dois fatos políticos marcaram os preços: a sanção do [pacote fiscal](fonte:pacote-fiscal), em 24/11, e a [confirmação de Luiz Carlos Trabuco](fonte:trabuco), presidente do conselho do Bradesco, como ministro da Fazenda do novo governo, em 26/11. O dólar e os juros prefixados fizeram pico em 23/11, na véspera da sanção; depois, parte da piora pós-eleição foi devolvida.
 
 - **A maior alta desde o 1º turno:** o Ibovespa subiu 6,07% em 26/11, dia da confirmação de Trabuco, a segunda maior alta diária de 2026 (a maior foi a de 05/10, de 7,70%).
 - **Mínima depois da eleição em 24/11:** 164.090 pontos, 21,5% abaixo do recorde de 09/10 (209.067).
@@ -265,15 +265,15 @@ Desde o relatório de novembro, dois fatos políticos marcaram os preços: a san
 
 ##
 
-- **Juros mais altos até 24/11:** a LTN de janeiro de 2029 pagava 14,95% ao ano, acima dos 14,77% de 06/11.
-- **Queda de 128 pontos-base em quatro pregões:** a mesma LTN foi a 13,66% em 30/11; em 04/12, estava em 13,95%, 82 pontos abaixo de 06/11.
+- **Pico em 23/11, na véspera da sanção:** no Tesouro Direto, o Tesouro Prefixado de 5 anos pagava 15,69% ao ano, contra 15,22% em 06/11, e já caiu para 15,47% em 24/11.
+- **Queda depois do pacote e da Fazenda:** a LTN de janeiro de 2029 foi a 13,66% em 30/11; em 04/12, estava em 13,95%, 82 pontos-base abaixo dos 14,77% de 06/11.
 - **Ainda acima de antes da eleição:** a curva está de 89 a 161 pontos acima de 23/10, e a diferença cresce com o prazo: o prêmio subiu mais nos vencimentos longos.
 
 ## Fiscal
 fonte: trabuco-febraban | Tribuna PR, futuro ministro da Fazenda promete cumprir metas fiscais em 2027 (dezembro de 2026) | https://www.tribunapr.com.br/noticias/economia/futuro-ministro-da-fazenda-promete-cumprir-metas-fiscais-em-2027/
 fonte: orcamento-2027 | Agência Senado, Congresso prevê votar o Orçamento de 2027 até 17 de dezembro (04/11/2026) | https://www12.senado.leg.br/noticias/materias/2026/11/04/congresso-preve-votar-orcamento-de-2027-ate-17-de-dezembro
 
-O pacote sancionado em 24/11 prevê [economia de R$ 45,1 bi a R$ 56,1 bi em 2027](fonte:pacote-fiscal). No primeiro discurso, no almoço da Febraban em 01/12, Trabuco [prometeu cumprir as metas fiscais de 2027](fonte:trabuco-febraban). O [Orçamento de 2027](fonte:orcamento-2027) deve ser votado até 17/12.
+O pacote sancionado em 24/11 prevê [um ajuste de R$ 45,1 bi a R$ 56,1 bi no resultado de 2027](fonte:pacote-fiscal), pelas contas do governo, com cortes de gastos e de benefícios tributários. No primeiro discurso, no almoço da Febraban em 01/12, Trabuco [prometeu cumprir as metas fiscais de 2027](fonte:trabuco-febraban). O [Orçamento de 2027](fonte:orcamento-2027) deve ser votado até 17/12.
 
 - **Déficit menor em 12 meses:** o setor público consolidado teve déficit primário de 0,40% do PIB nos 12 meses até outubro, contra 1,19% em junho e 0,30% um ano antes.
 - **Superávit só de passagem:** desde meados de 2023, o resultado em 12 meses só ficou positivo em maio e junho de 2025 (0,20% e 0,15% do PIB).
@@ -292,10 +292,11 @@ fonte: pib-3t-setores | Canal Rural, PIB recua 0,4% no 3º trimestre, mas agrope
 - **Consumo das famílias:** −0,1%, a segunda queda seguida (−0,2% no 2º trimestre).
 
 ##
+fonte: pmi-servicos | S&P Global, PMI de serviços do Brasil de novembro de 2026 (03/12/2026) | https://www.pmi.spglobal.com/Public/Home/PressRelease/f5589a5e59b84681b352591c5ac9ad8c
 
 - **Indústria no pior nível desde maio de 2020:** o PMI da S&P Global caiu para 43,4 em novembro, contra 44,8 em setembro e 46,1 em outubro.
 - **Serviços no pior desde abril de 2021:** 44,5 em outubro, contra 49,2 em setembro.
-- **Pendente:** o PMI de serviços de novembro não estava publicado no fechamento.
+- **Serviços ainda em contração:** [46,8 em novembro](fonte:pmi-servicos), contra 44,5 em outubro; o composto foi de 44,4 para 45,5.
 
 ##
 
@@ -315,7 +316,7 @@ fonte: pib-3t-setores | Canal Rural, PIB recua 0,4% no 3º trimestre, mas agrope
 
 ## Crédito no Brasil
 
-- **Recorde nas famílias:** a inadimplência acima de 90 dias das pessoas físicas chegou a 6,13% da carteira em outubro, a maior da série, contra 4,99% um ano antes; a do total, a 5,10%, também recorde.
+- **Recorde nas famílias:** a inadimplência acima de 90 dias das pessoas físicas chegou a 6,13% da carteira em outubro, a maior da série iniciada em 2011, contra 4,99% um ano antes; a do total, a 5,10%, também recorde.
 - **Empresas subindo, abaixo do pico:** 3,32%, contra 2,82% um ano antes e o pico de 4,06% em maio de 2017.
 
 ##
@@ -332,7 +333,7 @@ fonte: pib-3t-setores | Canal Rural, PIB recua 0,4% no 3º trimestre, mas agrope
 ## Inflação no Brasil
 
 - **Acima do teto pelo segundo mês:** o IPCA subiu 4,63% em 12 meses em outubro, acima do teto da meta (4,5%) desde setembro.
-- **Pico esperado em fevereiro:** pelo Focus de 27/11, a inflação em 12 meses fecha 2026 em 5,15% e chega a 5,60% em fevereiro de 2027; no Focus de 06/11, eram 5,08% e 5,39%.
+- **Pico esperado em fevereiro:** pela trajetória das projeções mensais do Focus de 27/11, a inflação em 12 meses fecha 2026 em 5,15% e chega a 5,60% em fevereiro de 2027; no Focus de 06/11, eram 5,08% e 5,39%. Na mediana da projeção anual, o IPCA de 2026 está em 5,17%, contra 5,22% em 06/11.
 - **Pendente:** o IPCA de novembro sai depois do Copom.
 
 ##
@@ -353,7 +354,7 @@ O Copom decide a Selic em 09/12, depois do fechamento deste relatório. Pelo Foc
 
 ##
 
-- **Juro real perto de 10%:** a Selic acumulada em 12 meses, descontado o IPCA, deu 9,18% em outubro, abaixo do pico de 10,31% em fevereiro, o maior desde março de 2007.
+- **Juro real acima de 9%:** a Selic acumulada em 12 meses, descontado o IPCA, deu 9,18% em outubro, abaixo do pico de 10,31% em fevereiro, o maior desde abril de 2007.
 - **Contra os EUA:** lá, o juro real ex post da fed funds pelo CPI estava em 0,09% em setembro.
 
 ## Setor externo

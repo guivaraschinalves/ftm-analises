@@ -124,6 +124,13 @@ def graficos_mercado():
 
 # ================================================================ PMI da S&P Global
 
+# Serviços de novembro, que ainda não está no pmi-historico.csv do lps-ftm (em 05/12/2026 o mês só tem a
+# indústria). Comunicado oficial da S&P Global de 03/12/2026 (Brazil Services PMI, 13h UTC): 46,8, contra
+# 44,5 em outubro; composto 45,5, contra 44,4. Trocar a cada mês: sai daqui quando o CSV tiver o dado.
+PMI_SERVICOS_COMPLEMENTO = {"2026-11": 46.8}
+PMI_SERVICOS_FONTE = "https://www.pmi.spglobal.com/Public/Home/PressRelease/f5589a5e59b84681b352591c5ac9ad8c"
+
+
 def grafico_pmi():
     txt = subprocess.run(["git", "-C", os.path.join(PROJETOS, "lps-ftm"), "show",
                           "origin/main:scripts/ftm-dados/dados/pmi-historico.csv"],
@@ -135,6 +142,16 @@ def grafico_pmi():
             ind[m] = float(i)
         if s:
             serv[m] = float(s)
+    for m, v in PMI_SERVICOS_COMPLEMENTO.items():
+        if m in serv:
+            if abs(serv[m] - v) > 0.05:
+                raise RuntimeError("PMI de serviços %s: CSV %.1f, complemento %.1f" % (m, serv[m], v))
+            print("  PMI de serviços %s já está no CSV: o complemento pode sair" % m)
+        else:
+            serv[m] = v
+            print("  PMI de serviços %s = %.1f pelo complemento (S&P Global, %s)" % (m, v, PMI_SERVICOS_FONTE))
+    if serv.get("2026-10") is None or abs(serv["2026-10"] - 44.5) > 0.05:
+        raise RuntimeError("PMI de serviços de outubro no CSV não bate com o comunicado (44,5)")
     ini = "2019-01"
     print("  PMI: indústria %s em %s; serviços %s em %s" % (ind[max(ind)], max(ind), serv[max(serv)], max(serv)))
     return dict(id="br-pmi-sp", titulo="PMI da indústria e dos serviços (S&P Global)",
