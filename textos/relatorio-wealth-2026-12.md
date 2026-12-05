@@ -247,4 +247,3 @@ O bitcoin caiu de US$ 58,9 mil em 02/12 para US$ 45,2 mil em 04/12.
 
 O indicador aponta bom momento de compra. O MVRV, o valor de mercado dividido pelo valor realizado (cada moeda pelo preço da última vez que se moveu), caiu para 0,87 em 04/12, abaixo de 1, nível que historicamente marcou fundos (embora possa permanecer abaixo de 1 por meses em mercados de baixa).
 
-Para quem quer aumentar a exposição, o melhor é comprar aos poucos, sem colocar muito de uma vez.
