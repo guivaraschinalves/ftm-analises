@@ -38,8 +38,6 @@ Desde a mínima de 20/11 até 03/12, a ordem se inverteu: semicondutores subiram
 
 O mercado de ações dos EUA aposta em um forte descolamento dos lucros frente à atividade. O lucro projetado pelos analistas para o S&P 500 cresce 37,8% em 12 meses (novembro), enquanto o PIB real cresce 2,3% em 12 meses (3º trimestre); desde 1985, ritmos assim só apareceram na saída de recessões, em 2010 e 2021.
 
-Em dezembro de 2025, os analistas esperavam alta de 15% no lucro do S&P 500 em 2026; hoje esperam 34,4%, e mais 16,5% em 2027, segundo a FactSet.
-
 ##
 
 E o lucro está vindo. No 3º trimestre, o do S&P 500 cresceu 32,9%, acima dos 29,1% esperados no início da temporada, e o do setor de tecnologia 72,7%, contra 63,8%. A exceção foram as Magnificent 7, que cresceram 27,0%, abaixo dos 33,6% esperados.
