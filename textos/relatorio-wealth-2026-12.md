@@ -7,18 +7,18 @@ parte: EUA
 fonte: chase-novembro | Chase, resumo do mercado de ações de novembro de 2026 (04/12/2026) | https://www.chase.com/personal/investments/learning-and-insights/article/november-2026-stock-market-recap
 fonte: cnbc-correcao | CNBC, as cinco forças por trás da correção do S&P 500 (20/11/2026) | https://www.cnbc.com/2026/11/20/sp-500-correction-market-sell-off.html
 
-Em 04/12, o S&P 500 estava 6,7% abaixo do recorde de 06/10, e o Nasdaq 100, 13,9%.
+Em 04/12, o S&P 500 estava 6,7% abaixo do recorde de 06/10 (no gráfico abaixo, a série vai até 03/12, em −5,3%), e o Nasdaq 100, 13,9%.
 
 **Por que o S&P 500 e o Nasdaq caíram?**
 
-- **Midterms:** com os democratas no Congresso, o mercado passou a temer [regras mais duras para a IA e vetos a data centers](fonte:chase-novembro) em alguns distritos. A queda foi sustentada: em 05/11, o S&P 500 caiu 4,4% e o Nasdaq 5,5%.
+- **Midterms:** com a vitória democrata no Congresso e aprovações locais de moratórias e vetos a data centers, o mercado passou a temer [regras mais duras para a IA](fonte:chase-novembro). Em 05/11, o S&P 500 caiu 4,4% e o Nasdaq 5,5%, antes de oscilar e voltar a cair na semana de 20/11.
 - **Nvidia:** a [reportagem sobre a SEC e a contabilidade da empresa](fonte:cnbc-correcao), em 20/11, derrubou a ação 14% e o S&P 500 3,7%, no meio do escândalo que tirou Jensen Huang do comando por 11 dias.
-- **Mercado de crédito:** o crédito deu o sinal antes da bolsa. O spread do grau de investimento subiu de 0,73 para 0,84 ponto entre junho e setembro, com o VIX parado, e o dos títulos CCC foi de 8,85 para 13,46 pontos desde o fim de 2025; no fim de outubro, as ações passaram a seguir.
+- **Mercado de crédito:** o crédito deu o sinal antes da bolsa. O spread do grau de investimento subiu de 0,73 para 0,84 ponto entre junho e setembro, com o VIX parado, e o dos títulos CCC foi de 8,85 para 13,50 pontos (até 03/12) desde o fim de 2025; no fim de outubro, as ações passaram a seguir.
 - **Fed:** com a economia forte e a inflação acima da meta há 68 meses, o mercado passou a precificar um ciclo de alta de juros, com a meta entre 4,50% e 4,75% em março, contra 3,75% a 4,00% hoje, e o Treasury de 10 anos acima de 5%.
 
 ##
 
-A Nvidia chegou a valer US$ 5,64 tri na semana de 28/09, a maior das quatro. Na semana de 23/11, valia US$ 3,63 tri, atrás da Apple (US$ 5,21 tri) e da Microsoft (US$ 3,66 tri); em 04/12, US$ 3,35 tri, mais de US$ 2 tri abaixo do pico.
+A Nvidia chegou a valer US$ 5,64 tri na semana de 28/09, a maior das quatro. Na semana de 23/11 (última semana completa no gráfico), valia US$ 3,63 tri, atrás da Apple (US$ 5,21 tri) e da Microsoft (US$ 3,66 tri); em 04/12, caiu a US$ 3,35 tri, mais de US$ 2 tri abaixo do pico e atrás também da Alphabet (US$ 3,51 tri).
 
 ##
 
@@ -30,13 +30,13 @@ O mercado precifica a meta dos fed funds entre 4,50% e 4,75% em março de 2027 (
 
 ## Lucros e valuation
 
-Desde o pico, a queda ficou concentrada em tecnologia: os chips de IA caíram 26,2%, os semicondutores 24,3% e o setor de tecnologia 16,8%. Os setores defensivos subiram: consumo básico 9,3%, saúde 8,4% e utilidades 7,7%.
+Desde o pico até 03/12, a queda ficou concentrada em tecnologia: os chips de IA caíram 26,2%, os semicondutores 24,3% e o setor de tecnologia 16,8%. Os setores defensivos subiram: consumo básico 9,3%, saúde 8,4% e utilidades 7,7%.
 
-Desde a mínima de 20/11, a ordem se inverteu: semicondutores subiram 19,0% e tecnologia 10,2%, contra 1,1% do consumo básico.
+Desde a mínima de 20/11 até 03/12, a ordem se inverteu: semicondutores subiram 19,0% e tecnologia 10,2%, contra 1,1% do consumo básico.
 
 ##
 
-O mercado de ações dos EUA é uma aposta num crescimento de lucro sem precedentes. O lucro projetado pelos analistas para o S&P 500 cresce 37,8% em 12 meses (novembro), enquanto o PIB real cresce 2,3% (3º trimestre); desde 1985, ritmos assim só apareceram na saída de recessões, em 2010 e 2021.
+O mercado de ações dos EUA aposta em um forte descolamento dos lucros frente à atividade. O lucro projetado pelos analistas para o S&P 500 cresce 37,8% em 12 meses (novembro), enquanto o PIB real cresce 2,3% em 12 meses (3º trimestre); desde 1985, ritmos assim só apareceram na saída de recessões, em 2010 e 2021.
 
 Em dezembro de 2025, os analistas esperavam alta de 15% no lucro do S&P 500 em 2026; hoje esperam 34,4%, e mais 16,5% em 2027, segundo a FactSet.
 
@@ -56,12 +56,6 @@ Com o lucro subindo e o preço caindo, o P/L projetado do S&P 500 caiu para 17,6
 
 Pelo CAPE de Shiller, que usa a média de 10 anos do lucro descontada a inflação, a bolsa segue cara: 38,3 em dezembro, contra a média histórica de 17,8 e o pico de 44,2 em 1999.
 
-##
-
-Também vimos uma onda de emissão de ações que só encontra paralelo na bolha das empresas de internet, em 2000. A emissão bruta chegou a 2,19% do M2 no 2º trimestre (US$ 502 bi), perto do pico de 2,91% do 1º trimestre de 2000, puxada por IPOs trilionários como o da SpaceX; o da Anthropic, em novembro, ainda não entrou no dado.
-
-É liquidez se concentrando nas empresas de IA, um ponto que volta no mercado de crédito.
-
 ## Mercado de crédito
 
 No mercado de crédito, o descolamento e a volta aparecem na correlação entre o VIX e o spread do grau de investimento. Entre junho e setembro, ela foi negativa no nível (−0,30), com o spread subindo e o VIX parado.
@@ -70,34 +64,34 @@ Desde outubro, a correlação no nível voltou a 0,81, e a das variações diár
 
 ##
 
-O estresse começou nos títulos de pior qualidade. A diferença entre o spread dos CCC e o dos BB foi de 7,16 pontos no fim de 2025 para 11,46 em 04/12: o dos CCC foi de 8,85 para 13,46, e o dos BB, de 1,69 para 2,04.
+O estresse começou nos títulos de pior qualidade. A diferença entre o spread dos CCC e o dos BB foi de 7,16 pontos no fim de 2025 para 11,46 em 03/12: o dos CCC foi de 8,85 para 13,50, e o dos BB, de 1,69 para 2,04.
 
 ##
 fonte: sp-default | S&P Global, estudo de default e transição de rating dos EUA de 2019 (média de 1981 a 2019) | https://www.spglobal.com/ratings/en/research/articles/200617-default-transition-and-recovery-2019-annual-u-s-corporate-default-and-rating-transition-study-11498915
 fonte: moodys-default | First Trust, taxa de default do grau especulativo nos EUA pela Moody's (28/10/2026) | https://www.ftportfolios.com/Blogs/InvestBlog/2026/10/28/factoid---wednesday,-october-28,-2026
 
-Pelo spread, o mercado embute um default de 22% ao ano nos títulos CCC, contra 15% no fim de 2025, perto da [média histórica de 26% ao ano](fonte:sp-default) dessa classe nos EUA. No high yield como um todo, o spread embute 5,8% ao ano, e a [taxa de default realizada foi de 5,2%](fonte:moodys-default) em 12 meses até setembro.
+Pelo spread, o mercado embute um default de 22,5% ao ano nos títulos CCC, contra 14,8% no fim de 2025, perto da [média histórica de 26% ao ano](fonte:sp-default) dessa classe nos EUA. No high yield como um todo, o spread embute 5,8% ao ano, e a [taxa de default realizada foi de 5,2%](fonte:moodys-default) em 12 meses até setembro.
 
 ##
 fonte: gmo-ia | Global Markets Investor, spreads das empresas de IA com dados do Goldman Sachs e da iBoxx (12/11/2026) | https://x.com/GlobalMktObserv/status/2120973789416628252
 
-Dentro do grau de investimento, as empresas de IA se descolaram das demais. Pelo [gráfico do Goldman Sachs](fonte:gmo-ia), o spread delas foi a cerca de 140 pontos-base em novembro, o maior em pelo menos dois anos e uns 40 pontos acima das outras empresas; no high yield, a diferença chega a uns 200 pontos.
+Dentro do grau de investimento, as empresas de IA se descolaram das demais. Pelo [gráfico do Goldman Sachs](fonte:gmo-ia), o spread delas foi a cerca de 140 pontos-base em novembro (o maior da série desde janeiro de 2025 e uns 40 pontos acima das outras empresas), e, segundo o banco, no high yield a diferença chega a uns 200 pontos.
 
 ##
 
-Pela metodologia da Moody's, os balanços das big techs pioraram bastante, mas as notas quase não mudaram: Alphabet segue Aa2, Meta Aa3 e Amazon A1, todas com perspectiva estável, e só a Oracle está com perspectiva negativa.
+Seguindo a metodologia da Moody's sobre os balanços da SEC, a alavancagem das big techs piorou bastante, mas as notas quase não mudaram: Alphabet segue Aa2, Meta Aa3 e Amazon A1, todas com perspectiva estável, e só a Oracle está com perspectiva negativa.
 
 Em um ano, a dívida da Alphabet foi de US$ 44 bi para US$ 150 bi, a da Meta, de US$ 52 bi para US$ 116 bi, e a da Amazon, de US$ 153 bi para US$ 295 bi, e o fluxo de caixa livre delas caiu em relação à dívida; a Apple foi na direção contrária.
 
-A alta dos spreads parece ter relação com a concentração de liquidez nas empresas de IA, com IPOs trilionários, e no governo. Não parece um estresse generalizado ligado ao ciclo, e sim uma mudança de regime e uma inovação rara, que pode, sim, influenciar o ciclo.
+A alta dos spreads parece ter relação com a concentração de liquidez nas empresas de IA, com grandes IPOs, e no governo. Não parece um estresse generalizado ligado ao ciclo, e sim uma mudança de regime e uma inovação rara, que pode, sim, influenciar o ciclo.
 
 ##
 fonte: bis-ia | BIS, BIS Bulletin sobre o financiamento em moeda estrangeira das empresas de IA (04/12/2026) | https://x.com/BIS_org/status/2128809043468636171
 fonte: bce-yankees | BCE, blog sobre a emissão em euro das empresas de tecnologia americanas (31/08/2026) | https://ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260831~dac6a37e73.en.html
 
-As empresas de IA também estão emitindo muito fora dos EUA. Pelo [BIS](fonte:bis-ia), as maiores recorrem a vários mercados de títulos, e as menores, a empréstimos em dólar. Segundo o [BCE](fonte:bce-yankees), as hyperscalers vão ao euro para baixar o custo, diversificar as fontes e a base de investidores e casar a dívida com gastos em outras moedas.
+As empresas de IA também estão diversificando o financiamento fora de sua moeda doméstica. Pelo [BIS](fonte:bis-ia), as maiores recorrem a vários mercados de títulos, e as menores, a empréstimos em dólar. Segundo o [BCE](fonte:bce-yankees), as hyperscalers vão ao euro para baixar o custo, diversificar as fontes e a base de investidores e casar a dívida com gastos em outras moedas.
 
-No gráfico, as emissões de títulos em moeda estrangeira foram de menos de US$ 20 bi no 1º semestre de 2025 para mais de US$ 80 bi no de 2026, a maior parte em euro; os empréstimos, quase todos em dólar, chegaram perto de US$ 20 bi.
+No gráfico, as emissões de títulos em moeda estrangeira para o emissor foram de menos de US$ 20 bi no 1º semestre de 2025 para mais de US$ 80 bi no de 2026, com o euro como maior fatia (~41%); os empréstimos, quase todos em dólar, chegaram perto de US$ 20 bi.
 
 ##
 
@@ -113,7 +107,7 @@ Desde a reunião do Fed de 28/10, o de 2 anos subiu mais 19 pontos-base, enquant
 
 ##
 
-O mercado não está restritivo a ponto de pedir cortes, e a assimetria dos juros é de alta: o juro real básico ex post está praticamente zerado, com a fed funds efetiva em 3,88% em outubro e o PCE em 3,84% em 12 meses. Mesmo vendo choques de oferta, o Fed não quer deixar as expectativas piorarem: quanto piores elas ficam, mais difícil trazer a inflação de volta à meta.
+A política monetária não está restritiva a ponto de pedir cortes, e a assimetria dos juros é de alta: o juro real básico ex post está praticamente zerado, com a fed funds efetiva em 3,88% em outubro e o PCE em 3,84% em 12 meses. Mesmo vendo choques de oferta, o Fed não quer deixar as expectativas piorarem: quanto piores elas ficam, mais difícil trazer a inflação de volta à meta.
 
 E a inflação do PCE está acima de 2% há 68 meses seguidos, desde março de 2021. Desde 1960, só duas sequências foram mais longas: 1966 a 1986 e 1987 a 1993.
 
@@ -121,11 +115,11 @@ E a inflação do PCE está acima de 2% há 68 meses seguidos, desde março de 2
 
 A ata do Fed mostrou um comitê mais duro do que o esperado. Quase todos os participantes veem novas altas como provavelmente apropriadas, e dois admitem uma alta de mais de 0,25 ponto em dezembro se a inflação vier ruim.
 
-Quem votou pela alta aceitaria a manutenção desde que o mercado entendesse que novas altas eram prováveis, ou seja, uma sinalização (forward guidance) de alta.
+Quem preferia subir os juros aceitaria a manutenção desde que o mercado entendesse que novas altas eram prováveis, ou seja, uma sinalização (forward guidance) de alta.
 
 ## Atividade
 
-A economia segue forte. O PMI de serviços subiu para 55,8 em novembro, o maior desde novembro de 2022, e o da manufatura ficou em 55,4, perto do maior em quatro anos. Na manufatura, quem puxou foram as novas encomendas (56,9); a produção desacelerou, de 59,0 para 54,8.
+A economia segue forte. O PMI de serviços subiu para 55,8 em novembro (perto das máximas de fevereiro de 2026, em 56,1, e de outubro de 2024, em 56,0), e o da manufatura ficou em 55,4, perto do maior em quatro anos. Na manufatura, quem puxou foram as novas encomendas (56,9); a produção desacelerou, de 59,0 para 54,8.
 
 ##
 
@@ -137,7 +131,7 @@ O PIB cresceu 4,3% anualizado no 3º trimestre, na segunda estimativa (era 3,4%)
 
 ##
 
-O boom de investimento em IA parece estar sendo neutralizado pela alta das importações: as exportações líquidas tiraram 3,2 pontos do PIB no trimestre. Pela conta do econvitals, de 1,4 ponto do PIB de investimento a mais com a IA, 1,1 ponto é importado; no boom imobiliário, era 0,2 de 2,0.
+O boom de investimento em IA vaza para fora pela alta das importações: as exportações líquidas tiraram 3,2 pontos do crescimento anualizado do PIB no 3º trimestre. No acumulado de 2023 a 2026, pela conta do econvitals, de 1,4 ponto do PIB de investimento a mais com a IA, 1,1 ponto é importado; no boom imobiliário, era 0,2 de 2,0.
 
 ##
 
@@ -147,11 +141,11 @@ Vemos isso nas contas externas da Coreia, que exporta chips de memória da SK Hy
 
 E nas de Taiwan, que exporta os chips e semicondutores da TSMC: o superávit em conta corrente em 4 trimestres chegou a US$ 259 bi no 3º tri de 2026, contra US$ 149 bi um ano antes.
 
-Como disse Jensen Huang no Congresso, é tão verdade que vale a pena para os outros países fabricar o que os EUA precisam quanto que vale a pena para os EUA que o mundo construa sua economia em torno deles. Ainda assim, isso aumenta a dependência externa e deixa fora dos EUA os empregos da manufatura.
+Como argumentou Jensen Huang no Congresso, é vantajoso para os EUA que o mundo construa sua infraestrutura de IA sobre tecnologia americana. Ainda assim, a fabricação concentrada na Ásia aumenta a dependência externa e deixa fora dos EUA parte dos empregos da manufatura.
 
 ## Inflação
 
-A inflação segue muito alta para os padrões dos EUA, com grande diferença entre o cheio e o núcleo. O CPI subiu 4,02% em 12 meses em outubro, e o núcleo, sem alimentos e energia, 2,81%: a diferença, de 1,2 ponto, vem sobretudo do petróleo.
+A inflação segue muito alta para os padrões dos EUA, com grande diferença entre o cheio e o núcleo. O CPI subiu 4,02% em 12 meses em outubro, e o núcleo, sem alimentos e energia, 2,81%: a diferença, de 1,2 ponto, vem sobretudo do petróleo (com outubro de 2025 estimado, pois o BLS não publicou o índice daquele mês).
 
 ##
 
@@ -159,7 +153,7 @@ No PCE, a medida que o Fed persegue, a inflação foi de 3,84% em 12 meses em ou
 
 ##
 
-No mercado, a credibilidade de longo prazo do Fed parece intacta: o 5y5y, a inflação implícita nos títulos do Tesouro para os 5 anos que começam daqui a 5, estava em 2,10% em 04/12.
+No mercado, a credibilidade de longo prazo do Fed parece intacta: o 5y5y, a inflação implícita nos títulos do Tesouro para os 5 anos que começam daqui a 5, fechou em 2,10% em 04/12 (média de 2,16% em novembro no gráfico).
 
 Mas o Fed acompanha de perto as expectativas, e as medidas do Fed de Cleveland estão subindo, inclusive as longas, o que não é bom: a de 10 anos foi de 2,44% em julho para 2,74% em outubro e 2,67% em novembro.
 
@@ -223,7 +217,7 @@ O [World Gold Council](fonte:wgc-outubro) atribuiu a queda do ouro à rotação 
 ##
 fonte: wgc-3t | World Gold Council, Gold Demand Trends do 3º trimestre de 2026 (03/11/2026) | https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-q3-2026
 
-Boa parte da venda de outubro veio de derivativos: as posições líquidas dos gestores na Comex caíram US$ 7 bi (53 toneladas), [segundo o World Gold Council](fonte:wgc-outubro), enquanto os ETFs de ouro receberam US$ 3 bi (19 toneladas). A demanda oficial também segue firme: os bancos centrais compraram 321 toneladas no 3º trimestre, 42% mais que um ano antes, e os ETFs chegaram ao recorde de 4.256 toneladas, [segundo o relatório de demanda](fonte:wgc-3t).
+Boa parte da venda de outubro veio de derivativos: as posições líquidas dos gestores na Comex caíram US$ 7 bi (53 toneladas), [segundo o World Gold Council](fonte:wgc-outubro), enquanto os ETFs de ouro receberam US$ 3 bi (19 toneladas). A demanda oficial também segue firme: os bancos centrais compraram 321 toneladas no 3º trimestre, 42% mais que um ano antes, e os ETFs chegaram ao recorde de 4.256 toneladas, [segundo o relatório de demanda](fonte:wgc-3t) (o gráfico abaixo vai até o 2º trimestre).
 
 ##
 fonte: wgc-piso | World Gold Council, Gold Market Commentary de outubro de 2026, "Where floor art thou" (05/11/2026) | https://www.gold.org/goldhub/research/gold-market-commentary-october-2026
@@ -253,10 +247,10 @@ No bitcoin, o assunto foi o risco de a computação quântica e a IA quebrarem a
 
 [figura:anthropic-pqc]
 
-O bitcoin caiu de US$ 58,9 mil em 02/12 para US$ 45,2 mil em 04/12. Ficamos com a visão de Gui Gomes de que há muito alarmismo nas empresas de IA, mas o bitcoin precisa, sim, tratar do tema.
+O bitcoin caiu de US$ 58,9 mil em 02/12 para US$ 45,2 mil em 04/12. Ficamos com a visão de Gui Gomes (CEO da OranjeBTC) de que há muito alarmismo nas empresas de IA, mas o bitcoin precisa, sim, tratar do tema.
 
 ##
 
-Os indicadores apontam bom momento de compra. O MVRV, o valor de mercado dividido pelo valor realizado (cada moeda pelo preço da última vez que se moveu), caiu para 0,87 em 04/12, abaixo de 1, nível que historicamente marcou fundos.
+O indicador aponta bom momento de compra. O MVRV, o valor de mercado dividido pelo valor realizado (cada moeda pelo preço da última vez que se moveu), caiu para 0,87 em 04/12, abaixo de 1, nível que historicamente marcou fundos (embora possa permanecer abaixo de 1 por meses em mercados de baixa).
 
 Para quem quer aumentar a exposição, o melhor é comprar aos poucos, sem colocar muito de uma vez.

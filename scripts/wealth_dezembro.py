@@ -1699,10 +1699,8 @@ SECOES = [
     ("Lucros e valuation", "acoes-setores", None),
     ("", "sp500-lucro-esperado", None),
     ("", "sp500-lucro-3t", None),
-    ("", "tec-lucro-preco", None),
     ("", "sp500-pl", None),
     ("", "sp500-cape", None),
-    ("", "emissao-acoes-m2", None),
     ("Mercado de crédito", "vix-ig-animado", None),
     ("", "spreads-hy-rating", None),
     ("", "default-implicito", None),
@@ -1937,7 +1935,7 @@ def main():
     ouro = ouro_diario()
     for f in (tabela_calendario, grafico_ata, tabela_fedwatch, grafico_prob_dezembro, grafico_tres_booms, grafico_inflacao_implicita,
               grafico_curva, grafico_spread_ig, tabela_notas_ia, tabela_alavancagem_evolucao, grafico_cape, mm.grafico_pl_sp500,
-              grafico_lucro_esperado, grafico_lucro_3t, grafico_emissao_acoes, grafico_queda_acoes, grafico_nvidia,
+              grafico_lucro_esperado, grafico_lucro_3t, grafico_queda_acoes, grafico_nvidia,
               grafico_volatilidade, grafico_vix, grafico_brent, grafico_ormuz):
         x = f()
         g[x["id"]] = x
