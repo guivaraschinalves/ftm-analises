@@ -673,11 +673,11 @@ def tabela_alavancagem_evolucao():
                           "livre/dívida dos 12 meses até o balanço de set/2026 (Oracle: ago/2026) e um ano antes; em "
                           "vermelho, piora de mais de 25%",
                 fonte="Balanços na SEC e FtM",
-                colunas=[dict(rot="Empresa"), dict(rot="Nota Moody's"), dict(rot="Perspectiva"),
-                         dict(rot="Dívida antes", num=True),
-                         dict(rot="Dívida agora", num=True), dict(rot="Dív./EBITDA antes", num=True),
-                         dict(rot="Dív./EBITDA agora", num=True), dict(rot="FCF/dívida antes", num=True),
-                         dict(rot="FCF/dívida agora", num=True)],
+                colunas=[dict(rot="Empresa"), dict(rot="Moody's"), dict(rot="Perspectiva"),
+                         dict(rot="Dívida 2025", num=True),
+                         dict(rot="Dívida 2026", num=True), dict(rot="Dív./EBITDA 2025", num=True),
+                         dict(rot="Dív./EBITDA 2026", num=True), dict(rot="FCF/dívida 2025", num=True),
+                         dict(rot="FCF/dívida 2026", num=True)],
                 linhas=linhas)
 
 
