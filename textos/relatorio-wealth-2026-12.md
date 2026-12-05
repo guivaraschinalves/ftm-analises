@@ -209,54 +209,42 @@ Essa facilidade de trocar de emprego é a marca do mercado de trabalho americano
 A taxa de desemprego segue estável: 4,0% em novembro, com participação de 61,8%. O equilíbrio de pouca contratação e pouca demissão pode ser efeito da IA, mas é difícil medir a produtividade no curto prazo.
 
 ## Ouro
-
-O ouro está em baixa: US$ 3.783 por onça em 04/12, 28,9% abaixo do recorde de 29/01. Isso mesmo com os bancos centrais comprando e os ETFs de ouro recebendo recursos, como mostra o gráfico seguinte.
-
-##
-
-fonte: wgc-3t | World Gold Council, Gold Demand Trends do 3º trimestre de 2026 (03/11/2026) | https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-q3-2026
 fonte: wgc-outubro | World Gold Council, comentário de mercado de outubro de 2026 (05/11/2026) | https://www.gold.org/goldhub/research/gold-market-commentary-october-2026
 
-Do recorde de 29/01 a 30/09, o ouro caiu 21,3%, com o juro real de 10 anos subindo 104 pontos-base, o Treasury de 2 anos 135 e o dólar (DXY) 5,4%. É a relação clássica: juro real e dólar em alta pesam sobre o ouro.
+O [World Gold Council](fonte:wgc-outubro) atribuiu a queda do ouro à rotação de ativos, à redução de posições e à reprecificação dos juros do Fed. De 30/10 a 20/11, o ouro caiu 9,8% junto com o S&P 500 (−8,8%), e desde então subiu 7,3%, também junto com as ações (+7,2%), até 03/12.
 
-Desde outubro, ela deixou de valer. Em outubro, o ouro caiu 6,9% com o juro real recuando 33 pontos-base, o que o [World Gold Council](fonte:wgc-outubro) atribuiu à rotação de ativos, à redução de posições e à reprecificação dos juros do Fed. De 30/10 a 20/11, caiu 9,8% junto com o S&P 500 (−8,8%), e desde então subiu 4,7%, também junto com as ações (+7,1%).
+##
+fonte: wgc-3t | World Gold Council, Gold Demand Trends do 3º trimestre de 2026 (03/11/2026) | https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-q3-2026
 
 Boa parte da venda de outubro veio de derivativos: as posições líquidas dos gestores na Comex caíram US$ 7 bi (53 toneladas), [segundo o World Gold Council](fonte:wgc-outubro), enquanto os ETFs de ouro receberam US$ 3 bi (19 toneladas). A demanda oficial também segue firme: os bancos centrais compraram 321 toneladas no 3º trimestre, 42% mais que um ano antes, e os ETFs chegaram ao recorde de 4.256 toneladas, [segundo o relatório de demanda](fonte:wgc-3t).
 
 ##
-
 fonte: wgc-piso | World Gold Council, Gold Market Commentary de outubro de 2026, "Where floor art thou" (05/11/2026) | https://www.gold.org/goldhub/research/gold-market-commentary-october-2026
 
-Para o [World Gold Council](fonte:wgc-piso), o ouro entrou em 28/10 no que costuma ser um extremo técnico de baixa: 10% abaixo da média de 200 dias. A queda se aprofundou em novembro, até 20,9% abaixo da média em 20/11; hoje a distância é de 14,1%.
-
-O WGC também apontava um suporte em US$ 3.857 por onça, a retração de 38,2% (Fibonacci) da alta desde 2015. Ele foi rompido em novembro, e o ouro segue abaixo dele (US$ 3.771 em 03/12).
+Para o [World Gold Council](fonte:wgc-piso), o ouro entrou em 28/10 no que costuma ser um extremo técnico de baixa: 10% abaixo da média de 200 dias. A queda se aprofundou em novembro, até 20,9% abaixo da média em 20/11; em 04/12, a distância era de 13,7%.
 
 ##
 
-O WGC procurou o que havia em comum quando o ouro se recuperou dentro de tendências de baixa desde 2005 e chegou a três condições: ouro muito abaixo da média de 200 dias, dólar forte em relação às últimas 52 semanas e posição especulativa em futuros muito baixa. Em 28/10, as duas primeiras estavam presentes; faltava a limpeza do posicionamento.
+O WGC procurou o que havia em comum quando o ouro se recuperou dentro de tendências de baixa desde 2005 e chegou a três condições:
 
-Replicando o critério com dados até o início de dezembro, o quadro é o mesmo. O posicionamento chegou perto do limite em 17/11 (−1,37 desvio, contra −1,38), mas voltou a subir na semana seguinte.
+- **Ouro muito abaixo da média de 200 dias;**
+- **Dólar forte** em relação às últimas 52 semanas;
+- **Posição especulativa em futuros muito baixa.**
+
+Em 28/10, as duas primeiras estavam presentes; faltava a limpeza do posicionamento.
 
 ##
 
 Desde 2005, com as três condições juntas o ouro subiu nos três meses seguintes em todos os cinco casos, com mediana de 9,8%; com pelo menos duas, subiu em 90% dos casos. A amostra é pequena, e o próprio WGC diz que o critério não é regra de operação e só vale para três meses.
 
-##
-
-Para o WGC, o paralelo com 2011, quando começou uma queda de vários anos, não se sustenta. Hoje o juro real está em 2,6% (0,1% em 2011) e tem espaço para cair, o dólar está caro, os spreads de crédito estão apertados, a inflação esperada sobe e os bancos centrais compram cerca de 800 toneladas por ano, contra 500.
-
-##
-fonte: joshi | Dhaval Joshi, post no X sobre o valor do ouro contra os ativos financeiros (20/11/2026) | https://x.com/DhavalVJoshi/status/2123739651135426811
-
-Há quem veja mais espaço para cair. O estrategista [Dhaval Joshi](fonte:joshi) mede o valor de mercado do ouro como proporção do valor de ações, títulos e caixa: por essa conta, o ouro ainda está 30% acima da média histórica e só fica atraente para o longo prazo perto de US$ 3.000 por onça.
-
-O ouro é sempre um bom ativo para ter um pouco no longo prazo, mas talvez este não seja o momento de aumentar a exposição.
-
 ## Bitcoin
 fonte: pqc | Anthropic, comunicado conjunto sobre a transição para a criptografia pós-quântica (03/12/2026) | https://x.com/AnthropicAI/status/2128328091781226844
+figura: anthropic-pqc | assets/wealth-dez/anthropic-pqc.png | Comunicado conjunto de Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI e Oracle sobre a transição para a criptografia pós-quântica (03/12/2026). | Anthropic, no X | https://x.com/AnthropicAI/status/2128328091781226844
 fonte: chamath-btc | CEOWORLD, ensaio de Chamath Palihapitiya sobre IA e bitcoin (29/11/2026) | https://ceoworld.biz/2026/11/29/billionaire-chamath-palihapitiya-asks-whether-ai-will-break-bitcoins-cryptography/
 
 No bitcoin, o assunto foi o risco de a computação quântica e a IA quebrarem a criptografia dele. Em 27/11, [Chamath Palihapitiya](fonte:chamath-btc) escreveu que a IA pode acelerar essa quebra, e em 03/12 Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI e Oracle [assinaram um comunicado](fonte:pqc) pedindo a migração rápida para os padrões de criptografia pós-quântica do NIST.
+
+[figura:anthropic-pqc]
 
 O bitcoin caiu de US$ 58,9 mil em 02/12 para US$ 45,2 mil em 04/12. Ficamos com a visão de Gui Gomes de que há muito alarmismo nas empresas de IA, mas o bitcoin precisa, sim, tratar do tema.
 

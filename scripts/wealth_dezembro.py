@@ -924,6 +924,36 @@ def grafico_juro_real_dolar(ouro):
 
 # ================================================================ 7. ouro
 
+def grafico_ouro_preco(ouro):
+    o = desde(ouro, "2025-01-01")
+    pico = max(o, key=o.get)
+    print("  ouro (preço) %s: US$ %.0f; pico US$ %.0f em %s" % (max(o), o[max(o)], o[pico], pico))
+    return dict(id="ouro-preco", titulo="Preço do ouro", subtitulo="US$ por onça, fechamento diário (futuro do Comex)",
+                unidade="usd", diario=True, buracoMax=6, eixo={"zero": False},
+                fonte="Comex (via Yahoo Finance, conferido com o Banco Mundial)",
+                eventos=[dict(em="2026-01-29", rot="Recorde"), dict(em="2026-10-30", rot="30/10"),
+                         dict(em="2026-11-20", rot="20/11")],
+                series=[serie("Ouro", VERMELHO, o, 0, largura=4, rotulo=True)])
+
+
+def grafico_demanda_ouro():
+    """Demanda de ouro por tipo, do ftm-dados (planilha do World Gold Council, baixada à mão)."""
+    gs = mm.graficos_ftm_dados("dados/reservas.json")
+    x = mm.adaptar(json.loads(json.dumps(gs["ouro-balanco"])))
+    x["unidade"] = "int"
+    ult = max(p[0] for v in [x] + x.get("variantes", []) for sr in v.get("series") or [] for p in sr["dados"])
+    x["subtitulo"] = "Em toneladas, por trimestre, até o %sº trimestre de %s" % (int(ult[5:7]) // 3, ult[:4])
+    x["id"] = "ouro-demanda"
+    cores = {"Joias": AZUL_CLARO, "Tecnologia": CINZA, "Investimento": AZUL, "Bancos centrais": VERDE,
+             "Balcão (OTC)": VERMELHO, "Mineração": AZUL, "Ouro reciclado": VERDE}
+    for v in [x] + x.get("variantes", []):
+        for sr in v.get("series") or []:
+            if sr["nome"] in cores:
+                sr["cor"] = cores[sr["nome"]]
+    print("  demanda de ouro (ftm-dados) até %s" % ult)
+    return x
+
+
 def grafico_ouro_real(ouro):
     o = desde(ouro, "2025-01-01")
     tips = desde(fred("DFII10", False), "2025-01-01")
@@ -1700,13 +1730,11 @@ SECOES = [
     ("", "eua-jolts", None),
     ("", "eua-salario-real", None),
     ("", "eua-u3-u6", None),
-    ("Ouro", "ouro-juro-real", None),
-    ("", "ouro-periodos", None),
+    ("Ouro", "ouro-preco", None),
+    ("", "ouro-demanda", None),
     ("", "ouro-200d", None),
     ("", "ouro-condicoes-piso", None),
-    ("", "ouro-piso-historico", None),
-    ("", "ouro-2011-hoje", None),
-    ("", "ouro-ativos-financeiros", None),
+    ("", "-ouro-texto-final", None),         # só texto (id com "-" = seção sem gráfico)
     ("Bitcoin", "btc-preco", None),
     ("", "btc-mvrv", None),
 ]
@@ -1864,6 +1892,19 @@ def graficos_bitcoin():
             for sr in v.get("series") or []:
                 if sr.get("nome") in ("MVRV", "Bitcoin"):
                     print("  %s %s: %s" % (i, sr["nome"], sr["dados"][-1]))
+    # preço no eixo da direita do MVRV (pedido dele em 05/12/2026); o gráfico de preço fica onde está
+    cm = mm.coinmetrics()
+    preco = {k: v["preco"] for k, v in cm.items() if "preco" in v and k < HOJE}
+    mv = gs["btc-mvrv"]
+    ini = mv["series"][0]["dados"][0][0]
+    for sr in mv["series"]:
+        if sr["nome"] == "MVRV":
+            sr["cor"] = BRANCO
+    mv["series"].append(serie("Preço do bitcoin, US$ (eixo da direita)", AZUL_CLARO,
+                              {k: v for k, v in preco.items() if k >= ini}, 0, largura=2, rotulo=True, dir=True))
+    mv["unidade2"] = "usd"
+    mv["subtitulo"] += "; preço em US$ no eixo da direita"
+    gs["btc-mvrv"] = mm.direita(mv)
     return [gs["btc-preco"], gs["btc-mvrv"]]
 
 
@@ -1914,17 +1955,21 @@ def main():
         g[x["id"]] = x
     for x in FIGURAS + graficos_bitcoin():
         g[x["id"]] = x
+    g["ouro-demanda"] = grafico_demanda_ouro()
     for f in (grafico_juro_real_dolar, grafico_ouro_real, tabela_dias_queda, tabela_ouro_periodos, grafico_ouro_200d,
-              tabela_ouro_condicoes):
+              tabela_ouro_condicoes, grafico_ouro_preco):
         x = f(ouro)
         g[x["id"]] = x
-    faltam = [i for _, i, _ in SECOES if i not in g]
+    faltam = [i for _, i, _ in SECOES if i not in g and not i.startswith("-")]
     if faltam:
         raise SystemExit("gráficos que ninguém gerou: %s" % ", ".join(faltam))
     secoes = []
     for titulo, i, parte in SECOES:
-        g[i].pop("comentario", None)
-        s = dict(titulo=titulo, texto="", fontes=[], figuras=[], graficos=[g[i]])
+        if i.startswith("-"):
+            s = dict(titulo=titulo, texto="", fontes=[], figuras=[], graficos=[])
+        else:
+            g[i].pop("comentario", None)
+            s = dict(titulo=titulo, texto="", fontes=[], figuras=[], graficos=[g[i]])
         if parte:
             s["parte"] = parte
         secoes.append(s)
@@ -1942,7 +1987,7 @@ def main():
         raise SystemExit("aplicar_texto avisou de problema (acima)")
     with open(SAIDA, encoding="utf-8") as f:
         ids = [x["id"] for s in json.load(f)["secoes"] for x in s["graficos"]]
-    if ids != [i for _, i, _ in SECOES]:
+    if ids != [i for _, i, _ in SECOES if not i.startswith("-")]:
         raise SystemExit("textos/%s.md fora do lugar: saiu %s" % (NOME, ids))
 
 
