@@ -318,8 +318,9 @@
     // diferença entre dois partidos em pontos percentuais, com sinal
     margem: { eixo: function (v) { return nf(0).format(v); },
               valor: function (v) { return (v > 0 ? "+" : "") + nf(0).format(v); } },
-    // dólares: inteiros (prestação) e milhares (preço de casa)
-    usd: { eixo: function (v) { return "US$ " + nf(0).format(v); }, valor: function (v) { return "US$ " + nf(0).format(v); } },
+    // dólares: inteiros (prestação) e centavos abaixo de US$ 1 (escala log do bitcoin)
+    usd: { eixo: function (v) { var a = Math.abs(v); return "US$ " + (a > 0 && a < 1 ? nf(2).format(v) : nf(0).format(v)); },
+           valor: function (v) { var a = Math.abs(v); return "US$ " + (a > 0 && a < 100 && Math.abs(v - Math.round(v)) > 1e-6 ? nf(2).format(v) : nf(0).format(v)); } },
     "usd-mil": { eixo: function (v) { return nf(0).format(v); }, valor: function (v) { return "US$ " + nf(0).format(v) + " mil"; } },
     // contagem (cadeiras, eleições): número inteiro, sem unidade
     n: { eixo: function (v) { return nf(0).format(v); }, valor: function (v) { return nf(0).format(v); } },
@@ -2482,6 +2483,27 @@
     }
     var esc = escalaY(mn, mx, eixoY);
     var escDir = mnD === Infinity ? null : escalaCasada(mnD, mxD, g.eixo2, esc.ticks.length - 1);
+    // "eixo2": {log: true} põe o eixo da direita em escala logarítmica (marcas
+    // nas potências de 10), como no MVRV com o preço do bitcoin
+    if (escDir && (g.eixo2 || {}).log && mnD > 0) {
+      var e2 = g.eixo2 || {}, semRecorte = d0 <= ini && d1 >= fim + 1;
+      var loD = e2.min !== undefined && semRecorte ? Math.min(mnD, e2.min) : mnD;
+      var hiD = e2.max !== undefined && semRecorte ? Math.max(mxD, e2.max) : mxD;
+      var lmin = Math.log10(loD), lmax = Math.log10(hiD);
+      if (lmax <= lmin) lmax = lmin + 1;
+      var folgaL = (lmax - lmin) * 0.04;
+      if (e2.min === undefined || !semRecorte) lmin -= folgaL;
+      if (e2.max === undefined || !semRecorte) lmax += folgaL;
+      var mults = lmax - lmin <= 3 ? [1, 2, 5] : [1], tl = [];
+      for (var pot = Math.floor(lmin); pot <= Math.ceil(lmax); pot++) {
+        var b10 = Math.pow(10, pot);
+        mults.forEach(function (m) {
+          var vL = +(m * b10).toPrecision(10), lv = Math.log10(vL);
+          if (lv >= lmin - 1e-9 && lv <= lmax + 1e-9) tl.push(vL);
+        });
+      }
+      escDir = { log: true, lmin: lmin, lmax: lmax, min: Math.pow(10, lmin), max: Math.pow(10, lmax), passo: 1, ticks: tl };
+    }
     var FD = escDir ? (UNIDADES[g.unidade2] || F) : F;
     var twD = escDir ? Math.max.apply(null, escDir.ticks.map(function (t) { return largura(FD.eixo(t, escDir.passo), L.tick); })) : 0;
     // "revelar": o gráfico se completa um passo por vez (o Levy semana a
@@ -2512,7 +2534,9 @@
     var pw = L.x1 - L.x0, ph = L.y1 - L.y0;
     var X = function (i) { return L.x0 + (i - d0) / (d1 - d0) * pw; };
     var Y = function (v) { return L.y1 - (v - esc.min) / (esc.max - esc.min) * ph; };
-    var YD = escDir ? function (v) { return L.y1 - (v - escDir.min) / (escDir.max - escDir.min) * ph; } : Y;
+    var YD = !escDir ? Y : escDir.log
+      ? function (v) { return L.y1 - (Math.log10(Math.max(v, 1e-12)) - escDir.lmin) / (escDir.lmax - escDir.lmin) * ph; }
+      : function (v) { return L.y1 - (v - escDir.min) / (escDir.max - escDir.min) * ph; };
     var yDe = function (s) { return s.dir && escDir ? YD : Y; };
     var pxMes = pw / (d1 - d0);
 
@@ -2619,7 +2643,9 @@
       var at = { y: y, "font-size": L.tick, fill: pal.eixo, "dominant-baseline": "central" };
       svg.appendChild(texto(F.eixo(t, esc.passo), Object.assign({ x: L.x0 - 14, "text-anchor": "end" }, at)));
       var livre = ordem.every(function (o) { return Math.abs(o.y - y) > L.rotulo * 0.9; });
-      if (escDir) {
+      if (escDir && escDir.log) {
+        // eixo log: as marcas da direita vão nas potências de 10 (abaixo)
+      } else if (escDir) {
         // a mesma marca na unidade da direita; com uma série só ali, o número
         // sai na cor dela, que é o que diz a quem a escala pertence
         var tD = escDir.ticks[esc.ticks.indexOf(t)];
@@ -2632,6 +2658,16 @@
         svg.appendChild(texto(F2.eixo(t, esc.passo), Object.assign({ x: L.x1 + 14, "text-anchor": "start" }, at)));
       }
     });
+    if (escDir && escDir.log) {
+      escDir.ticks.forEach(function (tD) {
+        var yD = YD(tD);
+        if (yD < L.y0 - 2 || yD > L.y1 + 2) return;
+        if (!ordem.every(function (o) { return Math.abs(o.y - yD) > L.rotulo * 0.9; })) return;
+        svg.appendChild(texto(FD.eixo(tD, escDir.passo), { y: yD, "font-size": L.tick, "dominant-baseline": "central",
+          x: L.x1 + 14, "text-anchor": "start",
+          fill: naDireita.length === 1 ? corNoTema(naDireita[0].cor, pal) : pal.eixo }));
+      });
+    }
     // eixo X: linha de base (zero, se estiver no gráfico; senão a base)
     var yBase = esc.min <= 0 && esc.max >= 0 ? Y(0) : L.y1;
     if (!(esc.min < 0)) {

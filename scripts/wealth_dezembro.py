@@ -1902,18 +1902,25 @@ def graficos_bitcoin():
             for sr in v.get("series") or []:
                 if sr.get("nome") in ("MVRV", "Bitcoin"):
                     print("  %s %s: %s" % (i, sr["nome"], sr["dados"][-1]))
-    # preço no eixo da direita do MVRV (pedido dele em 05/12/2026); o gráfico de preço fica onde está
+    # preço no eixo da direita do MVRV em escala log desde out/2010, como na Glassnode (pedido dele em 05/12/2026)
     cm = mm.coinmetrics()
-    preco = {k: v["preco"] for k, v in cm.items() if "preco" in v and k < HOJE}
+    ini = "2010-10-01"
+    mvrv_s = {k: v["mvrv"] for k, v in cm.items() if "mvrv" in v and ini <= k < HOJE}
+    preco_s = [[k, round(cm[k]["preco"], 2) if cm[k]["preco"] < 100 else round(cm[k]["preco"], 0)]
+               for k in sorted(cm) if "preco" in cm[k] and ini <= k < HOJE]
     mv = gs["btc-mvrv"]
-    ini = mv["series"][0]["dados"][0][0]
-    for sr in mv["series"]:
-        if sr["nome"] == "MVRV":
-            sr["cor"] = BRANCO
-    mv["series"].append(serie("Preço do bitcoin, US$ (eixo da direita)", AZUL_CLARO,
-                              {k: v for k, v in preco.items() if k >= ini}, 0, largura=2, rotulo=True, dir=True))
+    mv["titulo"] = "Bitcoin: MVRV e preço"
+    mv["subtitulo"] = ("Valor de mercado ÷ valor realizado (vezes) e preço em US$ no eixo da direita "
+                       "(escala logarítmica); linhas em 3,5 e 1")
+    mv["series"] = [
+        serie("MVRV", BRANCO, mvrv_s, 2, largura=3, rotulo=True),
+        mm.linha_fixa("3,5", VERMELHO, 3.5, mvrv_s),
+        mm.linha_fixa("1", AZUL, 1.0, mvrv_s),
+        dict(nome="Preço do bitcoin, US$ (eixo da direita)", cor=AZUL_CLARO, dados=preco_s,
+             largura=2, rotulo=True, dir=True),
+    ]
     mv["unidade2"] = "usd"
-    mv["subtitulo"] += "; preço em US$ no eixo da direita"
+    mv["eixo2"] = {"log": True}
     gs["btc-mvrv"] = mm.direita(mv)
     return [gs["btc-preco"], gs["btc-mvrv"]]
 
