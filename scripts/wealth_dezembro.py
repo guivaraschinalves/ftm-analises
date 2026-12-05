@@ -345,24 +345,6 @@ ATA = [
      "to a more restrictive policy stance could become necessary.",
      "alguns participantes notaram que a inflação pode ser mais persistente do que o previsto, e aí uma política mais "
      "restritiva seria necessária"),
-    ("Retorno da IA",
-     "almost all participants commented on risks associated with a scenario in which the returns on AI investment "
-     "turned out to be disappointing to investors",
-     "quase todos comentaram o risco de o retorno do investimento em IA decepcionar os investidores"),
-    ("Dívida da IA",
-     "Most participants observed that AI-related debt had grown rapidly and that much of this growth had taken place "
-     "through complex and opaque financing structures.",
-     "a maioria observou que a dívida ligada à IA cresceu rápido, boa parte em estruturas de financiamento complexas e "
-     "pouco transparentes"),
-    ("Investimento excessivo",
-     "Several participants also noted risks that the AI investment surge could be excessive, leading to "
-     "lower-than-expected returns",
-     "vários participantes viram o risco de o surto de investimento em IA ser excessivo e render menos que o esperado"),
-    ("Dívida pública",
-     "Some participants raised concerns about potential interactions among the level of government indebtedness, "
-     "rising long-term yields, and financial stability",
-     "alguns participantes se preocuparam com a interação entre a dívida do governo, a alta dos juros longos e a "
-     "estabilidade financeira"),
 ]
 
 
@@ -603,14 +585,11 @@ def graficos_spreads_rating():
     u = max(ccc)
     print("  CCC %.2f, B %.2f, BB %.2f (%s); CCC menos BB %.2f (era %.2f em %s)"
           % (ccc[u], b[u], bb[u], u, dif[u], dif[max(k for k in dif if k <= BASE_SPREAD)], BASE_SPREAD))
-    g1 = dict(id="spreads-hy-rating", titulo="Spreads do high yield americano por rating: BB, B e CCC",
-              subtitulo="Pontos percentuais sobre o Treasury, diário, desde dez/2023; ICE BofA, ajustado por opções",
-              unidade="pp", diario=True, buracoMax=6, fonte="ICE BofA (via FRED) e FtM", variantes=[
-                  dict(rot="BB, B e CCC", series=[serie("BB", AZUL, bb, 2, largura=3, rotulo=True),
-                                                  serie("B", VERDE, b, 2, largura=3, rotulo=True),
-                                                  serie("CCC e abaixo", VERMELHO, ccc, 2, largura=4, rotulo=True)]),
-                  dict(rot="CCC menos BB", series=[serie("CCC menos BB", VERMELHO, dif, 2, largura=4, rotulo=True,
-                                                         legenda=False)])])
+    g1 = dict(id="spreads-hy-rating", titulo="Spread do high yield americano: CCC menos BB",
+              subtitulo="Pontos percentuais, diário, desde dez/2023; diferença entre os spreads sobre o Treasury dos "
+                        "títulos CCC e abaixo e dos BB; ICE BofA, ajustado por opções",
+              unidade="pp", diario=True, buracoMax=6, fonte="ICE BofA (via FRED: BAMLH0A3HYC e BAMLH0A1HYBB) e FtM",
+              series=[serie("CCC menos BB", VERMELHO, dif, 2, largura=4, rotulo=True, legenda=False)])
     linhas = []
     for n, _ in RATINGS:
         s = sp[n]
@@ -638,7 +617,17 @@ def graficos_spreads_rating():
 EVOLUCAO = ["Apple", "Microsoft", "Alphabet", "Amazon", "Meta", "Oracle"]
 
 
+def _notas_moodys():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gerar_html_bt", os.path.join(BIG_TECH, "gerar_html.py"))
+    gh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gh)
+    return gh.NOTAS
+
+
 def tabela_alavancagem_evolucao():
+    global NOTAS_MOODYS
+    NOTAS_MOODYS = _notas_moodys()
     import importlib.util
     argv = sys.argv[:]
     sys.argv = [argv[0], "--cache"]
@@ -670,7 +659,9 @@ def tabela_alavancagem_evolucao():
         fa, fu = 100 * ant["indices"]["fcf_divida"], 100 * atu["indices"]["fcf_divida"]
         ea, eu = ant["indices"]["divida_ebitda"], atu["indices"]["divida_ebitda"]
         pior = lambda a, b: {"cor": VERMELHO} if b else {}                       # noqa: E731
-        linhas.append([dict(t=nome, forte=True), dict(t="%s a %s" % (rot_dia(ant["fim"])[3:], rot_dia(atu["fim"])[3:])),
+        nota = NOTAS_MOODYS[nome]
+        linhas.append([dict(t=nome, forte=True), dict(t=nota["atual"], forte=True), dict(t=nota["persp"]),
+                       dict(t="%s a %s" % (rot_dia(ant["fim"])[3:], rot_dia(atu["fim"])[3:])),
                        dict(t="US$ %s bi" % br(da, 0), num=True),
                        dict(t="US$ %s bi" % br(du, 0), num=True, **pior(da, du > da * 1.25)),
                        dict(t=br(ea, 1) + "x", num=True), dict(t=br(eu, 1) + "x", num=True, **pior(ea, eu > ea * 1.25)),
@@ -678,11 +669,12 @@ def tabela_alavancagem_evolucao():
         print("  %s %s→%s: dívida %.0f→%.0f, dív/EBITDA %.2f→%.2f, FCF/dív %.0f%%→%.0f%%"
               % (nome, ant["fim"], atu["fim"], da, du, ea, eu, fa, fu))
     return dict(id="ia-alavancagem-evolucao", tipo="tabela",
-                titulo="Alavancagem das big techs: último balanço e um ano antes",
+                titulo="Nota de crédito da Moody's e alavancagem das big techs: último balanço e um ano antes",
                 subtitulo="Dívida com arrendamentos; dívida/EBITDA e fluxo de caixa livre/dívida dos 12 meses até "
                           "cada balanço; em vermelho, piora de mais de 25%",
                 fonte="Balanços na SEC e FtM",
-                colunas=[dict(rot="Empresa"), dict(rot="Balanços"), dict(rot="Dívida antes", num=True),
+                colunas=[dict(rot="Empresa"), dict(rot="Nota Moody's"), dict(rot="Perspectiva"), dict(rot="Balanços"),
+                         dict(rot="Dívida antes", num=True),
                          dict(rot="Dívida agora", num=True), dict(rot="Dív./EBITDA antes", num=True),
                          dict(rot="Dív./EBITDA agora", num=True), dict(rot="FCF/dívida antes", num=True),
                          dict(rot="FCF/dívida agora", num=True)],
@@ -1640,7 +1632,7 @@ def graficos_eua():
             grupo["series"] = [x for x in grupo["series"] if "Cleveland" not in x["nome"]]
     g["pce-nucleos"] = pce
     # crédito
-    g["treasuries-5-10-30"] = novembro["treasuries"]
+    g["treasuries-5-10-30"] = grafico_treasuries_longo()
     credito = {x["id"]: x for x in cf.graficos_credito()}
     sp = credito["spreads-credito"]
     next(v for v in sp["variantes"] if v["rot"] == "High yield")["eixo"] = {"min": 2}
@@ -1671,11 +1663,8 @@ def recolorir(g):
 SECOES = [
     ("Calendário", "calendario-eua", "EUA"),
     ("Mercado de ações", "acoes-queda", None),
-    ("", "nvidia-preco", None),
     ("", "nvda-valor-mercado", None),
     ("", "acoes-setores", None),
-    ("", "acoes-drawdown", None),
-    ("", "sp500-drawdown-retorno", None),
     ("Lucros e valuation", "sp500-lucro-esperado", None),
     ("", "sp500-lucro-3t", None),
     ("", "tec-lucro-preco", None),
@@ -1683,11 +1672,9 @@ SECOES = [
     ("", "sp500-cape", None),
     ("", "emissao-acoes-m2", None),
     ("Mercado de crédito", "vix-ig-animado", None),
-    ("", "vix-spreads", None),
     ("", "spreads-hy-rating", None),
     ("", "default-implicito", None),
     ("", "ia-spreads-ig-gs", None),
-    ("", "ia-notas-alavancagem", None),
     ("", "ia-alavancagem-evolucao", None),
     ("", "bis-ia-fx", None),
     ("", "treasuries-5-10-30", None),
@@ -1699,14 +1686,12 @@ SECOES = [
     ("Ata do Fed", "fed-ata-trechos", None),
     ("", "fed-fedwatch", None),
     ("", "fed-prob-dezembro", None),
-    ("", "fed-ativos-juros-pce", None),
     ("Atividade", "ism-pmi", None),
     ("", "vendas-finais-privadas", None),
     ("", "pib-eua-contribuicoes", None),
     ("", "investimento-tres-booms", None),
     ("", "coreia-cc", None),
     ("", "taiwan-cc", None),
-    ("", "construcao-datacenters-fabricas", None),
     ("Renda e consumo", "eci-salarios-beneficios", None),
     ("", "renda-poupanca", None),
     ("Inflação", "cpi-cheio-nucleo", None),
@@ -1718,7 +1703,6 @@ SECOES = [
     ("", "eua-jolts", None),
     ("", "eua-salario-real", None),
     ("", "eua-u3-u6", None),
-    ("", "eua-seguro-desemprego", None),
     ("Ouro", "ouro-juro-real", None),
     ("", "ouro-periodos", None),
     ("", "ouro-200d", None),
@@ -1739,6 +1723,25 @@ SECOES = [
 def trim_fim(d):
     """Chave trimestral do FRED (mês de início) vira o mês em que o trimestre termina."""
     return {"%s-%02d" % (k[:4], int(k[5:7]) + 2): v for k, v in d.items()}
+
+
+def grafico_treasuries_longo():
+    """Taxas de 5, 10 e 30 anos desde 1962 (o de 30 anos só existe desde 1977), diário, com a média do
+    de 10 anos desde 1962 (pedido dele em 05/12/2026: horizonte mais longo)."""
+    s5, s10, s30 = (fred(i, False) for i in ("DGS5", "DGS10", "DGS30"))
+    media = statistics.mean(s10.values())
+    u = max(s10)
+    print("  Treasuries %s: 5a %.2f, 10a %.2f, 30a %.2f; média do 10a desde %s: %.2f"
+          % (u, s5[max(s5)], s10[u], s30[max(s30)], min(s10)[:4], media))
+    return dict(id="treasuries-5-10-30", titulo="Taxas dos títulos do Tesouro americano de 5, 10 e 30 anos",
+                subtitulo="%% ao ano, diário, desde 1962 (30 anos desde 1977); pontilhado = média do de 10 anos desde "
+                          "1962 (%s%%); faixas cinza = recessões (NBER)" % br(media, 1),
+                unidade="%", diario=True, buracoMax=8, periodoPadrao="tudo", sombras=cf.recessoes(True),
+                fonte="Federal Reserve (via FRED: DGS5, DGS10 e DGS30) e FtM",
+                series=[mm.linha_fixa("Média do 10 anos desde 1962", CINZA, round(media, 2), s10),
+                        serie("5 anos", AZUL, s5, 2, largura=2, rotulo=True),
+                        serie("30 anos", VERMELHO, s30, 2, largura=2, rotulo=True),
+                        serie("10 anos", BRANCO, s10, 2, largura=3, rotulo=True)])
 
 
 def grafico_vendas_finais():
@@ -1823,6 +1826,14 @@ def grafico_lucro_preco():
 
 
 FIGURAS = [
+    # P/L projetado da Yardeni no lugar do feito aqui (pedido dele em 05/12/2026): imagem copiada
+    # do site da Yardeni em 04/12/2026; trocar a cada atualização
+    dict(id="sp500-pl", tipo="figura", imagem="assets/wealth-dez/yardeni-pl-projetado.png",
+         titulo="P/L projetado do S&P 500 desde 1985",
+         subtitulo="Preço ÷ lucro operacional esperado para as próximas 52 semanas, semanal; faixas vermelhas = "
+                   "mercados de baixa (queda de 20% ou mais); azuis = correções (10% ou mais)",
+         fonte="LSEG Datastream, Yardeni Research e Standard & Poor's",
+         link="https://yardeni.com/charts/stock-market-p-e-ratios/", rotuloLink="Ver na Yardeni"),
     dict(id="ia-spreads-ig-gs", tipo="figura", imagem="assets/wealth-dez/gs-ia-spreads-ig.png",
          titulo="Spreads do grau de investimento em dólar: empresas de IA e as demais",
          subtitulo="Pontos-base, de jan/2025 a nov/2026", fonte="iBoxx e Goldman Sachs, gráfico publicado no X",
