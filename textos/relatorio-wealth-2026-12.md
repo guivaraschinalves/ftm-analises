@@ -248,3 +248,122 @@ O bitcoin caiu de US$ 58,9 mil em 02/12 para US$ 45,2 mil em 04/12.
 
 O indicador aponta bom momento de compra. O MVRV, o valor de mercado dividido pelo valor realizado (cada moeda pelo preço da última vez que se moveu), caiu para 0,87 em 04/12, abaixo de 1, nível que historicamente marcou fundos (embora possa permanecer abaixo de 1 por meses em mercados de baixa).
 
+## Política e mercados
+parte: Brasil
+fonte: pacote-fiscal | Agência Brasil, o pacote fiscal que prevê ajuste de até R$ 56 bilhões (novembro de 2026) | https://agenciabrasil.ebc.com.br/economia/noticia/2026-11/entenda-o-pacote-fiscal-que-preve-ajuste-de-ate-r-56-bilhoes
+fonte: trabuco | Imirante, Luiz Carlos Trabuco confirmado como ministro da Fazenda (26/11/2026) | https://m.imirante.com/noticias/brasil/2026/11/26/ipolitica-luiz-carlos-trabuco-confirmado-como-ministro-fazenda
+
+Desde o relatório de novembro, dois fatos políticos marcaram os preços: a sanção do [pacote fiscal](fonte:pacote-fiscal), em 24/11, e a [confirmação de Luiz Carlos Trabuco](fonte:trabuco), presidente do conselho do Bradesco, como ministro da Fazenda do novo governo, em 26/11. Até lá, o dólar e os juros futuros seguiram subindo; depois, parte da piora pós-eleição foi devolvida.
+
+- **A maior alta desde o 1º turno:** o Ibovespa subiu 6,07% em 26/11, dia da confirmação de Trabuco, a segunda maior alta diária de 2026 (a maior foi a de 05/10, de 7,70%).
+- **Mínima depois da eleição em 24/11:** 164.090 pontos, 21,5% abaixo do recorde de 09/10 (209.067).
+- **Devolveu parte da alta:** 178.348 pontos em 30/11 e 170.703 em 03/12 (último dado do gráfico), 18,4% abaixo do recorde e 6,3% acima do início do ano.
+
+##
+
+- **Máxima do ano em 23/11:** a PTAX chegou a R$ 5,97, contra R$ 5,50 em 06/11 (relatório de novembro) e R$ 5,04 em 23/10, antes do 2º turno.
+- **Alívio com o pacote e a Fazenda:** R$ 5,54 em 27/11, 7,2% abaixo da máxima.
+- **Voltou a subir:** R$ 5,69 em 04/12.
+
+##
+
+- **Juros mais altos até 24/11:** a LTN de janeiro de 2029 pagava 14,95% ao ano, acima dos 14,77% de 06/11.
+- **Queda de 128 pontos-base em quatro pregões:** a mesma LTN foi a 13,66% em 30/11; em 04/12, estava em 13,95%, 82 pontos abaixo de 06/11.
+- **Ainda acima de antes da eleição:** a curva está de 89 a 161 pontos acima de 23/10, e a diferença cresce com o prazo: o prêmio subiu mais nos vencimentos longos.
+
+## Fiscal
+fonte: trabuco-febraban | Tribuna PR, futuro ministro da Fazenda promete cumprir metas fiscais em 2027 (dezembro de 2026) | https://www.tribunapr.com.br/noticias/economia/futuro-ministro-da-fazenda-promete-cumprir-metas-fiscais-em-2027/
+fonte: orcamento-2027 | Agência Senado, Congresso prevê votar o Orçamento de 2027 até 17 de dezembro (04/11/2026) | https://www12.senado.leg.br/noticias/materias/2026/11/04/congresso-preve-votar-orcamento-de-2027-ate-17-de-dezembro
+
+O pacote sancionado em 24/11 prevê [economia de R$ 45,1 bi a R$ 56,1 bi em 2027](fonte:pacote-fiscal). No primeiro discurso, no almoço da Febraban em 01/12, Trabuco [prometeu cumprir as metas fiscais de 2027](fonte:trabuco-febraban). O [Orçamento de 2027](fonte:orcamento-2027) deve ser votado até 17/12.
+
+- **Déficit menor em 12 meses:** o setor público consolidado teve déficit primário de 0,40% do PIB nos 12 meses até outubro, contra 1,19% em junho e 0,30% um ano antes.
+- **Superávit só de passagem:** desde meados de 2023, o resultado em 12 meses só ficou positivo em maio e junho de 2025 (0,20% e 0,15% do PIB).
+
+##
+
+- **Dez meses seguidos de alta:** a dívida bruta do governo geral chegou a 83,7% do PIB em outubro, contra 78,6% em dezembro de 2025; o recorde nessa metodologia é de 87,7%, em outubro de 2020.
+- **Perto do recorde no conceito do FMI:** 95,8% do PIB, a menos de 1 ponto do pico de 96,7% (fevereiro de 2021). É a metodologia que conta os títulos do Tesouro na carteira do Banco Central e que o FMI usa para comparar países.
+
+## Atividade no Brasil
+fonte: pib-3t | Gazeta do Povo, economia brasileira encolhe 0,4% e interrompe crescimento desde 2021 (02/12/2026) | https://www.gazetadopovo.com.br/economia/economia-brasileira-encolhe-0-4-interrompe-crescimento-desde-2021/
+fonte: pib-3t-setores | Canal Rural, PIB recua 0,4% no 3º trimestre, mas agropecuária cresce 0,6% (02/12/2026) | https://www.canalrural.com.br/economia/pib-brasileiro-recua-04-no-terceiro-trimestre-mas-agropecuaria-cresce-06-segundo-ibge/
+
+- **Primeira queda desde 2021:** o PIB caiu 0,4% no 3º trimestre, com ajuste sazonal, a [primeira queda desde o 2º trimestre de 2021](fonte:pib-3t). Contra o 3º trimestre de 2025, cresceu 1,1%, e em 12 meses, 2,0%.
+- **Serviços puxaram a queda:** recuaram 0,4%, enquanto a [agropecuária cresceu 0,6%](fonte:pib-3t-setores); o 2º trimestre foi revisado de 0,5% para 0,3%.
+- **Consumo das famílias:** −0,1%, a segunda queda seguida (−0,2% no 2º trimestre).
+
+##
+
+- **Indústria no pior nível desde maio de 2020:** o PMI da S&P Global caiu para 43,4 em novembro, contra 44,8 em setembro e 46,1 em outubro.
+- **Serviços no pior desde abril de 2021:** 44,5 em outubro, contra 49,2 em setembro.
+- **Pendente:** o PMI de serviços de novembro não estava publicado no fechamento.
+
+##
+
+- **Consumidor no menor nível desde 2022:** o índice de confiança da FGV caiu 1,2 ponto em novembro, para 83,5, igual ao de novembro de 2022.
+- **Pesou mais o presente:** o índice de situação atual caiu para 79,9, o menor desde fevereiro de 2025; o de expectativas, para 86,9.
+- **Empresas também em queda:** a confiança empresarial foi de 91,6 em julho para 89,8 em outubro. Todos os índices estão abaixo de 100, a média de 2010 a 2015.
+
+## Emprego no Brasil
+
+- **Pior outubro desde 2016:** o Caged registrou saldo de 3,3 mil vagas formais em outubro, contra 85,1 mil um ano antes; em 2016, ainda no Caged antigo, foram −74,7 mil.
+- **Mudança de série:** o Novo Caged, que desde 2020 usa as declarações do eSocial, não é diretamente comparável ao Caged antigo.
+
+##
+
+- **Mínima da série:** a taxa de desemprego da PNAD Contínua ficou em 5,1% no trimestre até outubro, igual à de dezembro de 2025, contra 5,4% um ano antes.
+- **Duas medidas, dois ritmos:** a PNAD é uma média de três meses e inclui o emprego informal; o Caged mede só o emprego com carteira, mês a mês, e já mostra a desaceleração.
+
+## Crédito no Brasil
+
+- **Recorde nas famílias:** a inadimplência acima de 90 dias das pessoas físicas chegou a 6,13% da carteira em outubro, a maior da série, contra 4,99% um ano antes; a do total, a 5,10%, também recorde.
+- **Empresas subindo, abaixo do pico:** 3,32%, contra 2,82% um ano antes e o pico de 4,06% em maio de 2017.
+
+##
+
+- **Recorde no comprometimento da renda:** o serviço da dívida das famílias chegou a 29,0% da renda em setembro, o maior da série, contra 27,8% um ano antes.
+- **Juros e amortização:** os juros levam 11,0% da renda, e a amortização, 18,0%.
+
+##
+
+- **Crédito mais curto:** as concessões de capital de giro de até 1 ano somaram R$ 415 bi em 12 meses até outubro, contra R$ 177 bi um ano antes, em valores corrigidos pelo IPCA; as de mais de 1 ano caíram de R$ 175 bi para R$ 148 bi.
+- **O mesmo saldo renovado mais vezes:** as concessões de até 1 ano equivalem a 4,6 vezes o saldo médio, o maior giro da série, contra 2,3 um ano antes. Como cada renovação conta como concessão nova, o volume concedido exagera o crédito novo.
+- **Inadimplência maior no longo:** 6,8% nas operações de mais de 1 ano, contra 2,4% nas de até 1 ano.
+
+## Inflação no Brasil
+
+- **Acima do teto pelo segundo mês:** o IPCA subiu 4,63% em 12 meses em outubro, acima do teto da meta (4,5%) desde setembro.
+- **Pico esperado em fevereiro:** pelo Focus de 27/11, a inflação em 12 meses fecha 2026 em 5,15% e chega a 5,60% em fevereiro de 2027; no Focus de 06/11, eram 5,08% e 5,39%.
+- **Pendente:** o IPCA de novembro sai depois do Copom.
+
+##
+
+- **Serviços em desaceleração, acima do teto:** a inflação de serviços foi de 6,17% em 12 meses em outubro de 2025 para 5,65% em outubro de 2026, e a dos serviços subjacentes, de 6,29% para 5,26%.
+
+##
+
+- **Direções opostas:** desde janeiro, os preços administrados desaceleraram de 7,47% para 3,84% em 12 meses, e os livres aceleraram de 3,40% para 4,87%.
+
+## Copom
+
+O Copom decide a Selic em 09/12, depois do fechamento deste relatório. Pelo Focus de 27/11, o mercado espera manutenção em 13,75%.
+
+- **Juro alto por mais tempo:** a Selic esperada para o fim de 2027 subiu de 12,50% em 06/11 para 13,00%, e a de 2028, de 11,00% para 11,25%.
+- **Inflação mais longe da meta:** o IPCA esperado para 2027 subiu de 4,90% para 5,19% (era 4,34% antes do 2º turno), e o de 2028 ficou em 4,00%.
+- **PIB e câmbio:** o PIB de 2027 caiu de 1,15% para 0,90%, e o dólar esperado no fim de 2026 subiu de R$ 5,35 para R$ 5,60.
+
+##
+
+- **Juro real perto de 10%:** a Selic acumulada em 12 meses, descontado o IPCA, deu 9,18% em outubro, abaixo do pico de 10,31% em fevereiro, o maior desde março de 2007.
+- **Contra os EUA:** lá, o juro real ex post da fed funds pelo CPI estava em 0,09% em setembro.
+
+## Setor externo
+
+- **Déficit menor:** o déficit em conta corrente somou US$ 60,6 bi em 12 meses até outubro, contra US$ 75,2 bi um ano antes e US$ 100,9 bi em outubro de 2014.
+- **O petróleo mudou a conta:** sem a balança de energia, o déficit seria de US$ 98,6 bi. A energia hoje melhora o saldo em US$ 38 bi; em outubro de 2014, piorava em US$ 24 bi.
+
+##
+
+- **Investimento direto cobre o déficit:** a necessidade de capital de curto prazo (déficit em conta corrente menos o investimento direto no país) está em −US$ 26,9 bi em 12 meses, ou seja, sobra investimento direto. Em dezembro de 2014, faltavam US$ 22,8 bi.
+

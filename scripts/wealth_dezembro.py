@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Monta dados/relatorio-wealth-2026-12.json, o Relatório Wealth/FtM de Dezembro
-(por enquanto, só a parte dos EUA), na ordem pedida por ele em 04/12/2026:
-mercado de ações, mercado de crédito (com IA), Fed e condições financeiras,
-atividade, emprego, inflação, ouro e petróleo.
+na ordem pedida por ele em 04/12/2026: mercado de ações, mercado de crédito
+(com IA), Fed e condições financeiras, atividade, emprego, inflação, ouro e
+petróleo; no fim, a parte Brasil (wealth_dezembro_brasil.py, pedida em 05/12).
 
 Uso:
     python3 scripts/wealth_dezembro.py
@@ -59,6 +59,7 @@ sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 import cenario_fomc as cf                                     # noqa: E402
 import cenario_novembro as cn                                 # noqa: E402
 import missao_miami as mm                                     # noqa: E402
+import wealth_dezembro_brasil as wb                           # noqa: E402
 
 NOME = "relatorio-wealth-2026-12"
 SAIDA = os.path.join(RAIZ, "dados", NOME + ".json")
@@ -1746,7 +1747,7 @@ SECOES = [
     ("", "-ouro-texto-final", None),         # só texto (id com "-" = seção sem gráfico)
     ("Bitcoin", "btc-preco", None),
     ("", "btc-mvrv", None),
-]
+] + wb.SECOES                                # parte Brasil (wealth_dezembro_brasil.py)
 
 
 # ================================================================ plano do áudio de 05/12/2026
@@ -1977,6 +1978,8 @@ def main():
                             titulo="VIX e spread do grau de investimento nos EUA",
                             subtitulo="VIX em pontos; spread em pontos percentuais sobre o Treasury, no eixo da direita; "
                                       "ICE BofA, diário, desde dez/2023 (limite do FRED)")
+    print("Brasil…")
+    g.update(wb.graficos())
     faltam = [i for _, i, _ in SECOES if i not in g and not i.startswith("-")]
     if faltam:
         raise SystemExit("gráficos que ninguém gerou: %s" % ", ".join(faltam))
@@ -1992,7 +1995,8 @@ def main():
         secoes.append(s)
     doc = dict(atualizado=HOJE, referencia=HOJE, formato="artigo", grupo=GRUPO, assunto=ASSUNTO, marca="wealth",
                fonte="Federal Reserve, Fed de Chicago, Fed de San Francisco, CME, FRED, BEA, BLS, Tesouro dos EUA, "
-                     "ICE BofA, FactSet, Robert Shiller, Moody's, SEC, Nasdaq, Yahoo Finance, EIA e FMI (PortWatch)",
+                     "ICE BofA, FactSet, Robert Shiller, Moody's, SEC, Nasdaq, Yahoo Finance, EIA, FMI (PortWatch), "
+                     "Banco Central do Brasil, IBGE, B3, ANBIMA, FGV, S&P Global e Ministério do Trabalho",
                reordenar="dados/ordens/%s.json" % NOME, secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
