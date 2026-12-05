@@ -7,11 +7,14 @@ parte: EUA
 fonte: chase-novembro | Chase, resumo do mercado de ações de novembro de 2026 (04/12/2026) | https://www.chase.com/personal/investments/learning-and-insights/article/november-2026-stock-market-recap
 fonte: cnbc-correcao | CNBC, as cinco forças por trás da correção do S&P 500 (20/11/2026) | https://www.cnbc.com/2026/11/20/sp-500-correction-market-sell-off.html
 
+Em 04/12, o S&P 500 estava 6,7% abaixo do recorde de 06/10, e o Nasdaq 100, 13,9%.
+
 **Por que o S&P 500 e o Nasdaq caíram?**
 
-- **Tamanho da queda:** em 04/12, o S&P 500 estava 6,7% abaixo do recorde de 06/10, e o Nasdaq 100, 13,9%.
 - **Midterms:** com os democratas no Congresso, o mercado passou a temer [regras mais duras para a IA e vetos a data centers](fonte:chase-novembro) em alguns distritos. A queda foi sustentada: em 05/11, o S&P 500 caiu 4,4% e o Nasdaq 5,5%.
 - **Nvidia:** a [reportagem sobre a SEC e a contabilidade da empresa](fonte:cnbc-correcao), em 20/11, derrubou a ação 14% e o S&P 500 3,7%, no meio do escândalo que tirou Jensen Huang do comando por 11 dias.
+- **Mercado de crédito:** o crédito deu o sinal antes da bolsa. O spread do grau de investimento subiu de 0,73 para 0,84 ponto entre junho e setembro, com o VIX parado, e o dos títulos CCC foi de 8,85 para 13,46 pontos desde o fim de 2025; no fim de outubro, as ações passaram a seguir.
+- **Fed:** com a economia forte e a inflação acima da meta há 68 meses, o mercado passou a precificar um ciclo de alta de juros, com a meta entre 4,50% e 4,75% em março, contra 3,75% a 4,00% hoje, e o Treasury de 10 anos acima de 5%.
 
 ##
 
