@@ -661,7 +661,6 @@ def tabela_alavancagem_evolucao():
         pior = lambda a, b: {"cor": VERMELHO} if b else {}                       # noqa: E731
         nota = NOTAS_MOODYS[nome]
         linhas.append([dict(t=nome, forte=True), dict(t=nota["atual"], forte=True), dict(t=nota["persp"]),
-                       dict(t="%s a %s" % (rot_dia(ant["fim"])[3:], rot_dia(atu["fim"])[3:])),
                        dict(t="US$ %s bi" % br(da, 0), num=True),
                        dict(t="US$ %s bi" % br(du, 0), num=True, **pior(da, du > da * 1.25)),
                        dict(t=br(ea, 1) + "x", num=True), dict(t=br(eu, 1) + "x", num=True, **pior(ea, eu > ea * 1.25)),
@@ -670,10 +669,11 @@ def tabela_alavancagem_evolucao():
               % (nome, ant["fim"], atu["fim"], da, du, ea, eu, fa, fu))
     return dict(id="ia-alavancagem-evolucao", tipo="tabela",
                 titulo="Nota de crédito da Moody's e alavancagem das big techs: último balanço e um ano antes",
-                subtitulo="Dívida com arrendamentos; dívida/EBITDA e fluxo de caixa livre/dívida dos 12 meses até "
-                          "cada balanço; em vermelho, piora de mais de 25%",
+                subtitulo="Nota da dívida sênior sem garantia; dívida com arrendamentos; dívida/EBITDA e fluxo de caixa "
+                          "livre/dívida dos 12 meses até o balanço de set/2026 (Oracle: ago/2026) e um ano antes; em "
+                          "vermelho, piora de mais de 25%",
                 fonte="Balanços na SEC e FtM",
-                colunas=[dict(rot="Empresa"), dict(rot="Nota Moody's"), dict(rot="Perspectiva"), dict(rot="Balanços"),
+                colunas=[dict(rot="Empresa"), dict(rot="Nota Moody's"), dict(rot="Perspectiva"),
                          dict(rot="Dívida antes", num=True),
                          dict(rot="Dívida agora", num=True), dict(rot="Dív./EBITDA antes", num=True),
                          dict(rot="Dív./EBITDA agora", num=True), dict(rot="FCF/dívida antes", num=True),
@@ -1826,6 +1826,14 @@ def grafico_lucro_preco():
 
 
 FIGURAS = [
+    # lucro projetado × PIB real da Yardeni no lugar da série da FactSet (pedido dele em 05/12/2026);
+    # imagem copiada do site da Yardeni; trocar a cada atualização
+    dict(id="sp500-lucro-esperado", tipo="figura", imagem="assets/wealth-dez/yardeni-lucro-pib.png",
+         titulo="Lucro projetado do S&P 500 e PIB real dos EUA: variação em 12 meses",
+         subtitulo="%; lucro projetado = média dos lucros por ação esperados pelos analistas para este ano e o "
+                   "próximo, no eixo da direita; PIB real no da esquerda; faixas cinza = recessões",
+         fonte="LSEG Datastream, Yardeni Research e BEA",
+         link="https://yardeni.com/charts", rotuloLink="Ver na Yardeni"),
     # P/L projetado da Yardeni no lugar do feito aqui (pedido dele em 05/12/2026): imagem copiada
     # do site da Yardeni em 04/12/2026; trocar a cada atualização
     dict(id="sp500-pl", tipo="figura", imagem="assets/wealth-dez/yardeni-pl-projetado.png",
@@ -1833,7 +1841,7 @@ FIGURAS = [
          subtitulo="Preço ÷ lucro operacional esperado para as próximas 52 semanas, semanal; faixas vermelhas = "
                    "mercados de baixa (queda de 20% ou mais); azuis = correções (10% ou mais)",
          fonte="LSEG Datastream, Yardeni Research e Standard & Poor's",
-         link="https://yardeni.com/charts/stock-market-p-e-ratios/", rotuloLink="Ver na Yardeni"),
+         link="https://yardeni.com/charts/us-stock-market/stock-market-valuation/stock-market-p-e-ratios", rotuloLink="Ver na Yardeni"),
     dict(id="ia-spreads-ig-gs", tipo="figura", imagem="assets/wealth-dez/gs-ia-spreads-ig.png",
          titulo="Spreads do grau de investimento em dólar: empresas de IA e as demais",
          subtitulo="Pontos-base, de jan/2025 a nov/2026", fonte="iBoxx e Goldman Sachs, gráfico publicado no X",

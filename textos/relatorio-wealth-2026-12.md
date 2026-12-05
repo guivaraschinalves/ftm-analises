@@ -25,7 +25,9 @@ Desde a mínima de 20/11, a ordem se inverteu: semicondutores subiram 19,0% e te
 
 ## Lucros e valuation
 
-O mercado de ações dos EUA é uma aposta num crescimento de lucro sem precedentes. Em dezembro de 2025, os analistas esperavam alta de 15% no lucro do S&P 500 em 2026; hoje esperam 34,4%, e mais 16,5% em 2027.
+O mercado de ações dos EUA é uma aposta num crescimento de lucro sem precedentes. O lucro projetado pelos analistas para o S&P 500 cresce 37,8% em 12 meses (novembro), enquanto o PIB real cresce 2,3% (3º trimestre); desde 1985, ritmos assim só apareceram na saída de recessões, em 2010 e 2021.
+
+Em dezembro de 2025, os analistas esperavam alta de 15% no lucro do S&P 500 em 2026; hoje esperam 34,4%, e mais 16,5% em 2027, segundo a FactSet.
 
 ##
 
