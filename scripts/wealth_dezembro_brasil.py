@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Parte Brasil do Relatório Wealth/FtM de Dezembro (22 gráficos), chamada
+Parte Brasil do Relatório Wealth/FtM de Dezembro (21 gráficos), chamada
 por wealth_dezembro.py: graficos() devolve {id: cartão} e SECOES a ordem.
 
 Roteiro (pedido em 05/12/2026): os posts dele no X desde 09/11 e a política
@@ -162,6 +162,7 @@ def grafico_pmi():
 
 
 # ================================================================ PTC agregada (oferta e demanda de crédito)
+# Fora do relatório desde 05/12/2026 (pedido dele); fica aqui para reuso.
 
 PTC_XLSX = "https://www.bcb.gov.br/content/publicacoes/ptc/xls/Series_PTC.xlsx"
 # coluna de cada segmento na planilha do BC: (oferta nos últimos 3 meses, demanda, oferta esperada para os próximos 3)
@@ -304,7 +305,6 @@ SECOES = [   # títulos diferentes dos da parte EUA: o texto casa com a seção 
     ("", "credito-servico-divida", None),
     ("", "credito-concessoes-tab10", None),
     ("", "credito-capital-giro-prazo", None),
-    ("", "br-ptc-agregada", None),
     ("Inflação no Brasil", "ipca-projecoes-focus", None),
     ("", "contribuicao-12m", None),
     ("", "ipca-difusao-grupos", None),
@@ -331,7 +331,6 @@ def graficos():
     g["credito-capital-giro-prazo"] = dict({k: x for k, x in cg.items() if k != "variantes"},
                                            **{k: x for k, x in v.items() if k != "rot"},
                                            titulo="Capital de giro a empresas: concessões em relação ao saldo, por prazo")
-    g["br-ptc-agregada"] = grafico_ptc_agregada()
     g.update(cartoes("ipca", ["ipca-projecoes-focus", "contribuicao-12m", "ipca-difusao-grupos"]))
     # difusão só com as duas linhas, com e sem alimentação e bebidas, sem as barras por grupo (pedido dele em 05/12/2026)
     dg = g["ipca-difusao-grupos"]
@@ -355,8 +354,8 @@ def graficos():
     faltam = [i for _, i, _ in SECOES if i not in g]
     if faltam:
         raise RuntimeError("parte Brasil sem: %s" % ", ".join(faltam))
-    if len(SECOES) > 22:                    # eram 20; pedidos de 05/12: +concessões PJ, PTC agregada, contribuições e difusão, −serviços e administrados
-        raise RuntimeError("parte Brasil passou de 22 gráficos")
+    if len(SECOES) > 21:                    # eram 20; pedidos de 05/12: +concessões PJ, contribuições e difusão, −serviços e administrados (a PTC agregada saiu)
+        raise RuntimeError("parte Brasil passou de 21 gráficos")
     return g
 
 

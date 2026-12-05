@@ -335,13 +335,6 @@ fonte: pmi-servicos | S&P Global, PMI de serviços do Brasil de novembro de 2026
 - **O mesmo saldo renovado mais vezes:** no capital de giro de até 1 ano, as concessões em 12 meses equivalem a 4,6 vezes o saldo médio, o maior giro da série iniciada em 2012, contra 2,3 um ano antes e 1,2 na mínima de junho de 2021.
 - **Crédito mais curto:** nas operações de mais de 1 ano, o giro caiu para 0,37 vez, perto da mínima da série (0,36, em dezembro de 2016). Como cada renovação conta como concessão nova, o volume concedido exagera o crédito novo.
 
-##
-
-- **Oferta mais restritiva:** na Pesquisa Trimestral de Condições de Crédito do BC, a oferta dos quatro segmentos juntos, pesados pelo saldo de cada um, ficou em −0,29 no 3º trimestre, contra −0,18 no 2º e média de −0,18 desde 2011. É o nível do 1º trimestre de 2025; foi mais restritiva em 2023 (−0,47) e em 2020 (−0,58), e o pior momento foi o início de 2016 (−0,84).
-- **Pior que o esperado:** os bancos esperavam −0,16 para o 3º trimestre e esperam de novo −0,29 para o 4º.
-- **Demanda na média:** 0,16, contra 0,23 no 2º trimestre e média de 0,15.
-- **Conta nossa:** a pesquisa só publica os segmentos separados (grandes empresas, MPMe, consumo e habitação). Os pesos no 3º trimestre foram de 38% para consumo, 21% para grandes empresas, 21% para habitação e 19% para MPMe.
-
 ## Inflação no Brasil
 
 - **Acima do teto pelo segundo mês:** o IPCA subiu 4,63% em 12 meses em outubro, acima do teto da meta (4,5%) desde setembro.
