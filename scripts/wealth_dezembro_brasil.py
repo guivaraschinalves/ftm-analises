@@ -161,6 +161,132 @@ def grafico_pmi():
                         serie("Serviços", LARANJA, desde(serv, ini), 1, rotulo=True)])
 
 
+# ================================================================ PTC agregada (oferta e demanda de crédito)
+
+PTC_XLSX = "https://www.bcb.gov.br/content/publicacoes/ptc/xls/Series_PTC.xlsx"
+# coluna de cada segmento na planilha do BC: (oferta nos últimos 3 meses, demanda, oferta esperada para os próximos 3)
+PTC_COLUNAS = {"GE": ("GE_oferta_u3m", "GE_demanda_u3m", "GE_oferta_p3m"),
+               "MPME": ("MPM_oferta_u3m", "MPM_demanda_u3m", "MPM_oferta_p3m"),
+               "Consumo": ("PFC_oferta_geral_u3m", "PFC_demanda_u3m", "PFC_oferta_geral_p3m"),
+               "Habitacional": ("PFH_oferta_u3m", "PFH_demanda_u3m", "PFH_oferta_p3m")}
+
+
+def _ptc_planilha():
+    """{segmento: {coluna: {"AAAA-Qn": valor}}} das séries da PTC (xlsx do BC, lido só com zipfile)."""
+    import datetime
+    import io
+    import re
+    import zipfile
+    conteudo = subprocess.run(["curl", "-s", "--max-time", "60", "-f", PTC_XLSX], check=True,
+                              capture_output=True).stdout
+    z = zipfile.ZipFile(io.BytesIO(conteudo))
+    ss = z.read("xl/sharedStrings.xml").decode("utf-8")
+    strs = [re.sub("<[^>]+>", "", m) for m in re.findall(r"<si>(.*?)</si>", ss, re.S)]
+    abas = re.findall(r'<sheet [^>]*?name="([^"]+)"[^>]*?r:id="([^"]+)"', z.read("xl/workbook.xml").decode("utf-8"))
+    rels = {re.search(r'Id="([^"]+)"', e).group(1): re.search(r'Target="([^"]+)"', e).group(1)
+            for e in re.findall(r"<Relationship [^>]*/>", z.read("xl/_rels/workbook.xml.rels").decode("utf-8"))}
+    out = {}
+    for seg, cols in PTC_COLUNAS.items():
+        alvo = rels[dict(abas)[seg]]
+        alvo = alvo.lstrip("/") if alvo.lstrip("/").startswith("xl/") else "xl/" + alvo
+        linhas = []
+        for r in re.findall(r"<row[^>]*>(.*?)</row>", z.read(alvo).decode("utf-8"), re.S):
+            lin = {}
+            for at, corpo in re.findall(r"<c ([^>]*?)(?:/>|>(.*?)</c>)", r, re.S):
+                v = re.search(r"<v>(.*?)</v>", corpo or "")
+                if v:
+                    lin[re.search(r'r="([A-Z]+)', at).group(1)] = strs[int(v.group(1))] if 't="s"' in at else v.group(1)
+            linhas.append(lin)
+        cab = next(l for l in linhas if l.get("A") == "database")
+        letra = {v: k for k, v in cab.items()}
+        out[seg] = {}
+        for c in cols:
+            s = {}
+            for l in linhas[linhas.index(cab) + 1:]:
+                if l.get("A") and letra[c] in l:
+                    d = datetime.date(1899, 12, 30) + datetime.timedelta(days=float(l["A"]))
+                    s["%d-Q%d" % (d.year, (d.month - 1) // 3 + 1)] = float(l[letra[c]])
+            out[seg][c] = s
+    return out
+
+
+_BRUTOS = {}
+
+
+def _bruto(arq, i):
+    """Cartão do chart book sem adaptar (o mais recente entre GitHub e cópia regenerada)."""
+    if arq not in _BRUTOS:
+        loc = {}
+        if os.path.exists(os.path.join(COPIA, arq + ".json")):
+            with open(os.path.join(COPIA, arq + ".json"), encoding="utf-8") as f:
+                loc = _cartoes(json.load(f))
+        _BRUTOS[arq] = (_cartoes(cn.json_ftm_dados("dados/%s.json" % arq)), loc)
+    gh, local = _BRUTOS[arq]
+    g = gh.get(i)
+    if True:
+        loc = local.get(i)
+        if loc is not None and (g is None or _ultimo(loc) > _ultimo(g)):
+            g = loc
+    return g
+
+
+def _serie_bruta(g, nome, rot=None):
+    vs = [v for v in [g] + g.get("variantes", []) if rot is None or v.get("rot") == rot]
+    s = next(s for v in vs for s in v.get("series") or [] if s["nome"] == nome)
+    return {str(p[0])[:7]: p[1] for p in s["dados"]}
+
+
+def grafico_ptc_agregada():
+    """Oferta e demanda da PTC nos quatro segmentos, pesadas pelo saldo de crédito de cada um no fim do
+    trimestre: grandes empresas e MPMe = saldo PJ (livre + direcionado) repartido pela razão grandes/MPMe do
+    SCR; consumo = saldo PF livre; habitacional = saldo PF direcionado imobiliário. A PTC não tem agregado."""
+    ptc = _ptc_planilha()
+    pj = {k: v + _serie_bruta(_bruto("credito", "credito-saldo-tab8"), "Total", "Nominal").get(k, float("nan"))
+          for k, v in _serie_bruta(_bruto("credito", "credito-saldo-tab6"), "Total", "Nominal").items()}
+    razao = _serie_bruta(_bruto("credito", "credito-grande-mpme"), "Grandes / MPMe")
+    pf_livre = _serie_bruta(_bruto("credito", "credito-saldo-tab7"), "Total", "Nominal")
+    imob = _serie_bruta(_bruto("credito", "credito-saldo-tab9"), "Imobiliário", "Nominal")
+    r0 = razao[min(razao)]
+
+    def pesos(tri):
+        ano, q = tri.split("-Q")
+        m = "%s-%02d" % (ano, 3 * int(q))
+        m = m if m in pj and m in pf_livre and m in imob else max(k for k in pj if k <= m)
+        r = razao.get(m, r0 if m < min(razao) else razao[max(k for k in razao if k <= m)])
+        return {"GE": pj[m] * r / (1 + r), "MPME": pj[m] / (1 + r), "Consumo": pf_livre[m], "Habitacional": imob[m]}
+
+    def agrega(j):
+        tris = sorted(set().union(*[ptc[s][PTC_COLUNAS[s][j]] for s in ptc]))
+        out = {}
+        for t in tris:
+            w = pesos(t)
+            tem = [s for s in ptc if t in ptc[s][PTC_COLUNAS[s][j]]]
+            if len(tem) == 4:
+                out[t] = sum(w[s] * ptc[s][PTC_COLUNAS[s][j]][t] for s in tem) / sum(w[s] for s in tem)
+        return out
+
+    oferta, demanda, esperada = agrega(0), agrega(1), agrega(2)
+    # a expectativa de um trimestre vai para o trimestre a que ela se refere
+    prox = lambda t: "%d-Q%d" % (int(t[:4]) + (t[-1] == "4"), int(t[-1]) % 4 + 1)  # noqa: E731
+    esperada = {prox(t): v for t, v in esperada.items()}
+    u = max(oferta)
+    w = pesos(u)
+    tot = sum(w.values())
+    print("  PTC agregada %s: oferta %.2f, demanda %.2f; oferta esperada para %s %.2f; pesos %s"
+          % (u, oferta[u], demanda[u], max(esperada), esperada[max(esperada)],
+             ", ".join("%s %.0f%%" % (s, 100 * v / tot) for s, v in w.items())))
+    lista = lambda d: [[k, round(v, 2)] for k, v in sorted(d.items())]  # noqa: E731
+    return dict(id="br-ptc-agregada", titulo="Oferta e demanda de crédito na visão dos bancos: os quatro segmentos juntos",
+                subtitulo="Média das respostas de −2 a 2, pesada pelo saldo de crédito de cada segmento; oferta "
+                          "positiva = aprovação mais flexível; pontilhado: a oferta que os bancos esperavam para o trimestre",
+                trimestral=True, unidade="n2", linhas=[dict(y=0, rot="0")],
+                fonte="BCB (Pesquisa Trimestral de Condições de Crédito e estatísticas de crédito) e FtM",
+                series=[dict(nome="Oferta", cor=AZUL, largura=4, rotulo=True, dados=lista(oferta)),
+                        dict(nome="Demanda", cor=VERMELHO, largura=4, rotulo=True, dados=lista(demanda)),
+                        dict(nome="Oferta esperada", cor=AZUL, largura=2.5, traco="pontilhado", rotulo=True,
+                             dados=lista(esperada))])
+
+
 # ================================================================ tudo
 
 SECOES = [   # títulos diferentes dos da parte EUA: o texto casa com a seção pelo título
@@ -178,10 +304,10 @@ SECOES = [   # títulos diferentes dos da parte EUA: o texto casa com a seção 
     ("", "credito-servico-divida", None),
     ("", "credito-concessoes-tab10", None),
     ("", "credito-capital-giro-prazo", None),
+    ("", "br-ptc-agregada", None),
     ("Inflação no Brasil", "ipca-projecoes-focus", None),
     ("", "contribuicao-12m", None),
     ("", "ipca-difusao-grupos", None),
-    ("", "administrados-livres", None),
     ("Copom", "br-focus-dez", None),
     ("", "juros-expost", None),
     ("Setor externo", "bp-cc-12m", None),
@@ -205,7 +331,22 @@ def graficos():
     g["credito-capital-giro-prazo"] = dict({k: x for k, x in cg.items() if k != "variantes"},
                                            **{k: x for k, x in v.items() if k != "rot"},
                                            titulo="Capital de giro a empresas: concessões em relação ao saldo, por prazo")
-    g.update(cartoes("ipca", ["ipca-projecoes-focus", "contribuicao-12m", "ipca-difusao-grupos", "administrados-livres"]))
+    g["br-ptc-agregada"] = grafico_ptc_agregada()
+    g.update(cartoes("ipca", ["ipca-projecoes-focus", "contribuicao-12m", "ipca-difusao-grupos"]))
+    # difusão só com as duas linhas, com e sem alimentação e bebidas, sem as barras por grupo (pedido dele em 05/12/2026)
+    dg = g["ipca-difusao-grupos"]
+    variantes = []
+    for rot, de in (("No mês", "Sem alimentação, no mês"), ("Média de 3 meses", "Sem alimentação, média de 3 meses")):
+        v = next(x for x in dg["variantes"] if x["rot"] == de)
+        cheio = next(s for s in v["series"] if s["nome"] == "Índice de difusão")
+        sem = next(s for s in v["series"] if s["nome"] == "Índice sem alimentação e bebidas")
+        variantes.append(dict(rot=rot, series=[
+            dict(nome="Com alimentação e bebidas", cor=BRANCO, largura=3, rotulo=True, dados=cheio["dados"]),
+            dict(nome="Sem alimentação e bebidas", cor=LARANJA, largura=3, rotulo=True, dados=sem["dados"])]))
+    g["ipca-difusao-grupos"] = dict({k: x for k, x in dg.items() if k not in ("variantes", "series", "selecao")},
+                                    titulo="Índice de difusão do IPCA com e sem alimentação e bebidas",
+                                    subtitulo="Percentual dos subitens com alta de preço, em %", series=[],
+                                    variantes=variantes)
     foc = cn.graficos_focus()[0]
     foc.update(id="br-focus-dez", eventos=EVENTOS)
     g["br-focus-dez"] = foc
@@ -214,7 +355,7 @@ def graficos():
     faltam = [i for _, i, _ in SECOES if i not in g]
     if faltam:
         raise RuntimeError("parte Brasil sem: %s" % ", ".join(faltam))
-    if len(SECOES) > 22:                    # eram 20; concessões PJ, contribuições e difusão do IPCA pedidos em 05/12
+    if len(SECOES) > 22:                    # eram 20; pedidos de 05/12: +concessões PJ, PTC agregada, contribuições e difusão, −serviços e administrados
         raise RuntimeError("parte Brasil passou de 22 gráficos")
     return g
 
