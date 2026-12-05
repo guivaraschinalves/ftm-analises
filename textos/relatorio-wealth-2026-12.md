@@ -94,34 +94,13 @@ Outro fator por trás dos spreads são os juros do Tesouro americano, que baliza
 
 No horizonte longo, são patamares normais: a média do de 10 anos desde 1962 é de 5,8%. Mas são altos para os últimos 20 anos (2,3% em média de 2009 a 2021), e as empresas estão tendo de se adaptar a uma mudança de regime.
 
-##
-
-A mudança de regime aparece na curva inteira, mas a alta mais recente veio na ponta curta. Desde o fim de 2025, o título de 2 anos subiu de 3,47% para 4,86%, mais que o de 10 anos, de 4,18% para 5,08%.
-
-Desde a reunião do Fed de 28/10, o de 2 anos subiu mais 19 pontos-base, e o de 10 anos quase não se mexeu (de 5,05% para 5,08%): o mercado passou a precificar um ciclo de alta de juros, tema da parte do Fed.
-
-## Condições financeiras
-
-fonte: chicago-nfci | Federal Reserve Bank of Chicago, National Financial Conditions Index | https://www.chicagofed.org/research/data/nfci/current-data
-
-O [índice de condições financeiras do Fed de Chicago](fonte:chicago-nfci) (NFCI) resume indicadores de juros, crédito, ações e alavancagem. Zero é a média desde 1971; valor positivo indica condições mais apertadas que a média, e negativo, mais frouxas.
-
-O índice ainda está do lado frouxo (−0,41 em 27/11), mas aperta desde o início de outubro (−0,50). O subíndice de crédito passou para o lado apertado (0,01), o que não acontecia desde abril de 2025.
-
-##
-
-fonte: sffed-proxy | Federal Reserve Bank of San Francisco, Proxy Funds Rate | https://www.frbsf.org/research-and-insights/data-and-indicators/proxy-funds-rate/
-
-A [proxy funds rate do Fed de San Francisco](fonte:sffed-proxy) traduz as condições financeiras (juros longos, hipotecas e spreads de crédito) em uma taxa de fed funds equivalente. Ela estava em 5,26% em 27/11, contra 3,88% da efetiva: o mercado já aperta como se os juros estivessem 1,38 ponto acima.
-
-No início do ano, a proxy estava abaixo da efetiva (−0,10 ponto). Uma diferença desse tamanho não aparecia desde novembro de 2023.
-
-##
-fonte: sffed-mpu | Federal Reserve Bank of San Francisco, Market-Based Monetary Policy Uncertainty | https://www.frbsf.org/research-and-insights/data-and-indicators/market-based-monetary-policy-uncertainty/
-
-Condições financeiras mais apertadas, spreads de crédito abrindo e um ciclo de alta de juros esperado se somam em incerteza. A [medida do Fed de San Francisco](fonte:sffed-mpu) aponta nessa direção: a incerteza do mercado sobre o juro curto daqui a 12 meses foi de 0,81 ponto no fim de 2025 para 1,46 em 20/11, o maior nível desde dezembro de 2023 e acima de 93% dos dias desde 1990.
-
 ## Fed
+
+O mercado precifica um ciclo de alta de juros nos EUA, e isso aparece na ponta curta da curva. Desde o fim de 2025, o título de 2 anos subiu de 3,47% para 4,86%, mais que o de 10 anos, de 4,18% para 5,08%.
+
+Desde a reunião do Fed de 28/10, o de 2 anos subiu mais 19 pontos-base, enquanto o de 10 anos quase não se mexeu (de 5,05% para 5,08%).
+
+##
 
 O mercado não está restritivo a ponto de pedir cortes, e a assimetria dos juros é de alta: o juro real básico ex post está praticamente zerado, com a fed funds efetiva em 3,88% em outubro e o PCE em 3,84% em 12 meses. Mesmo vendo choques de oferta, o Fed não quer deixar as expectativas piorarem: quanto piores elas ficam, mais difícil trazer a inflação de volta à meta.
 
@@ -137,11 +116,24 @@ Quem votou pela alta aceitaria a manutenção desde que o mercado entendesse que
 
 O mercado precifica a meta dos fed funds entre 4,50% e 4,75% em março de 2027 (52,8% de probabilidade), e esse intervalo segue o mais provável até a reunião de novembro de 2027. A assimetria é de alta: em novembro de 2027, a chance de juros acima desse intervalo soma 45%, contra 21% de juros abaixo.
 
+## Condições financeiras
+fonte: chicago-nfci | Federal Reserve Bank of Chicago, National Financial Conditions Index | https://www.chicagofed.org/research/data/nfci/current-data
+
+O aperto não ficou só no crédito. O [índice de condições financeiras do Fed de Chicago](fonte:chicago-nfci) (NFCI) resume juros, crédito, ações e alavancagem; zero é a média desde 1971, valor positivo indica condições mais apertadas que a média, e negativo, mais frouxas.
+
+O índice ainda está do lado frouxo (−0,41 em 27/11), mas aperta desde o início de outubro (−0,50). O subíndice de crédito, que capta o mesmo estresse visto nos spreads, passou para o lado apertado (0,01), o que não acontecia desde abril de 2025.
+
 ##
+fonte: sffed-proxy | Federal Reserve Bank of San Francisco, Proxy Funds Rate | https://www.frbsf.org/research-and-insights/data-and-indicators/proxy-funds-rate/
 
-Em 10/11, horas antes do CPI de outubro, Christopher Waller disse em Londres que apoiaria uma alta de 0,25 ponto em dezembro mesmo que a inflação melhorasse. Se o núcleo do CPI viesse perto de 0,3% no mês ou acima, como nos dois meses anteriores, uma alta de 0,50 ponto deveria ser considerada: "subir só 0,25 ponto poria a nossa credibilidade em risco".
+Com juros longos mais altos e spreads abrindo, o mercado já faz parte do trabalho do Fed. A [proxy funds rate do Fed de San Francisco](fonte:sffed-proxy) traduz as condições financeiras (juros longos, hipotecas e spreads de crédito) em uma taxa de fed funds equivalente: ela estava em 5,26% em 27/11, contra 3,88% da efetiva, como se os juros já estivessem 1,38 ponto acima.
 
-O núcleo veio em 0,3%. A probabilidade de alta de 0,50 ponto chegou ao pico de 18% em 12/11 e estava em 7% em 04/12.
+No início do ano, a proxy estava abaixo da efetiva (−0,10 ponto). Uma diferença desse tamanho não aparecia desde novembro de 2023.
+
+##
+fonte: sffed-mpu | Federal Reserve Bank of San Francisco, Market-Based Monetary Policy Uncertainty | https://www.frbsf.org/research-and-insights/data-and-indicators/market-based-monetary-policy-uncertainty/
+
+Condições financeiras mais apertadas, spreads de crédito abrindo e um ciclo de alta de juros esperado se somam em incerteza. A [medida do Fed de San Francisco](fonte:sffed-mpu) aponta nessa direção: a incerteza do mercado sobre o juro curto daqui a 12 meses foi de 0,81 ponto no fim de 2025 para 1,46 em 20/11, o maior nível desde dezembro de 2023 e acima de 93% dos dias desde 1990.
 
 ## Atividade
 
@@ -168,18 +160,6 @@ Vemos isso nas contas externas da Coreia, que exporta chips de memória da SK Hy
 E nas de Taiwan, que exporta os chips e semicondutores da TSMC: o superávit em conta corrente em 4 trimestres chegou a US$ 259 bi no 3º tri de 2026, contra US$ 149 bi um ano antes.
 
 Como disse Jensen Huang no Congresso, é tão verdade que vale a pena para os outros países fabricar o que os EUA precisam quanto que vale a pena para os EUA que o mundo construa sua economia em torno deles. Ainda assim, isso aumenta a dependência externa e deixa fora dos EUA os empregos da manufatura.
-
-## Renda e consumo
-
-O consumo ainda está forte, mas a renda das famílias perde força. No custo do trabalho (ECI), abriu-se uma boca de jacaré: os salários desaceleraram de 3,36% em 12 meses no fim de 2025 para 3,12% em setembro, e os benefícios aceleraram de 3,41% para 3,91%.
-
-O ganho médio por hora também desacelera, com um viés de composição, porque inclui quem trabalha meio período; ele aparece na parte de emprego.
-
-##
-
-A renda disponível real cresce pouco: 1,6% em 12 meses em outubro. A taxa de poupança caiu de 4,4% em julho para 3,6% em setembro e estava em 4,1% em outubro: as famílias estão consumindo uma parte maior da renda, o que não é bom para o consumo à frente.
-
-É uma economia cada vez mais dependente da IA.
 
 ## Inflação
 
