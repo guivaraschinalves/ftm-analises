@@ -60,7 +60,7 @@ import xls  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SAIDA = os.path.join(RAIZ, "dados", "gave.json")
-CACHE = os.path.join(RAIZ, "dados", ".cache-gave")
+CACHE = os.path.join(RAIZ, "insumos", ".cache-gave")  # a cópia de Yale, para quando o site cair
 
 SHILLER = "http://www.econ.yale.edu/~shiller/data/ie_data.xls"
 OURO = "https://raw.githubusercontent.com/datasets/gold-prices/main/data/monthly.csv"

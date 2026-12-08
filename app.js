@@ -85,15 +85,19 @@
   // Um arquivo por assunto. Cada um traz assunto, fonte, data de referência,
   // uma apresentação e as suas seções; um que faltar é só ignorado. A ordem
   // aqui é a ordem da página.
-  // A análise vem primeiro: ela é o que se lê de ponta a ponta. Os painéis
-  // antigos ficam embaixo, fechados, como acervo.
-  // a ordem é a do índice; assuntos do mesmo "grupo" ficam juntos
-  var FONTES = ["dados/gave.json", "dados/leituras-de-ciclo.json", "dados/relatorio-wealth-2026-12.json",
-                "dados/cenario-2026-11-08.json",
-                "dados/cenario-2026-10-28-fomc.json",
-                "dados/orcamento-2027.json", "dados/defasagem-combustiveis.json", "dados/eleicoes.json", "dados/midterms-2026.json",
-                "dados/petroleo.json", "dados/ueno-bank.json", "dados/migracao-europa.json", "dados/gasto-publico.json",
-                "dados/argentina.json", "dados/ministros-fazenda.json", "dados/missao-global-miami.json"];
+  // A ordem aqui é a da página inicial e do índice, e também a do ftm.app.br
+  // (o montar_protegido.py do lps-ftm lê esta lista). Assuntos do mesmo
+  // "grupo" ficam juntos; dentro do grupo, o mais recente primeiro. Os grupos:
+  // Análise de Cenário (os relatórios e lives, por data), O Ciclo Econômico
+  // (Gave, que se atualiza sozinho), Eventos e Análises Variadas.
+  var FONTES = ["dados/relatorio-wealth-2026-12.json", "dados/leituras-de-ciclo.json",
+                "dados/cenario-2026-11-08.json", "dados/cenario-2026-10-28-fomc.json",
+                "dados/gave.json",
+                "dados/missao-global-miami.json",
+                "dados/gasto-publico.json", "dados/migracao-europa.json", "dados/ministros-fazenda.json",
+                "dados/petroleo.json", "dados/argentina.json", "dados/orcamento-2027.json",
+                "dados/midterms-2026.json", "dados/ueno-bank.json", "dados/eleicoes.json",
+                "dados/defasagem-combustiveis.json"];
   // Uma página pode pedir outros arquivos: <body data-fontes="dados/x.json">.
   if (document.body && document.body.getAttribute("data-fontes")) {
     FONTES = document.body.getAttribute("data-fontes").split(/\s*,\s*/);
@@ -5981,10 +5985,17 @@
   }
 
   // ---------- página inicial ----------
-  // No ftm.app.br (o index.html de lá traz data-inicio), a página abre num
-  // catálogo das análises, agrupadas como no índice, e cada cartão abre a
-  // sua. Sem o atributo (o github.io), abre direto na primeira, como sempre.
+  // Com data-inicio no <body> (o index.html do github.io e o do ftm.app.br),
+  // a página abre num catálogo das análises, agrupadas como no índice, com
+  // uma busca por análise, grupo, data e título de gráfico; cada cartão abre
+  // a sua. As páginas avulsas (argentina.html etc.) não trazem o atributo e
+  // abrem direto na análise delas.
   var COM_INICIO = !!(document.body && document.body.hasAttribute("data-inicio"));
+  var buscaInicio = "";   // o termo volta preenchido quando se volta à inicial
+  // minúsculas e sem acento: "previdencia" acha "Previdência"
+  function normalizarBusca(t) {
+    return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
   function irInicio() {
     try { history.pushState(null, "", location.pathname + location.search); } catch (e) {}
     mostrarInicio();
@@ -6003,28 +6014,101 @@
     indiceItens = [];
     document.body.classList.remove("com-indice-lateral");
     document.body.classList.add("no-inicio");
-    var cat = html("div", { "class": "inicio" }), grade = null, grupo = null;
+    var cat = html("div", { "class": "inicio" }), grade = null, grupo = null, blocos = [], itens = [];
+    var totalGraficos = 0;
     docs.forEach(function (dados, i) {
       var g = dados.grupo || "";
       if (!grade || g !== grupo) {
         grupo = g;
-        if (g) cat.appendChild(html("h2", { "class": "inicio-grupo", texto: g }));
+        var bloco = html("section", { "class": "inicio-bloco" });
+        if (g) bloco.appendChild(html("h2", { "class": "inicio-grupo", texto: g }));
         grade = html("div", { "class": "inicio-grade" });
-        cat.appendChild(grade);
+        bloco.appendChild(grade);
+        cat.appendChild(bloco);
+        blocos.push({ el: bloco, itens: [] });
       }
       var total = dados.secoes.reduce(function (n, sec) { return n + sec.graficos.length; }, 0);
+      totalGraficos += total;
       var at = dados.atualizado.split("-");
+      var data = at[2] + "/" + at[1] + "/" + at[0];
+      var item = html("div", { "class": "inicio-item" });
       var a = html("a", { "class": "inicio-cartao", href: "#" + idAssunto(dados) });
       a.appendChild(html("span", { "class": "inicio-titulo", texto: dados.assunto }));
       a.appendChild(html("span", { "class": "inicio-meta",
-        texto: "Atualizada em " + at[2] + "/" + at[1] + "/" + at[0] + " · " + total + " gráficos" }));
+        texto: "Atualizada em " + data + " · " + total + " gráficos" }));
       a.addEventListener("click", function (ev) {
         ev.preventDefault();
         try { history.pushState(null, "", "#" + idAssunto(dados)); } catch (e) {}
         mostrar(i);
       });
-      grade.appendChild(a);
+      item.appendChild(a);
+      var achados = html("ul", { "class": "inicio-achados" });
+      achados.hidden = true;
+      item.appendChild(achados);
+      grade.appendChild(item);
+      // o que a busca olha: o assunto inteiro (nome, grupo, data) e cada gráfico
+      // (título, subtítulo e a seção em que está)
+      var graficos = [];
+      dados.secoes.forEach(function (sec) {
+        sec.graficos.forEach(function (gr) {
+          if (!gr.id || !gr.titulo) return;
+          graficos.push({ id: gr.id, titulo: gr.titulo,
+                          chave: normalizarBusca([gr.titulo, gr.subtitulo, sec.titulo].join(" ")) });
+        });
+      });
+      var it = { el: item, achados: achados, i: i, graficos: graficos,
+                 chave: normalizarBusca([dados.assunto, g, data, at[1] + "/" + at[0]].join(" ")) };
+      itens.push(it);
+      blocos[blocos.length - 1].itens.push(it);
     });
+    var busca = html("input", { "class": "inicio-busca", type: "search", autocomplete: "off", spellcheck: "false",
+      placeholder: "Buscar análise ou gráfico: Selic, petróleo, dívida, 11/2026…",
+      "aria-label": "Buscar análise ou gráfico" });
+    var resumo = html("p", { "class": "inicio-resumo",
+      texto: docs.length + " análises · " + totalGraficos + " gráficos" });
+    var vazio = html("p", { "class": "estado inicio-vazio", texto: "Nada encontrado com esse termo." });
+    vazio.hidden = true;
+    function filtrar() {
+      buscaInicio = busca.value;
+      var termos = normalizarBusca(busca.value).split(/\s+/).filter(Boolean);
+      var visiveis = 0, nGraf = 0;
+      itens.forEach(function (it) {
+        var bate = function (chave) { return termos.every(function (t) { return chave.indexOf(t) >= 0; }); };
+        var peloAssunto = !termos.length || bate(it.chave);
+        var achou = termos.length ? it.graficos.filter(function (gr) { return bate(gr.chave); }) : [];
+        it.el.hidden = !peloAssunto && !achou.length;
+        if (!it.el.hidden) visiveis++;
+        nGraf += achou.length;
+        it.achados.innerHTML = "";
+        it.achados.hidden = !achou.length;
+        achou.slice(0, 5).forEach(function (gr) {
+          var li = html("li");
+          var l = html("a", { href: "#" + gr.id, texto: gr.titulo });
+          l.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            try { history.pushState(null, "", "#" + gr.id); } catch (e) {}
+            mostrar(it.i, gr.id);
+          });
+          li.appendChild(l);
+          it.achados.appendChild(li);
+        });
+        if (achou.length > 5) it.achados.appendChild(html("li", { "class": "inicio-mais",
+          texto: "e mais " + (achou.length - 5) + " gráfico" + (achou.length - 5 > 1 ? "s" : "") + " nesta análise" }));
+      });
+      blocos.forEach(function (b) { b.el.hidden = b.itens.every(function (it) { return it.el.hidden; }); });
+      vazio.hidden = visiveis > 0;
+      resumo.textContent = termos.length
+        ? visiveis + (visiveis === 1 ? " análise" : " análises") + " e " + nGraf + (nGraf === 1 ? " gráfico" : " gráficos") + " com esse termo"
+        : docs.length + " análises · " + totalGraficos + " gráficos";
+    }
+    busca.addEventListener("input", filtrar);
+    busca.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { busca.value = ""; filtrar(); }
+    });
+    var topoBusca = html("div", { "class": "inicio-topo" }, [busca, resumo]);
+    cat.insertBefore(vazio, cat.firstChild);
+    cat.insertBefore(topoBusca, cat.firstChild);
+    if (buscaInicio) { busca.value = buscaInicio; filtrar(); }
     host.appendChild(cat);
     montarNav(docs, document.getElementById("nav"), -1);
     document.getElementById("rodape").innerHTML = "";

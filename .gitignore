@@ -26,8 +26,8 @@ planilhas/dados/.cache-anp-revenda/
 # Síntese Semanal. Veja o cabeçalho de planilhas/scripts/composicao_anp.py.
 
 # Comex Stat: os CSV anuais (20 a 140 MB cada) são lidos e apagados; o
-# agregado mensal de cada ano, em dados/.cache-comex/*.json, fica versionado.
-dados/.cache-comex/bruto/
+# agregado mensal de cada ano, em insumos/.cache-comex/*.json, fica versionado.
+insumos/.cache-comex/bruto/
 # ANP (produção e refino) e JODI (zip de 58 MB): baixados a cada rodada.
 dados/.cache-anp/
 dados/.cache-jodi/

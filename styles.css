@@ -1038,7 +1038,7 @@ body.apres-aberta { overflow: hidden; }
 .regiao-controles .regiao-rotulo { font-size: 13px; color: var(--ink-2); }
 @media (max-width: 720px) { .regiao-controles { padding: 0 10px 8px; } }
 
-/* ---------- página inicial (só com data-inicio, no ftm.app.br) ---------- */
+/* ---------- página inicial (data-inicio: github.io e ftm.app.br) ---------- */
 .inicio { margin-bottom: 30px; }
 .inicio-grupo {
   margin: 30px 0 12px; font-size: 12.5px; font-weight: 600; letter-spacing: .12em;
@@ -1054,3 +1054,20 @@ body.apres-aberta { overflow: hidden; }
 .inicio-cartao:hover, .inicio-cartao:focus-visible { border-color: var(--accent); background: var(--accent-wash); outline: none; }
 .inicio-titulo { font-size: 17px; font-weight: 600; line-height: 1.3; }
 .inicio-meta { margin-top: auto; font-size: 13px; color: var(--ink-2); }
+.inicio [hidden] { display: none !important; }
+.inicio-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 8px; }
+.inicio-busca {
+  flex: 1 1 320px; max-width: 560px; padding: 11px 14px; font: inherit; font-size: 15px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.inicio-busca:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-wash); }
+.inicio-busca::placeholder { color: var(--ink-2); }
+.inicio-resumo { margin: 0; font-size: 13px; color: var(--ink-2); }
+.inicio-vazio { margin: 18px 0; }
+.inicio-item { display: flex; flex-direction: column; gap: 6px; }
+.inicio-item > .inicio-cartao { flex: 1 0 auto; }
+.inicio-achados { margin: 0; padding: 4px 4px 2px 18px; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+.inicio-achados li + li { margin-top: 4px; }
+.inicio-achados a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--accent); }
+.inicio-achados a:hover, .inicio-achados a:focus-visible { color: var(--accent); outline: none; }
+.inicio-mais { list-style: none; margin-left: -18px; }
