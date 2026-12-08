@@ -117,6 +117,10 @@
     checkout: "https://followthemoney.app.br"
   };
   var MANIFESTO = document.body && document.body.getAttribute("data-manifesto");
+  // Rascunhos (só no ftm.app.br): análises que ainda não foram liberadas aos
+  // assinantes, numa pasta que o servidor só entrega a dois e-mails. Para os
+  // outros a resposta é 403 e a página segue sem a seção, sem perder o login.
+  var RASCUNHOS = document.body && document.body.getAttribute("data-rascunhos");
   function tokenSalvo() {
     try { return localStorage.getItem(GATE.chave) || null; } catch (e) { return null; }
   }
@@ -6202,12 +6206,31 @@
           return m && m.fontes ? m.fontes.map(function (f) { return pasta + f; }) : [];
         })
       : Promise.resolve(FONTES);
+    // os rascunhos pedem à parte: um 401 ou 403 aqui não é token vencido
+    function rascunhos() {
+      if (!RASCUNHOS || !token) return Promise.resolve([]);
+      function so200(url) {
+        return fetch(url, opcoes).then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+      var pasta = RASCUNHOS.replace(/[^/]*$/, "");
+      return so200(RASCUNHOS).then(function (m) {
+        if (!m || !m.fontes || !m.fontes.length) return [];
+        return Promise.all(m.fontes.map(function (f) { return so200(pasta + f); }));
+      }).then(function (lista) { return (lista || []).filter(Boolean); });
+    }
     lista.then(function (fontes) {
       FONTES = fontes;
-      return Promise.all(fontes.map(pegar).concat([carregarLogo()]));
+      return Promise.all(fontes.map(pegar).concat([carregarLogo(), rascunhos()]));
     }).then(function (r) {
       if (expirou) { esquecerToken(); return mostrarGate(); }
       docs = r.slice(0, FONTES.length).filter(Boolean);
+      // por último, num grupo só deles
+      (r[FONTES.length + 1] || []).forEach(function (d) {
+        if (!d || !d.secoes) return;
+        d.grupo = "Rascunhos";
+        docs.push(d);
+      });
       if (!docs.length) throw new Error("nenhum arquivo de dados foi carregado");
       var alvo = location.hash.length > 1 ? assuntoDoHash(location.hash.slice(1)) : null;
       if (!alvo && COM_INICIO) mostrarInicio();
