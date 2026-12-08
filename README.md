@@ -1,11 +1,56 @@
 # FtM Análises
 
 Análises de macroeconomia, finanças, economia monetária e política econômica,
-uma por assunto, com os gráficos desenhados no navegador — sem build:
+uma por assunto, com os gráficos desenhados no navegador, sem build:
 `index.html` + `app.js` + `styles.css`, e **um arquivo de dados por assunto** em
 `dados/`.
 
-No ar: <https://guivaraschinalves.github.io/ftm-analises/>
+**No ar:** <https://guivaraschinalves.github.io/ftm-analises/>. A página abre na
+lista de análises, agrupadas e com busca (por nome, grupo, data ou título de
+gráfico). Um link com `#` abre direto na análise ou no gráfico.
+
+## Onde está cada análise
+
+A ordem é a da página (lista `FONTES` no `app.js`): por grupo e, dentro dele,
+da mais recente para a mais antiga. **Assinantes** marca as que também saem no
+ftm.app.br; quem decide isso é a lista `PUBLICAR` do repositório `lps-ftm`, e
+análise nova **não** entra lá sozinha.
+
+| Grupo | Análise | Dados (`dados/`) | Script (`scripts/`) | Texto (`textos/`) | Assinantes |
+|---|---|---|---|---|---|
+| Análise de Cenário | Relatório Wealth/FtM de Dezembro | `relatorio-wealth-2026-12.json` | `wealth_dezembro.py` (+ `wealth_dezembro_brasil.py`) | `relatorio-wealth-2026-12.md` e `comentarios/` | sim |
+| Análise de Cenário | Cenário BR e EUA 16/11/26 | `leituras-de-ciclo.json` | `leituras_ciclo.py` (sai junto com `missao_miami.py`) | (o da Missão) | sim |
+| Análise de Cenário | Relatório Wealth/FtM de Novembro | `cenario-2026-11-08.json` | `cenario_novembro.py` | `cenario-2026-11-08.md` e `comentarios/` | sim |
+| Análise de Cenário | 28/10/26: Decisão do FOMC | `cenario-2026-10-28-fomc.json` | `cenario_fomc.py` | `cenario-2026-10-28-fomc.md` e `comentarios/` | sim |
+| O Ciclo Econômico | Os quatro quadrantes de Charles Gave | `gave.json` | `gave.py` (**sozinho**, todo dia) | (sem texto) | sim |
+| Eventos | Missão Global Miami | `missao-global-miami.json` | `missao_miami.py` (+ `missao_china.py`, `missao_di.py`, `missao_fiscal.py`, `missao_desequilibrios.py`) | `missao-global-miami.md` | não |
+| Análises Variadas | Gasto público | `gasto-publico.json` | `gasto_publico.py` | (sem texto) | não |
+| Análises Variadas | Migração na Europa | `migracao-europa.json` | `migracao_europa.py` | `migracao-europa.md` | não |
+| Análises Variadas | Ministros da Fazenda | `ministros-fazenda.json` | `ministros_fazenda.py` | (sem texto) | sim |
+| Análises Variadas | Petróleo, derivados e comércio exterior | `petroleo.json` | `petroleo.py` (+ `petroleo_extra.py`) | `petroleo.md` | não |
+| Análises Variadas | Argentina | `argentina.json` | `argentina.py` | (sem texto) | sim |
+| Análises Variadas | Promessas de gasto e o resultado primário de 2027 | `orcamento-2027.json` | `orcamento_2027.py` | `orcamento-2027.md` | não |
+| Análises Variadas | Midterms de 2026 nos EUA | `midterms-2026.json` | `midterms.py` (+ `midterms_*.py`) | (sem texto) | sim |
+| Análises Variadas | Ueno Bank | `ueno-bank.json` | `ueno_bank.py` | `ueno-bank.md` | sim |
+| Análises Variadas | A bolsa nas eleições presidenciais | `eleicoes.json` | `eleicoes.py` | (sem texto) | sim |
+| Análises Variadas | A defasagem dos combustíveis | `defasagem-combustiveis.json` | `defasagem_combustiveis.py` | `defasagem-combustiveis.md` | não |
+
+Análise nova: o script grava `dados/<nome>.json` com `"grupo"`, e o arquivo
+entra na `FONTES` do `app.js`, no grupo certo e no topo dele.
+
+## Mapa das pastas
+
+| Pasta | O que tem |
+|---|---|
+| raiz | o site (`index.html`, `app.js`, `styles.css`) e três páginas avulsas de uma análise só, que abrem direto nela: `argentina.html`, `gasto-publico.html` e `ministros-fazenda.html` |
+| `dados/` | **só o que o site lê**: um JSON por análise e `ordens/` (a ordem dos gráficos gravada pela própria página) |
+| `insumos/` | o que os scripts guardam ou o que chegou à mão: cópia do arquivo de Yale (`.cache-gave/`), agregado do Comex Stat (`.cache-comex/`), mapa dos EUA (`.cache-atlas/`), tabelas da Petrobras em PDF e planilha do Ipeadata |
+| `scripts/` | um gerador por análise (tabela acima) e os utilitários: `auditar.py` (conferência do JSON), `xls.py` (leitor de .xls antigo), `texto_assunto.py` e `aplicar_texto.py` (costuram `textos/` no JSON), `exportar_md.py` (análise em Markdown), `html_avulso.py` (análise num HTML só), `infografico_byd.py` (imagem da Missão) e `relatorio/` (slides em PDF) |
+| `textos/` | a prosa de cada análise (ver abaixo), `comentarios/` (um comentário por gráfico nas análises de cenário) e `arquivo/` (rascunhos antigos, fora do site) |
+| `planilhas/` | planilhas de petróleo e combustíveis, com scripts e README próprios |
+| `assets/` | imagens, logos e fundos usados pelas análises |
+
+## Fontes de cada análise
 
 | Assunto | Dados | De onde vêm |
 |---|---|---|
@@ -27,7 +72,7 @@ da **JODI**, das contas nacionais do **IBGE** (SIDRA), do IC-Br em dólar do
 **SGS**, do Brent do **FRED** e das planilhas de oferta de
 [`planilhas/`](planilhas/). As contas e as armadilhas de cada fonte estão no
 cabeçalho de `scripts/petroleo.py` e de `scripts/petroleo_extra.py`. O agregado
-mensal do Comex fica em `dados/.cache-comex/` (versionado, 2 MB): sem ele a
+mensal do Comex fica em `insumos/.cache-comex/` (versionado, 2 MB): sem ele a
 primeira rodada baixa 5 GB e leva uma hora.
 
 Fora do site, em **[`planilhas/`](planilhas/)**, ficam sete planilhas de
@@ -38,9 +83,9 @@ têm o próprio [README](planilhas/README.md).
 
 O motor de desenho é o mesmo do [ftm-dados](https://github.com/guivaraschinalves/ftm-dados):
 
-- **Menu na lateral** — um assunto retrátil por arquivo de dados, com as seções
-  dentro e os gráficos dentro delas. A página tem a mesma árvore e **tudo abre
-  fechado**: a tela inicial é o índice.
+- **Página inicial e índice**: a página abre na lista das análises, por grupo,
+  com uma busca que acha também os gráficos de dentro delas. O botão
+  **Índice**, no topo, lista as análises e as seções da que está aberta.
 - **Tela cheia** — da página inteira (botão na lateral) e de um gráfico só
   (botão **Tela cheia** no cartão). Ali os controles viram um menu de
   hambúrguer e somem sozinhos depois de uns segundos parados.

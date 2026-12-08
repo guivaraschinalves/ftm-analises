@@ -54,7 +54,7 @@ import midterms_historia
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "dados" / "midterms-2026.json"
-CACHE = RAIZ / "dados" / ".cache-atlas" / "states-albers-10m.json"
+CACHE = RAIZ / "insumos" / ".cache-atlas" / "states-albers-10m.json"
 URL_ATLAS = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-albers-10m.json"
 
 D, R, I = "#3B7DD8", "#D9453D", "#A979D9"

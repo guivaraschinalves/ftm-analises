@@ -2549,6 +2549,8 @@ def main():
         secoes.append(dict(titulo=titulo, texto="", fontes=[], figuras=[], graficos=[cripto[gid]]))
     hoje = datetime.date.today().isoformat()
     doc = dict(atualizado=hoje, referencia=hoje, formato="artigo", assunto="Missão Global Miami",
+               # cabeçalho próprio na página inicial e no índice (FONTES do app.js)
+               grupo="Eventos",
                # a identidade dos slides do evento (styles.css, :root[data-marca="missao"])
                marca="missao", capa="assets/missao/capa.jpg",
                assinatura="Missão Global Miami · Liberta Investimentos",

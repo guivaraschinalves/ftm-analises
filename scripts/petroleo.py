@@ -48,7 +48,7 @@ AS ARMADILHAS DO DOWNLOAD
 O CACHE
 
 Os CSV anuais têm de 20 a 140 MB cada. O script lê cada um uma vez, guarda só
-o agregado mensal em dados/.cache-comex/ (KB) e apaga o CSV. Na rodada
+o agregado mensal em insumos/.cache-comex/ (KB) e apaga o CSV. Na rodada
 seguinte ele pergunta ao servidor a data de cada arquivo (HEAD) e só baixa de
 novo o ano que mudou — na prática o ano corrente, e o anterior quando o MDIC
 revisa.
@@ -68,7 +68,7 @@ import petroleo_extra as pe                                  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SAIDA = os.path.join(RAIZ, "dados", "petroleo.json")
-CACHE = os.path.join(RAIZ, "dados", ".cache-comex")
+CACHE = os.path.join(RAIZ, "insumos", ".cache-comex")
 BRUTO = os.path.join(CACHE, "bruto")
 
 BASE_COMEX = "https://balanca.economia.gov.br/balanca/bd/comexstat-bd/ncm/"
@@ -665,7 +665,7 @@ NOMES_SH4 = {
 
 def sh4_exportado(ano):
     """{mês: {SH4: US$}} de todos os produtos exportados num ano, com cache
-    próprio (dados/.cache-comex/SH4_EXP_AAAA.json) — o agregado principal só
+    próprio (insumos/.cache-comex/SH4_EXP_AAAA.json) — o agregado principal só
     guarda petróleo, derivados e soja, e o ranking precisa de todos."""
     url = BASE_COMEX + "EXP_%d.csv" % ano
     arq = os.path.join(CACHE, "SH4_EXP_%d.json" % ano)
