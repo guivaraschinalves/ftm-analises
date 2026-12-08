@@ -6164,8 +6164,12 @@
       erro.hidden = true;
       botao.disabled = true;
       botao.textContent = "Verificando…";
-      fetch(GATE.api + "?action=validate", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email })
+      // sem "@" não é e-mail: é a chave de acesso ilimitado (a frase), que mostra
+      // também os Rascunhos; quem confere é o servidor
+      var chave = email.indexOf("@") < 0;
+      fetch(GATE.api + (chave ? "?action=chave" : "?action=validate"), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(chave ? { frase: email } : { email: email })
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (d && d.ok && d.token) {
           try { localStorage.setItem(GATE.chave, d.token); } catch (e) {}
