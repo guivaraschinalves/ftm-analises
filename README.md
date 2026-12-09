@@ -18,6 +18,7 @@ análise nova **não** entra lá sozinha.
 
 | Grupo | Análise | Dados (`dados/`) | Script (`scripts/`) | Texto (`textos/`) | Assinantes |
 |---|---|---|---|---|---|
+| Análise de Cenário | 09/12/26: Decisão do FOMC | `cenario-2026-12-09-fomc.json` | `cenario_fomc_dezembro.py` | (sem texto) | não |
 | Análise de Cenário | Relatório Wealth/FtM de Dezembro | `relatorio-wealth-2026-12.json` | `wealth_dezembro.py` (+ `wealth_dezembro_brasil.py`) | `relatorio-wealth-2026-12.md` e `comentarios/` | sim |
 | Análise de Cenário | Cenário BR e EUA 16/11/26 | `leituras-de-ciclo.json` | `leituras_ciclo.py` (sai junto com `missao_miami.py`) | (o da Missão) | sim |
 | Análise de Cenário | Relatório Wealth/FtM de Novembro | `cenario-2026-11-08.json` | `cenario_novembro.py` | `cenario-2026-11-08.md` e `comentarios/` | sim |
@@ -57,6 +58,7 @@ entra na `FONTES` do `app.js`, no grupo certo e no topo dele.
 | **Midterms de 2026 nos EUA** | `dados/midterms-2026.json` | Digitados de House Press Gallery, Senado e NGA (composição de antes da votação de 03/11/2026); mapa do us-atlas (Census Bureau); "Os resultados" lê a apuração da CNN (`scripts/midterms_resultados.py`); "As midterms de outros presidentes" lê as tabelas de midterms e de vetos da UCSB (`scripts/midterms_historia.py`); "O custo de vida" baixa FRED (sem User-Agent), BLS e o Wage Growth Tracker do Fed de Atlanta (`scripts/midterms_economia.py`); "Os motivos da virada" baixa Michigan (tabelas 2 e 5b), a boca de urna da CNN e a aprovação da UCSB (`scripts/midterms_motivos.py`); `scripts/midterms.py [--atualizar]`, rodado à mão |
 | **A bolsa nas eleições presidenciais** | `dados/eleicoes.json` | Baixados da API aberta do Ipeadata (Ibovespa diário desde 1993); `scripts/eleicoes.py`, rodado à mão |
 | **Os quatro quadrantes de Charles Gave** | `dados/gave.json` | Shiller (Yale), FRED, Banco Mundial e Ken French; `scripts/gave.py`, **sozinho** todo dia |
+| **Análise de Cenário: 09/12/26 - Decisão do FOMC** (seção "Numa visão austríaca") | `dados/cenario-2026-12-09-fomc.json` | FRED (PCE, M1, M2, poupança, conta do Tesouro no Fed, fed funds e ativos do Fed) e BEA (tabela 2.4.4U, para a difusão do PCE); TMS de Rothbard-Salerno montada no script; `scripts/cenario_fomc_dezembro.py`, rodado à mão |
 | **Análise de Cenário: 28/10/26 - Decisão do FOMC** | `dados/cenario-2026-10-28-fomc.json` | FRED, BLS, Fed de San Francisco, ISM (investing.com), Tesouro (MTS e TIC), Census e BIS; `scripts/cenario_fomc.py`, rodado à mão |
 | **A defasagem dos combustíveis** | `dados/defasagem-combustiveis.json` | Montados a partir das planilhas de [`planilhas/`](planilhas/); `scripts/defasagem_combustiveis.py`, rodado à mão |
 | **Migração na Europa** | `dados/migracao-europa.json` | Eurostat (`demo_pjan`, `demo_gind`, `migr_imm8`, `migr_emi2`, `migr_imm5prv`, `migr_emi3nxt`, `migr_pop3ctb`, `migr_imm3ctb`, `nama_10_gdp`), ONU via OWID, Penn World Table, Banco Mundial (`NE.GDI.FTOT.ZS`), Henley & Partners (2025) e HMRC (`NONDOMTABLES.ods`); `scripts/migracao_europa.py`, rodado à mão |
