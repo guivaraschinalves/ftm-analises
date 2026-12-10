@@ -270,6 +270,16 @@
     if (yt) {
       var q = "?rel=0&modestbranding=1&playsinline=1" + (yt[2] ? "&start=" + yt[2] + "&end=" + yt[3] : "");
       fig.className = "figura figura-video";
+      // aberto do disco (o HTML avulso), o YouTube recusa o player embutido:
+      // vira a miniatura, que abre o trecho no YouTube
+      if (location.protocol === "file:") {
+        fig.appendChild(html("a", {
+          "class": "figura-video-quadro figura-video-capa", target: "_blank", rel: "noopener noreferrer",
+          href: "https://www.youtube.com/watch?v=" + yt[1] + (yt[2] ? "&t=" + yt[2] + "s" : ""),
+          title: "Assistir no YouTube"
+        }, [html("img", { src: "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg", alt: f.legenda || "", loading: "lazy" }),
+            html("span", { "class": "figura-video-play", "aria-hidden": "true" })]));
+      } else
       fig.appendChild(html("div", { "class": "figura-video-quadro" }, [html("iframe", {
         src: "https://www.youtube-nocookie.com/embed/" + yt[1] + q,
         title: f.legenda || "Vídeo", loading: "lazy", allowfullscreen: "",
