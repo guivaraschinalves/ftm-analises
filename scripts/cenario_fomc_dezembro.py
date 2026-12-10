@@ -2,9 +2,10 @@
 """
 Monta dados/cenario-2026-12-09-fomc.json, a análise de cenário "09/12/26 -
 Decisão do FOMC", com uma seção só, "Numa visão austríaca" (pedido dele em
-09/12/2026): PCE e a meta de 2%, meses com o PCE acima de 2%, M2 e TMS,
-meses seguidos de alta de cada um, ativos do Fed com fed funds e PCE, e a
-difusão do PCE. Sem texto (só os gráficos foram pedidos).
+09/12 e 10/12/2026): banda da meta dos fed funds com ciclos de alta e de corte,
+PCE e a meta de 2%, meses com o PCE acima de 2%, M2 e TMS, meses seguidos de
+alta de cada um, ativos do Fed com fed funds e PCE, e a difusão do PCE. Sem
+texto (só os gráficos foram pedidos).
 
 Uso:
     python3 scripts/cenario_fomc_dezembro.py
@@ -13,6 +14,13 @@ Só biblioteca padrão. Rodado à mão: é o retrato de uma data.
 
 AS FONTES E AS CONTAS
 
+  - Banda da meta dos fed funds e ciclos: FRED (DFEDTAR até 15/12/2008;
+    DFEDTARL e DFEDTARU desde 16/12/2008), cruzados e completados até a data
+    de vigência mais recente com as notas de implementação oficiais do FOMC
+    (federalreserve.gov, monetaryAAAAMMDDa1.htm). Ciclos agrupam mudanças no
+    mesmo sentido separadas por menos de 365 dias (mesma regra da Selic na
+    Missão Miami): faixas vermelhas para ciclos de alta e azuis para ciclos de
+    corte.
   - PCE: FRED (PCEPI, com ajuste sazonal). A meta explícita de 2% foi
     anunciada pelo FOMC em 25/01/2012 (Statement on Longer-Run Goals and
     Monetary Policy Strategy): o gráfico começa em jan/2012.
@@ -46,6 +54,7 @@ AS FONTES E AS CONTAS
     planilha (DPCERG) contra o PCEPI do FRED nos últimos 24 meses.
 """
 import datetime
+import html
 import io
 import json
 import os
@@ -68,7 +77,12 @@ SECAO = "Numa visão austríaca"
 BRANCO, AZUL, VERMELHO, VERDE = "#FFFFFF", "#4F81BD", "#C0504D", "#9BBB59"
 CINZA = "#8a8a86"
 INICIO_META = "2012-01"        # 25/01/2012: o FOMC anuncia a meta de 2% para o PCE
+INICIO_BANDA = "2008-12-16"    # 16/12/2008: o FOMC passa da meta única para a banda de 0,25 p.p.
+FED_URL = "https://www.federalreserve.gov"
 BEA_XLSX = "https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx"
+MESES_EN = {m: i + 1 for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june",
+     "july", "august", "september", "october", "november", "december"])}
 
 serie, fred, var, desde, rot_mes = cf.serie, cf.fred, cf.var, cf.desde, cf.rot_mes
 
@@ -95,6 +109,175 @@ def faixas(s, cond):
     if ini is not None:
         out.append((ini, ant))
     return out
+
+
+# ================================================================ fed funds e ciclos
+
+def _num_fed(txt):
+    t = txt.strip().replace("\u2011", "-").replace("\u2013", "-")
+    m = re.fullmatch(r"(\d+)(?:-(\d+)/(\d+))?", t)
+    if not m:
+        raise RuntimeError("número inesperado na nota do Fed: %r" % txt)
+    v = float(m.group(1))
+    if m.group(2):
+        v += float(m.group(2)) / float(m.group(3))
+    return v
+
+
+def notas_implementacao_fomc(ultimas=5):
+    """[(vigencia_iso, piso, teto)] das últimas notas de implementação do FOMC."""
+    cal = cf.baixar(FED_URL + "/monetarypolicy/fomccalendars.htm", headers=cf.NAVEGADOR).decode("utf-8", "replace")
+    datas = sorted(set(re.findall(r"/newsevents/pressreleases/monetary(\d{8})a1\.htm", cal)))
+    if len(datas) < ultimas:
+        raise RuntimeError("calendário do FOMC trouxe poucas notas de implementação: %d" % len(datas))
+    out = []
+    for d in datas[-ultimas:]:
+        pag = cf.baixar(FED_URL + "/newsevents/pressreleases/monetary%sa1.htm" % d,
+                        headers=cf.NAVEGADOR).decode("utf-8", "replace")
+        limpo = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", pag)))
+        m = re.search(
+            r"Effective ([A-Za-z]+) (\d{1,2}), (\d{4}),.*?target range of "
+            r"(\d+(?:[-‑–]\d+/\d+)?) to (\d+(?:[-‑–]\d+/\d+)?) percent", limpo)
+        if not m:
+            raise RuntimeError("nota de implementação %s sem data de vigência ou banda" % d)
+        vig = "%04d-%02d-%02d" % (int(m.group(3)), MESES_EN[m.group(1).lower()], int(m.group(2)))
+        out.append((vig, _num_fed(m.group(4)), _num_fed(m.group(5))))
+    return sorted(out)
+
+
+def banda_fed_funds():
+    """{AAAA-MM-DD: (piso, teto)} desde 27/09/1982, conferida contra o FOMC."""
+    tar = fred("DFEDTAR", mensal=False)
+    lo = fred("DFEDTARL", mensal=False)
+    hi = fred("DFEDTARU", mensal=False)
+    if max(tar) != "2008-12-15" or min(lo) != INICIO_BANDA or set(lo) != set(hi):
+        raise RuntimeError("emenda inesperada entre DFEDTAR (%s) e DFEDTARL/U (%s)" % (max(tar), min(lo)))
+    if any(hi[d] < lo[d] for d in lo):
+        raise RuntimeError("DFEDTARU menor que DFEDTARL")
+    banda = {d: (v, v) for d, v in tar.items()}
+    for d in lo:
+        banda[d] = (lo[d], hi[d])
+
+    hoje = datetime.date.today().isoformat()
+    notas = notas_implementacao_fomc()
+    conferidas = 0
+    for vig, n_lo, n_hi in notas:
+        if vig in lo:
+            if abs(lo[vig] - n_lo) > 1e-6 or abs(hi[vig] - n_hi) > 1e-6:
+                raise RuntimeError("FRED (%s: %s-%s) diverge da nota do FOMC (%s-%s)"
+                                   % (vig, lo[vig], hi[vig], n_lo, n_hi))
+            conferidas += 1
+        elif vig <= hoje:
+            ult_fred = max(banda)
+            cur = datetime.date.fromisoformat(ult_fred) + datetime.timedelta(days=1)
+            fim = datetime.date.fromisoformat(hoje)
+            while cur <= fim:
+                iso = cur.isoformat()
+                banda[iso] = (n_lo, n_hi) if iso >= vig else banda[ult_fred]
+                cur += datetime.timedelta(days=1)
+    if conferidas < 3:
+        raise RuntimeError("poucas notas do FOMC conferidas contra o FRED: %d" % conferidas)
+
+    ks = sorted(banda)
+    buracos = [(a, b) for a, b in zip(ks, ks[1:])
+               if (datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days != 1]
+    if buracos:
+        raise RuntimeError("buracos na série diária da meta dos fed funds: %r" % (buracos[:3],))
+    ult = ks[-1]
+    print("  fed funds (banda): %s a %s (%d dias), último %.2f%% a %.2f%% (%d notas conferidas no FRED)"
+          % (ks[0], ult, len(ks), banda[ult][0], banda[ult][1], conferidas))
+    return banda
+
+
+def ciclos_fed_funds(banda):
+    ks = sorted(banda)
+    mid = {d: (a + b) / 2 for d, (a, b) in banda.items()}
+    mudancas = [(k, banda[ant], banda[k], mid[ant], mid[k])
+                for ant, k in zip(ks, ks[1:]) if banda[k] != banda[ant]]
+    if any(para == de for _, _, _, de, para in mudancas):
+        raise RuntimeError("mudança de banda sem mudança do ponto médio")
+    cs = []
+    for d, b_de, b_para, de, para in mudancas:
+        sentido = "alta" if para > de else "corte"
+        parado = cs and (datetime.date.fromisoformat(d) - datetime.date.fromisoformat(cs[-1]["fim"])).days >= 365
+        if cs and cs[-1]["sentido"] == sentido and not parado:
+            cs[-1].update(fim=d, para=para, b_para=b_para, n=cs[-1]["n"] + 1)
+        else:
+            cs.append(dict(sentido=sentido, ini=d, fim=d, de=de, para=para, b_de=b_de, b_para=b_para, n=1))
+    return cs
+
+
+def grafico_fed_funds_ciclos():
+    banda = banda_fed_funds()
+    cs = ciclos_fed_funds(banda)
+    ult = max(banda)
+    for k, c in enumerate(cs):
+        meses = mm.meses_entre(c["ini"], c["fim"])
+        c["meses"] = meses
+        c["em_curso"] = (k == len(cs) - 1
+                         and (datetime.date.fromisoformat(ult) - datetime.date.fromisoformat(c["fim"])).days < 365)
+        if c["ini"] >= "1994-01-01":
+            print("    %-5s %s a %s: %2d meses, %s -> %s (%d mudanças)%s"
+                  % (c["sentido"], c["ini"], c["fim"], meses, c["b_de"], c["b_para"], c["n"],
+                     " [em curso]" if c["em_curso"] else ""))
+
+    def sombras_desde(ini):
+        out = []
+        for c in cs:
+            if c["fim"] <= ini:
+                continue
+            nome = "Alta" if c["sentido"] == "alta" else "Corte"
+            d_lo = c["b_para"][0] - c["b_de"][0]
+            d_hi = c["b_para"][1] - c["b_de"][1]
+            var_txt = ("%s p.p." % cf.br(d_hi, 2, True) if abs(d_lo - d_hi) < 1e-6
+                       else "%s a %s p.p." % (cf.br(d_hi, 2, True), cf.br(d_lo, 2, True)))
+            suf = " (em curso)" if c["em_curso"] else ""
+            if c["ini"] == c["fim"]:
+                dica = "%s: %s, 1 mudança, %s%s" % (nome, mm.rot_mes(c["ini"]), var_txt, suf)
+            else:
+                meses = c["meses"]
+                dica = "%s: %s a %s, %d %s, %s%s" % (
+                    nome, mm.rot_mes(c["ini"]), mm.rot_mes(c["fim"]),
+                    meses, "mês" if meses == 1 else "meses", var_txt, suf)
+            out.append(dict(de=max(c["ini"], ini), ate=c["fim"],
+                            cor=VERMELHO if c["sentido"] == "alta" else AZUL,
+                            rot=str(c["meses"]) if c["meses"] > 0 else "", dica=dica))
+        return out
+
+    leg = [dict(nome="Banda da meta", cor=BRANCO, tipo="barra", opacidade=0.45, dados=[]),
+           dict(nome="Ciclos de alta", cor=VERMELHO, tipo="barra", opacidade=0.38, dados=[]),
+           dict(nome="Ciclos de corte", cor=AZUL, tipo="barra", opacidade=0.38, dados=[])]
+
+    def recorte(rot, ini, sub):
+        so_banda = ini >= INICIO_BANDA
+        nome_hi = "Limite superior" if so_banda else "Teto (meta até dez/2008)"
+        nome_lo = "Limite inferior" if so_banda else "Piso (desde dez/2008)"
+        ini_lo = ini if so_banda else "2008-12-15"
+        s_hi = {d: banda[d][1] for d in banda if d >= ini}
+        s_lo = {d: banda[d][0] for d in banda if d >= ini_lo}
+        fx = [[d, round(banda[d][0], 2), round(banda[d][1], 2)]
+              for d in sorted(banda) if d >= max(ini, INICIO_BANDA)]
+        return dict(
+            rot=rot, subtitulo=sub, sombras=sombras_desde(ini),
+            series=[
+                serie(nome_hi, BRANCO, s_hi, 2, largura=2.2, rotulo=True, legenda=False),
+                serie(nome_lo, BRANCO, s_lo, 2, largura=2.2, rotulo=True, legenda=False),
+                dict(nome=nome_hi, cor=BRANCO, tipo="faixa", opacidade=0.28, legenda=False, dados=fx),
+            ] + leg)
+
+    sub_pre = "% ao ano; até dez/2008, meta única; no alto das faixas, duração em meses"
+    sub_pos = "% ao ano; no alto das faixas, duração em meses"
+    return dict(
+        id="fed-funds-banda-ciclos",
+        titulo="Banda da meta dos fed funds: ciclos de alta e de corte",
+        subtitulo=sub_pre, unidade="%", diario=True, periodoPadrao="tudo", buracoMax=8,
+        varianteNoSubtitulo=False, coresOriginais=True,
+        fonte="Federal Reserve (FRED: DFEDTAR, DFEDTARL e DFEDTARU; FOMC) e FtM",
+        variantes=[
+            recorte("Desde 1994", "1994-01-01", sub_pre),
+            recorte("Desde dez/2008", INICIO_BANDA, sub_pos),
+            recorte("Desde 1982", "1982-09-27", sub_pre),
+        ])
 
 
 # ================================================================ PCE e a meta
@@ -301,7 +484,8 @@ def main():
     print(SECAO + "…")
     m2, tms = m2_tms()
     fonte_m = "Federal Reserve (H.6 e H.4.1, via FRED: M1SL, SAVINGSL e WTREGEN) e FtM"
-    graficos = [grafico_pce_meta(), grafico_pce_meses_acima(), grafico_m2_tms(m2, tms),
+    graficos = [grafico_fed_funds_ciclos(),
+                grafico_pce_meta(), grafico_pce_meses_acima(), grafico_m2_tms(m2, tms),
                 grafico_meses_alta("M2", "m2-meses-alta", m2, "Federal Reserve (H.6, via FRED: M2SL) e FtM", "1960-01"),
                 grafico_meses_alta("TMS", "tms-meses-alta", tms, fonte_m, "2003-02"),
                 mm.balanco_fed_pce(), grafico_difusao()]
