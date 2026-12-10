@@ -188,8 +188,6 @@ E aí fica a grande dúvida sobre a política monetária: os bancos centrais est
 
 Reparem no cuidado da palavra: ajudar a apoiar. Warsh ontem comentou que a política monetária funciona com defasagens longas e variáveis, reconheceu que a habitação sofre mais do que outros mercados e disse que os mercados já estão policiando de perto certas empresas e setores com crédito mais fraco, apertando bastante as condições para esse grupo menor (mesmo sem considerar o quadro geral restritivo).
 
-Quando você junta tudo isso no mesmo tabuleiro (Fed subindo juros com mercado já precificando nova alta em janeiro, Canadá, Europa e Japão apertando, mudança de regime nos juros longos, crédito selecionando quem sobrevive na corrida da IA e o dólar voltando a ganhar força no mundo, com quase 5% de alta ponderada pelo comércio desde setembro segundo o próprio Warsh), fica óbvio que o cenário para quem investe mudou de patamar. Não dá mais para montar carteira no piloto automático achando que o juro global vai voltar para zero.
-
 ## O Brasil na contramão e o verdadeiro problema do Real
 parte: Brasil
 fonte: copom | Banco Central do Brasil, comunicado da 283ª reunião do Copom (09/12/2026) | https://www.bcb.gov.br/publicacoes/comunicadoscopom

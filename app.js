@@ -5134,7 +5134,11 @@
       return sel;
     }
     var n = lista.length;
-    var selA = seletor("Comunicado anterior", n > 1 ? lista[n - 2].data : (lista[0] || {}).data);
+    // "padraoAnterior" (AAAA-MM-DD) abre o comparador num comunicado escolhido
+    // pela análise; sem ele, no penúltimo
+    var temPadrao = g.padraoAnterior && lista.some(function (c) { return c.data === g.padraoAnterior; });
+    var selA = seletor("Comunicado anterior", temPadrao ? g.padraoAnterior
+                       : n > 1 ? lista[n - 2].data : (lista[0] || {}).data);
     var selB = seletor("Comunicado novo", n ? lista[n - 1].data : null);
     var resumo = html("span", { "class": "comparador-resumo" });
     escolhas.appendChild(resumo);

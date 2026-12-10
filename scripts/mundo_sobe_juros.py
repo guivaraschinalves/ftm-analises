@@ -908,7 +908,7 @@ SECOES = [
     ("", "pib-familias-trimestral"),
     ("", "br-dolar-2026"),
     ("", "br-divida-duas-metodologias"),
-    ("", "divida-composicao"),
+    ("", None),                      # divida-composicao saiu (pedido do autor, 10/12)
 ]
 
 
@@ -973,9 +973,13 @@ def main():
     datas = [c["data"] for c in com["comunicados"]]
     if datas[-2:] != ["2026-10-28", "2026-12-09"]:
         raise RuntimeError("comparador do FOMC termina em %s, esperado 28/10 e 09/12" % datas[-2:])
+    # abre comparando com 16/09, a outra alta de Warsh (pedido do autor), e não com 28/10
+    if "2026-09-16" not in datas:
+        raise RuntimeError("comparador do FOMC sem o comunicado de 16/09/2026")
+    com["padraoAnterior"] = "2026-09-16"
     g["fomc-comunicados"] = com
     print("Dólar e Brasil…")
-    for f in (grafico_dolar_amplo, grafico_ptax, grafico_ipca15, grafico_divida, grafico_dpf):
+    for f in (grafico_dolar_amplo, grafico_ptax, grafico_ipca15, grafico_divida):
         x = f()
         g[x["id"]] = x
     faltam = [i for i in _ids_secoes() if i not in g]
