@@ -17,6 +17,8 @@ Mas teve uma frase do Warsh que passou meio batida e que dá o tom do momento at
 
 E é exatamente isso que nós estamos vendo esta semana. No mesmo dia em que o Fed subiu juros, o [Canadá também subiu](fonte:boc). A Inglaterra já subiu em novembro e pode subir de novo na semana que vem. O Banco Central Europeu e o Banco do Japão devem ir pelo mesmo caminho daqui a alguns dias. O mundo voltou a subir juros.
 
+##
+
 Só que, no meio dessa onda de aperto, o próprio Warsh fez ontem uma admissão importante sobre o mercado de crédito: ele disse que as condições financeiras já ficaram bem mais duras em setores e empresas específicas, mesmo que ainda não pareçam restritivas no agregado. Isso abre uma dúvida séria sobre até onde esse ciclo de juros pode ir sem apertar demais quem já está esticado.
 
 Aí ficam três perguntas que a gente precisa responder neste vídeo. Primeiro: por que todos esses bancos centrais estão apertando juntos de novo? Segundo: como está de fato o mercado de crédito, e será que o Fed está subindo juros em uma economia que já está ficando restritiva por conta própria? E terceiro, a pergunta que mais interessa para o nosso bolso: o que isso significa para o Brasil, que subiu juros quando o mundo cortava, cortou até 13,75% e agora parou exatamente quando o resto do mundo voltou a subir? Será que o dólar alto e a pressão no Real são culpa do Kevin Warsh? Já adianto: não creio que esse seja o maior problema do Real. Mas vamos por partes, porque tem muita coisa importante acontecendo ao mesmo tempo.
@@ -45,8 +47,6 @@ Quem ganha a contrapartida industrial disso são países asiáticos como Coreia 
 
 ##
 
-##
-
 - **Mercado de trabalho:** Muita gente estranhou o Fed subir juros logo depois de o payroll de novembro vir bem abaixo do esperado, com fechamento líquido de 6 mil vagas (além de revisões negativas de 78 mil nos dois meses anteriores). Só que ontem o Warsh explicou por que não se abalou com esse dado. Primeiro, com a força de trabalho crescendo devagar, não é preciso criar tanta vaga por mês para segurar o desemprego, que inclusive caiu para 4,0%. Segundo, ele lembrou uma estatística importante sobre esse dado que Wall Street acompanha tanto: a primeira leitura mensal do payroll tem um intervalo de confiança de 95% de mais ou menos 120 mil vagas, ou seja, vem com muito ruído e revisão.
 
 ##
@@ -60,6 +60,8 @@ Por isso, Warsh disse que não se prende a um número isolado e deixou claro qua
 ##
 
 E o próprio Warsh trouxe uma contagem de difusão: de 199 itens que compõem a cesta do PCE, 52% estão subindo acima de 3% ao ano. Antes da pandemia, a média era de 32%.
+
+##
 
 E aqui tem uma frase dele que resume a mudança de filosofia no Fed, quando uma repórter perguntou sobre o custo de vida e o endividamento recorde no cartão de crédito nos Estados Unidos. Ele respondeu direto: "Wall Street muitas vezes quer dinheiro barato. O que Main Street precisa é de moeda estável", para que o poder de compra do salário dure até o fim do mês. É música para os ouvidos de quem entende que inflação é perda de poder de compra e corrói o bolso de quem trabalha.
 

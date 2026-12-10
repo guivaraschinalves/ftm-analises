@@ -2515,6 +2515,15 @@
         } else if (s.tipo === "barra" && g.agrupadas) {
           // lado a lado: cada barra vale por si, e o zero entra na escala
           mn = Math.min(mn, p.v, 0); mx = Math.max(mx, p.v, 0);
+        } else if (s.tipo === "barra" && s.recorte) {
+          // "recorte" (do ftm-dados): uma parcela dentro da ponta da coluna já
+          // contada (a revisão do payroll), sem somar na escala. Com
+          // "sobreTotal", vai da ponta da coluna até o valor anterior, que pode
+          // passar dela (mês revisado para baixo): esse ponto entra na escala.
+          if (s.sobreTotal) {
+            var antesR = (pilhaPos[p.i] || 0) + (pilhaNeg[p.i] || 0) - p.v;
+            mn = Math.min(mn, antesR); mx = Math.max(mx, antesR);
+          }
         } else if (s.tipo === "barra") {
           if (p.v >= 0) pilhaPos[p.i] = (pilhaPos[p.i] || 0) + p.v;
           else pilhaNeg[p.i] = (pilhaNeg[p.i] || 0) + p.v;
@@ -2936,12 +2945,43 @@
     });
     g.series.forEach(function (s, k) {
       if (s.tipo !== "barra" || g.agrupadas || s.dentro) return;
-      var cor = corNoTema(s.cor, pal);
+      var cor = corNoTema(s.cor, pal), idHach = null, degraus = [], ultRec = null;
+      // "hachura" (do ftm-dados): listras na cor da série sobre o fundo
+      if (s.hachura) {
+        idHach = idClip + "-hach-" + k;
+        svg.insertBefore(el("defs", {}, [
+          el("pattern", { id: idHach, patternUnits: "userSpaceOnUse", width: 10, height: 10,
+                          patternTransform: "rotate(45)" }, [
+            el("rect", { width: 10, height: 10, fill: pal.bg, "fill-opacity": s.recorte ? 0.65 : 0.25 }),
+            el("line", { x1: 0, y1: 0, x2: 0, y2: 10, stroke: cor, "stroke-width": 2.4, "stroke-opacity": 0.9 })
+          ])
+        ]), svg.firstChild);
+      }
       vis[k].forEach(function (p) {
         if (!p.v) return;
-        var b = p.v >= 0 ? baseP : baseN, antes = b[p.i] || 0, depois = antes + p.v;
-        b[p.i] = depois;
+        var b = p.v >= 0 ? baseP : baseN, antes, depois;
+        if (s.recorte) {
+          // a parcela fica na ponta da coluna já desenhada, sem mexer na pilha;
+          // "sobreTotal": a revisão pode ter sinal contrário ao da coluna
+          depois = s.sobreTotal ? (baseP[p.i] || 0) + (baseN[p.i] || 0) : (b[p.i] || 0);
+          antes = depois - p.v;
+        } else {
+          antes = b[p.i] || 0; depois = antes + p.v;
+          b[p.i] = depois;
+        }
         var ya = Y(antes), yb = Y(depois), h = Math.max(0.6, Math.abs(yb - ya)), xb = X(p.i + 0.5) - bw / 2;
+        // "tracejado" no recorte: degrau pontilhado na primeira divulgação
+        if (s.recorte && s.tracejado) {
+          var xEsq = X(p.i), xDir = X(p.i + 1);
+          degraus.push((ultRec === null || p.i - ultRec > 1 ? "M" : "L") + xEsq.toFixed(1) + " " + ya.toFixed(1));
+          degraus.push("L" + xDir.toFixed(1) + " " + ya.toFixed(1));
+          ultRec = p.i;
+        }
+        if (idHach) {
+          area.appendChild(el("rect", { x: xb, y: Math.min(ya, yb), width: bw, height: h,
+                                        fill: "url(#" + idHach + ")", "data-serie": s.nome }));
+          return;
+        }
         // "contorno" (vem do ftm-dados): só a borda, vazada, como as reservas
         // no slide do balanço de pagamentos; o traço entra meio traço para dentro
         area.appendChild(el("rect", s.contorno ? {
@@ -2952,6 +2992,12 @@
           "data-serie": s.nome
         }));
       });
+      if (degraus.length) {
+        area.appendChild(el("path", {
+          d: degraus.join(""), fill: "none", stroke: pal.texto, "stroke-width": 2.4,
+          "stroke-dasharray": "5 4", "stroke-linejoin": "round", opacity: 0.92
+        }));
+      }
     });
     // "valores" numa série de barras fora do "agrupadas": o número em cima
     // de cada coluna (as empresas lado a lado, uma série por grupo)
@@ -3165,6 +3211,12 @@
       if (s.tipo === "barra" && s.contorno) {
         svg.appendChild(el("rect", { x: it.x + 7, y: y - 9, width: 20, height: 18, fill: "none", stroke: cor,
                                      "stroke-width": 2 }));
+      } else if (s.tipo === "barra" && s.hachura) {
+        svg.appendChild(el("rect", { x: it.x + 6, y: y - 10, width: 22, height: 20, fill: cor }));
+        svg.appendChild(el("rect", {
+          x: it.x + 6, y: y - 10, width: 22, height: 20, fill: "url(#" + idClip + "-hach-" + g.series.indexOf(s) + ")",
+          stroke: s.tracejado ? pal.texto : cor, "stroke-width": 1.2, "stroke-dasharray": s.tracejado ? "3 2" : null
+        }));
       } else if (s.tipo === "barra" || s.tipo === "faixa") {
         svg.appendChild(el("rect", { x: it.x + 6, y: y - 10, width: 22, height: 20, fill: cor,
                                      opacity: s.tipo === "faixa" ? (s.opacidade || 0.3) * 1.6 : (s.opacidade || null) }));
@@ -5870,13 +5922,35 @@
     // appendChild o navegador pode não ter feito o layout. Com o rAF o
     // desenho acontece depois dele. As notas de margem vêm depois dos
     // gráficos pelo mesmo motivo, e porque o gráfico muda a altura da seção.
+    // Um gráfico que falha não pode levar junto os outros nem as notas: sem o
+    // posicionarNotas, as notas de uma seção ficam todas no mesmo ponto da
+    // margem, uma por cima da outra.
     var pintar = function () {
-      aDesenhar.forEach(function (c) { desenhar(c, true); });
+      aDesenhar.forEach(function (c) {
+        try { desenhar(c, true); } catch (e) { if (window.console) console.error("gráfico " + (c.grafico && c.grafico.id), e); }
+      });
       posicionarNotas(comNotas);
     };
     if (window.requestAnimationFrame) window.requestAnimationFrame(pintar);
     else setTimeout(pintar, 0);
     secoesComNotas = comNotas;
+    // A altura do texto muda depois do primeiro desenho (a fonte da web chega,
+    // um gráfico termina de montar) sem que a janela mude de tamanho; as notas
+    // seguem o trecho citado mesmo assim.
+    if (comNotas.length) {
+      var reposicionar = function () {
+        if (secoesComNotas === comNotas) posicionarNotas(comNotas);
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(reposicionar);
+      if (window.ResizeObserver) {
+        var quadro = 0;
+        new ResizeObserver(function (_, obs) {
+          if (!art.isConnected) { obs.disconnect(); return; }
+          cancelAnimationFrame(quadro);
+          quadro = requestAnimationFrame(reposicionar);
+        }).observe(art);
+      }
+    }
   }
 
   // Monta um assunto inteiro na página: assunto > seções > gráficos, tudo
@@ -6383,7 +6457,9 @@
     window.addEventListener("resize", function () {
       clearTimeout(espera);
       espera = setTimeout(function () {
-        cartoes.forEach(function (c) { desenhar(c, false); });
+        cartoes.forEach(function (c) {
+          try { desenhar(c, false); } catch (e) { if (window.console) console.error("gráfico " + (c.grafico && c.grafico.id), e); }
+        });
         posicionarNotas(secoesComNotas);
         marcarIndiceLateral();
       }, 120);

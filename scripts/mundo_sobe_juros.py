@@ -346,52 +346,8 @@ def tabela_fed_futuros():
 
 # ================================================================ mercado de trabalho e inflação
 
-def grafico_payroll():
-    atual = fred("PAYEMS")
-    safra = {}
-    url = "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PAYEMS&cosd=2025-01-01&vintage_date=2026-12-03"
-    for l in csv.DictReader(io.StringIO(cf.baixar(url).decode("utf-8-sig"))):
-        v = list(l.values())[1]
-        if v and v != ".":
-            safra[l[list(l)[0]][:7]] = float(v)
-    var_ = {k: atual[k] - atual[cf.mes_mais(k, -1)] for k in atual if k >= "2024-01" and cf.mes_mais(k, -1) in atual}
-    var_old = {k: safra[k] - safra[cf.mes_mais(k, -1)] for k in safra if cf.mes_mais(k, -1) in safra}
-    k = max(var_)
-    if k in safra:
-        raise RuntimeError("safra do ALFRED de 03/12 já traz %s: escolher outra data" % k)
-    rev = {m: var_[m] - var_old[m] for m in (cf.mes_mais(k, -2), cf.mes_mais(k, -1))}
-    print("  payroll %s: %+.0f mil; revisões %s, soma %+.0f mil" % (k, var_[k], {m: round(v) for m, v in rev.items()},
-                                                                   sum(rev.values())))
-    media3 = cf.media(var_, 3)
-    mensal = [dict(serie("Variação mensal", AZUL, var_, 0), tipo="barra"),
-              serie("Média de 3 meses", BRANCO, desde(media3, "2024-03"), 0, largura=3, rotulo=True)]
-    of12, prim12, rev1 = payroll_12m_revisoes(atual)
-    ini = "2023-01"  # sem o tombo e o repique de 2020-21, que achatam as linhas
-    return dict(id="eua-payroll-mensal", titulo="Payroll: vagas criadas por mês nos EUA",
-                subtitulo="Mil vagas, emprego fora da agricultura, com ajuste sazonal; %s: %s mil; "
-                          "revisões de %s e %s: %s mil" % (cf.rot_mes(k), br(var_[k], 0, True),
-                                                          cf.rot_mes(cf.mes_mais(k, -2)), cf.rot_mes(cf.mes_mais(k, -1)),
-                                                          br(sum(rev.values()), 0, True)),
-                unidade="n", unidade2="n", series=mensal,
-                fonte="BLS (Current Employment Statistics, via FRED e ALFRED: PAYEMS), Fed da Filadélfia, "
-                      "Fed de San Francisco e FtM",
-                variantes=[
-                    dict(rot="Variação mensal", series=mensal),
-                    dict(rot="Acumulado em 12 meses e revisões", periodoPadrao="tudo",
-                         nota="Barras: primeira revisão de cada mês (a variação na segunda divulgação menos a da "
-                              "primeira). Linhas (eixo da direita): vagas criadas em 12 meses pelo dado oficial de "
-                              "hoje e pela soma das primeiras divulgações de cada mês, sem as revisões mensais e "
-                              "anuais (Real-Time Data Set do Fed da Filadélfia e ALFRED). Mesma conta do Chart book.",
-                         series=[dict(serie("Primeira revisão", AZUL, desde(rev1, ini), 0), tipo="barra"),
-                                 serie("12 meses, oficial (dir.)", BRANCO, desde(of12, ini), 0, rotulo=True,
-                                       dir=True),
-                                 serie("12 meses, sem revisões (dir.)", VERMELHO, desde(prim12, ini), 0,
-                                       rotulo=True, dir=True)])])
-
-
-def payroll_12m_revisoes(atual):
-    """Acumulado em 12 meses (oficial e só com primeiras divulgações) e a primeira revisão de cada
-    mês, com as funções do trabalho_eua.py do ftm-dados (lps-ftm), para bater com o Chart book."""
+def _trabalho_eua():
+    """O trabalho_eua.py do ftm-dados (lps-ftm), o mesmo que monta o Chart book."""
     import importlib.util
     pasta = os.path.join(LPS, "scripts", "ftm-dados", "scripts")
     antes = list(sys.path)
@@ -401,23 +357,39 @@ def payroll_12m_revisoes(atual):
         spec.loader.exec_module(te)
     finally:
         sys.path[:] = antes                         # o módulo põe a pasta dele no começo do sys.path
-    total = te.fred("PAYEMS")
-    if max(total) != max(atual) or abs(total[max(total)] - atual[max(atual)]) > 0.5:
-        raise RuntimeError("PAYEMS do ftm-dados (%s) difere do usado aqui (%s)" % (max(total), max(atual)))
+    return te
+
+
+def grafico_payroll():
+    """O cartão "Criação de vagas (payroll) não agrícola" do Chart book, com a mesma conta do
+    trabalho_eua.py: barras do mês, a revisão desde a primeira divulgação hachurada e a média de 3
+    meses, com os botões Total e Setor privado."""
+    te = _trabalho_eua()
+    total, priv = te.fred("PAYEMS"), te.fred("USPRIV")
+    ini = "2022-01"
     prim = te.primeiras_divulgacoes(total)
-    of12 = te.dif(total, 12)
-    prim12 = {m: sum(prim[te.mes_mais(m, -i)] for i in range(12)) for m in prim
-              if all(te.mes_mais(m, -i) in prim for i in range(12))}
-    rev1, fonte_rev, novos = te.revisoes()
+    atual = te.dif(total)
+    revisado = {m: atual[m] - v for m, v in prim.items() if m in atual}
     u = max(total)
-    # conferência: o mês mais recente nas duas contas é a mesma primeira divulgação
-    if abs(prim[u] - (atual[u] - atual[cf.mes_mais(u, -1)])) > 0.5:
-        raise RuntimeError("primeira divulgação de %s não bate" % u)
-    print("  payroll 12 meses até %s: oficial %+.0f mil, sem revisões %+.0f mil (diferença %+.0f); "
-          "primeiras revisões %s (fonte %s; ALFRED em %s)"
-          % (u, of12[u], prim12[u], of12[u] - prim12[u],
-             {m: rev1[m] for m in sorted(rev1)[-3:]}, fonte_rev, novos))
-    return of12, prim12, rev1
+    print("  payroll %s: %+.0f mil (primeira divulgação); revisão de %s desde a primeira: %+.0f mil"
+          % (u, prim[u], cf.mes_mais(u, -1), revisado[cf.mes_mais(u, -1)]))
+
+    def mensal(rot, s, nome, rev=None):
+        series = [te.serie(nome + " no mês", te.AZUL, te.desde(te.dif(s), ini), 0, tipo="barra", rotulo=True)]
+        if rev:
+            series.append(te.serie("Revisão desde a 1ª divulgação", te.LARANJA,
+                                   {m: v for m, v in te.desde(rev, ini).items() if round(v)}, 0, tipo="barra",
+                                   recorte=True, sobreTotal=True, hachura=True, tracejado=True))
+        series.append(te.serie("Média de 3 meses", te.BRANCO, te.desde(te.media(te.dif(s)), ini), 0, rotulo=True))
+        return dict(rot=rot, series=series)
+    nota = ("Hachurado: quanto a variação do mês mudou desde a primeira divulgação (revisões mensais e anuais); "
+            "o traço pontilhado marca a primeira divulgação. Primeira divulgação pelo Real-Time Data Set do Fed da "
+            "Filadélfia e pelo ALFRED (St. Louis Fed). O setor privado não tem esse histórico.")
+    return dict(id="eua-payroll-mensal", titulo="Criação de vagas (payroll) não agrícola",
+                subtitulo="Mil vagas por mês, com ajuste sazonal", unidade="mil",
+                fonte="BLS (via FRED), Fed da Filadélfia, ALFRED e FtM", nota=nota,
+                series=mensal("", total, "Total", revisado)["series"],
+                variantes=[mensal("Total", total, "Total", revisado), mensal("Setor privado", priv, "Privado")])
 
 
 def grafico_seguro_desemprego():
@@ -518,6 +490,25 @@ def grafico_bolsas():
                 subtitulo="Índice, início de 2023 = 100, em moeda local; fechamento diário",
                 unidade="ind", diario=True, buracoMax=8, fonte="Yahoo Finance (S&P 500 conferido com o FRED) e FtM",
                 series=series)
+
+
+def grafico_divida_paises():
+    """Dívida bruta do governo geral em % do PIB nos países das bolsas (FMI, WEO pelo DataMapper)."""
+    ano = int(HOJE[:4])
+    weo = mm.imf_mapper("GGXWDG_NGDP")
+    paises = [("KOR", "Coreia do Sul", VERMELHO), ("TWN", "Taiwan", AZUL), ("JPN", "Japão", VERDE),
+              ("EURO", "Zona do Euro", AZUL_CL), ("USA", "EUA", BRANCO)]
+    series = []
+    for iso, nome, cor in paises:
+        d = {"%d-12" % a: v for a, v in weo[iso].items() if 2000 <= a <= ano}
+        if "%d-12" % ano not in d:
+            raise RuntimeError("FMI sem a dívida de %s em %d" % (nome, ano))
+        print("  dívida/PIB %s %d: %.1f%% (desde %s)" % (nome, ano, d["%d-12" % ano], min(d)[:4]))
+        series.append(serie(nome, cor, d, 1, rotulo=True, largura=5 if cor == BRANCO else 3))
+    return dict(id="divida-paises-bolsas", titulo="Dívida pública da Coreia do Sul, de Taiwan, do Japão, da Zona do "
+                                                  "Euro e dos EUA",
+                subtitulo="Dívida bruta do governo geral em %% do PIB, anual, desde 2000 (Coreia do Sul desde 2012); %d = estimativa do FMI" % ano,
+                unidade="pct1", buracoMax=12, fonte="FMI (World Economic Outlook) e FtM", series=series)
 
 
 # ================================================================ juros longos
@@ -887,19 +878,20 @@ BIS_BULLETIN_142 = "https://www.bis.org/publications/bulletin-142-ai-firms-fx-bo
 SECOES = [
     ("O mundo volta a subir juros", "fed-funds-banda-ciclos"),
     ("", "juros-desenvolvidos"),
+    ("", None),                     # o resto da abertura, depois do gráfico
     ("O Fed de Warsh, expectativas para 2027 e o alerta quântico", "fomc-dot-plot"),
     ("", "fed-futuros-janeiro"),
-    ("", "investimento-tres-booms"),
-    ("", "coreia-cc"),
-    ("", "taiwan-cc"),
+    ("", ("pib-eua-contribuicoes", "investimento-tres-booms")),
+    ("", "coreia-taiwan-cc"),
     ("", "eua-payroll-mensal"),
     ("", "eua-seguro-desemprego"),
     ("", "pce-meses-acima-meta"),
     ("", "pce-difusao-3"),
+    ("", None),                     # a filosofia do Fed e o alerta quântico, depois da difusão
     ("Por que o mundo está subindo juros ao mesmo tempo?", "juros-bcs-tabela"),
     ("", "energia-precos-2026"),
-    ("", "pib-eua-investimento-ti"),
-    ("", "bolsas-ia"),
+    ("", None),                     # a segunda força (IA), sem gráfico
+    ("", "divida-paises-bolsas"),
     ("Crédito mais restrito, juros longos, mudança de regime e o alerta do BIS", "treasuries-10-30-regime"),
     ("", "juros-longos-g7"),
     ("", "juros-10a-paises"),
@@ -920,15 +912,42 @@ SECOES = [
 ]
 
 
+# Coreia do Sul e Taiwan num cartão só, com um botão por país. Cada variante
+# traz o título, o subtítulo e a fonte do país; a base fica com o que é comum.
+def conta_corrente_asia(coreia, taiwan):
+    comuns = ("unidade", "barra", "buracoMax")
+    for k in comuns:
+        if coreia.get(k) != taiwan.get(k):
+            raise RuntimeError("Coreia e Taiwan diferem em %s" % k)
+    def variante(rot, c):
+        return dict(rot=rot, titulo=c["titulo"], subtitulo=c["subtitulo"], fonte=c["fonte"], series=c["series"])
+    base = {k: coreia[k] for k in comuns if k in coreia}
+    # o cabeçalho do cartão não muda com o botão: título e subtítulo dos dois países
+    base.update(id="coreia-taiwan-cc", titulo="Balanço de pagamentos da Coreia do Sul e de Taiwan: conta corrente",
+                subtitulo="US$ bilhões, acumulado em 4 trimestres", fonte=coreia["fonte"], varianteNoSubtitulo=False,
+                variantes=[variante("Coreia do Sul", coreia), variante("Taiwan", taiwan)])
+    return base
+
+
+# Cada seção tem um gráfico, vários (tupla) ou nenhum (None, só texto).
+def _ids_secao(i):
+    return [] if i is None else list(i) if isinstance(i, tuple) else [i]
+
+
+def _ids_secoes():
+    return [x for _, i in SECOES for x in _ids_secao(i)]
+
+
 def main():
     g = {}
     print("Cartões de outras análises…")
     g.update(copiar("cenario-2026-12-09-fomc", ["fed-funds-banda-ciclos", "pce-meses-acima-meta"]))
     g.update(copiar("relatorio-wealth-2026-12", ["investimento-tres-booms", "coreia-cc", "taiwan-cc", "bis-ia-fx",
-                                                 "pib-familias-trimestral"]))
+                                                 "pib-familias-trimestral", "pib-eua-contribuicoes"]))
     # o cartão do relatório de dezembro aponta para o post no X; aqui, a página oficial do boletim
     g["bis-ia-fx"].update(link=BIS_BULLETIN_142, rotuloLink="Ver no BIS")
-    g.update(copiar("missao-global-miami", ["pib-eua-investimento-ti", "juros-longos-g7"]))
+    g["coreia-taiwan-cc"] = conta_corrente_asia(g.pop("coreia-cc"), g.pop("taiwan-cc"))
+    g.update(copiar("missao-global-miami", ["juros-longos-g7"]))
     print("Juros dos bancos centrais…")
     for f in (grafico_juros_mundo, tabela_bcs, grafico_selic_fed):
         x = f()
@@ -938,7 +957,7 @@ def main():
         x = f()
         g[x["id"]] = x
     print("Energia e bolsas…")
-    for f in (grafico_energia, grafico_bolsas):
+    for f in (grafico_energia, grafico_divida_paises):
         x = f()
         g[x["id"]] = x
     print("Juros longos…")
@@ -959,10 +978,10 @@ def main():
     for f in (grafico_dolar_amplo, grafico_ptax, grafico_ipca15, grafico_divida, grafico_dpf):
         x = f()
         g[x["id"]] = x
-    faltam = [i for _, i in SECOES if i not in g]
+    faltam = [i for i in _ids_secoes() if i not in g]
     if faltam:
         raise SystemExit("gráficos que ninguém gerou: %s" % ", ".join(faltam))
-    secoes = [dict(titulo=t, texto="", fontes=[], figuras=[], graficos=[g[i]]) for t, i in SECOES]
+    secoes = [dict(titulo=t, texto="", fontes=[], figuras=[], graficos=[g[x] for x in _ids_secao(i)]) for t, i in SECOES]
     doc = dict(atualizado=HOJE, referencia=HOJE, formato="artigo", grupo=GRUPO, assunto=ASSUNTO,
                fonte="Federal Reserve, BIS, BEA, BLS, CME, OCDE, Tesouro dos EUA, Banco da Inglaterra, Ministério das "
                      "Finanças do Japão, Banco do Canadá, Yahoo Finance, Banco Central do Brasil, IBGE e Tesouro "
@@ -978,7 +997,7 @@ def main():
             raise SystemExit("aplicar_texto avisou de problema (acima)")
         with open(SAIDA, encoding="utf-8") as f:
             ids = [x["id"] for s in json.load(f)["secoes"] for x in s["graficos"]]
-        if ids != [i for _, i in SECOES]:
+        if ids != _ids_secoes():
             raise SystemExit("textos/%s.md fora do lugar: saiu %s" % (NOME, ids))
 
 
