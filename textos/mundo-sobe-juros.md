@@ -3,17 +3,23 @@
 ## O mundo volta a subir juros
 fonte: fomc-dez | Federal Reserve, comunicado do FOMC (09/12/2026) | https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm
 fonte: coletiva | Federal Reserve, coletiva de Kevin Warsh (09/12/2026), discurso de abertura | https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf
+figura: warsh-dose | youtube:_R5bWNkOOVY@638-650 | Kevin Warsh, coletiva de 09/12/2026 (10:38 a 10:50): "We removed a second dose of accommodation." | Federal Reserve, canal no YouTube | https://www.youtube.com/watch?v=_R5bWNkOOVY&t=638s
 
 Ontem, o Federal Reserve subiu a taxa básica de juros dos Estados Unidos mais uma vez. Foi uma decisão unânime, [12 a 0](fonte:fomc-dez), levando os juros americanos para a faixa de 4,00% a 4,25%.
 
 É a segunda alta promovida por Kevin Warsh desde que assumiu o comando do Fed, há cerca de sete meses. E na [coletiva de imprensa](fonte:coletiva), ele resumiu o movimento com uma frase cirúrgica: "nós tiramos uma segunda dose de acomodação".
 
+[figura:warsh-dose]
+
 ##
 fonte: boc | Banco do Canadá, decisão de juros (09/12/2026) | https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/
+figura: warsh-sincronizado | youtube:_R5bWNkOOVY@666-684 | Kevin Warsh, coletiva de 09/12/2026 (11:06 a 11:24): "We are not acting alone. Other major central banks appear to be making judgments similar to ours. (...) So a synchronous tightening is to be expected." | Federal Reserve, canal no YouTube | https://www.youtube.com/watch?v=_R5bWNkOOVY&t=666s
 
 Só que essa não foi uma reunião comum. Foi uma das coletivas mais soltas e mais informativas do Warsh até aqui. Ele falou de tudo: de como tentou encurtar o almoço do comitê para 30 minutos e levou uma revolta geral na primeira reunião, até um alerta bem sério sobre riscos cibernéticos e criptografia pós-quântica, um assunto que ele disse estar literalmente no topo das preocupações, "top of mind", dos bancos americanos.
 
 Mas teve uma frase do Warsh que passou meio batida e que dá o tom do momento atual. Ele disse que não está agindo sozinho: outros grandes bancos centrais estão fazendo julgamentos parecidos porque a inflação não é um problema exclusivo dos Estados Unidos. Então, nas palavras dele, um aperto sincronizado é esperado.
+
+[figura:warsh-sincronizado]
 
 E é exatamente isso que nós estamos vendo esta semana. No mesmo dia em que o Fed subiu juros, o [Canadá também subiu](fonte:boc). A Inglaterra já subiu em novembro e pode subir de novo na semana que vem. O Banco Central Europeu e o Banco do Japão devem ir pelo mesmo caminho daqui a alguns dias. O mundo voltou a subir juros.
 
@@ -31,8 +37,11 @@ Vamos começar pelo que aconteceu ontem em Washington. A alta de 0,25 ponto perc
 
 ##
 fonte: fomc-cal | Federal Reserve, calendário do FOMC | https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+figura: warsh-janeiro | youtube:_R5bWNkOOVY@1150-1158 | Kevin Warsh, coletiva de 09/12/2026 (19:10 a 19:18): "We'll apply the Jackson Hole standard when we meet seven, seven and a half weeks from now." | Federal Reserve, canal no YouTube | https://www.youtube.com/watch?v=_R5bWNkOOVY&t=1150s
 
 E olha como o mercado já reagiu: pelos contratos futuros no CME FedWatch, a probabilidade de mais uma alta seguida de 0,25 ponto logo na próxima reunião, em [26 e 27 de janeiro de 2027](fonte:fomc-cal), já bate na casa de 76% neste dia 10. O curioso é que o próprio Warsh faz questão de lembrar que ele não coloca um pontinho no dot plot e ontem evitou dar qualquer promessa fechada para janeiro, dizendo apenas que vai aplicar de novo o padrão de Jackson Hole daqui a sete semanas e meia. Ele é crítico declarado do forward guidance, aquela mania antiga de tentar prometer o que o Fed vai fazer daqui a um ou dois anos, e o comitê inclusive vai rever essa prática de comunicação em 2027.
+
+[figura:warsh-janeiro]
 
 ##
 fonte: econvitals | econvitals.org, investimento em IA feito nos EUA e importado | https://econvitals.org
@@ -46,8 +55,11 @@ E por que o Fed subiu de novo e o mercado já precifica mais? Vamos aos dados da
 Quem ganha a contrapartida industrial disso são países asiáticos como Coreia do Sul e Taiwan.
 
 ##
+figura: warsh-payroll | youtube:_R5bWNkOOVY@2089-2119 | Kevin Warsh, coletiva de 09/12/2026 (34:49 a 35:19): "That number when it's first announced is accurate with a confidence interval of 95%, plus or minus 120,000." | Federal Reserve, canal no YouTube | https://www.youtube.com/watch?v=_R5bWNkOOVY&t=2089s
 
 - **Mercado de trabalho:** Muita gente estranhou o Fed subir juros logo depois de o payroll de novembro vir bem abaixo do esperado, com fechamento líquido de 6 mil vagas (além de revisões negativas de 78 mil nos dois meses anteriores). Só que ontem o Warsh explicou por que não se abalou com esse dado. Primeiro, com a força de trabalho crescendo devagar, não é preciso criar tanta vaga por mês para segurar o desemprego, que inclusive caiu para 4,0%. Segundo, ele lembrou uma estatística importante sobre esse dado que Wall Street acompanha tanto: a primeira leitura mensal do payroll tem um intervalo de confiança de 95% de mais ou menos 120 mil vagas, ou seja, vem com muito ruído e revisão.
+
+[figura:warsh-payroll]
 
 ##
 
@@ -62,10 +74,16 @@ Por isso, Warsh disse que não se prende a um número isolado e deixou claro qua
 E o próprio Warsh trouxe uma contagem de difusão: de 199 itens que compõem a cesta do PCE, 52% estão subindo acima de 3% ao ano. Antes da pandemia, a média era de 32%.
 
 ##
+figura: warsh-main-street | youtube:_R5bWNkOOVY@1381-1395 | Kevin Warsh, coletiva de 09/12/2026 (23:01 a 23:15): "Wall Street often is looking for cheap money. What does Main Street need? Main Street needs stable money." | Federal Reserve, canal no YouTube | https://www.youtube.com/watch?v=_R5bWNkOOVY&t=1381s
+figura: warsh-cibernetico | youtube:_R5bWNkOOVY@1272-1297 | Kevin Warsh, coletiva de 09/12/2026 (21:12 a 21:37): "It's top of mind for them. (...) It's also top of mind for us." | Federal Reserve, canal no YouTube | https://www.youtube.com/watch?v=_R5bWNkOOVY&t=1272s
 
 E aqui tem uma frase dele que resume a mudança de filosofia no Fed, quando uma repórter perguntou sobre o custo de vida e o endividamento recorde no cartão de crédito nos Estados Unidos. Ele respondeu direto: "Wall Street muitas vezes quer dinheiro barato. O que Main Street precisa é de moeda estável", para que o poder de compra do salário dure até o fim do mês. É música para os ouvidos de quem entende que inflação é perda de poder de compra e corrói o bolso de quem trabalha.
 
+[figura:warsh-main-street]
+
 Agora, antes de sair do Fed, vale destacar um momento da coletiva. Já no discurso de abertura, Warsh falou sobre avanços em superinteligência e o risco de atores mal-intencionados usarem essas tecnologias para tentar interromper o sistema financeiro americano. Na sequência, respondendo a um jornalista que citou uma coalizão de empresas cobrando migração para criptografia pós-quântica e o alerta de Jamie Dimon de que a IA agrava a ameaça cibernética, Warsh foi categórico: disse que, nos últimos meses, quando conversa com bancos sobre economia ou inflação, os banqueiros puxam imediatamente o tema cibernético. É o assunto número um na cabeça deles ("top of mind").
+
+[figura:warsh-cibernetico]
 
 Eu já comentei aqui no canal quando discutimos segurança digital e computação quântica no caso do Bitcoin: no curto prazo, o risco quântico ainda está no campo de pesquisa, e os ataques do dia a dia continuam explorando falhas bem mais banais de software e custódia. Mas quando o presidente do Federal Reserve usa o púlpito do FOMC para dizer que a combinação de IA avançada e vulnerabilidades cibernéticas está no topo da pauta de milhares de bancos e da supervisão do Fed, é sinal de que a infraestrutura financeira global entrou numa nova era de risco tecnológico. Fica o registro para a gente acompanhar de perto.
 
@@ -106,8 +124,11 @@ fonte: jh | Federal Reserve, discurso de Kevin Warsh em Jackson Hole (28/08/2026
 E a terceira força, que os banqueiros centrais gostam menos de admitir, é o legado monetário e fiscal. Durante anos, Estados Unidos, Europa e Japão rodaram déficits públicos enormes e injetaram liquidez sem precedente. No [discurso de Jackson Hole](fonte:jh), o próprio Kevin Warsh resgatou uma frase simples que os bancos centrais tinham esquecido: "money matters", o dinheiro importa, a oferta monetária importa. Quando o sistema já está carregado de liquidez e dívida acumulada de anos anteriores, qualquer choque de energia ou corrida de investimentos encontra menos margem de erro. É por isso que hoje o Fed, o Canadá, o Reino Unido, a Austrália, a Europa e até o Japão (no seu próprio ciclo de normalização) acabam empurrados para uma postura mais dura ao mesmo tempo.
 
 ## Crédito mais restrito, juros longos, mudança de regime e o alerta do BIS
+figura: warsh-condicoes | youtube:_R5bWNkOOVY@2192-2222 | Kevin Warsh, coletiva de 09/12/2026 (36:32 a 37:02): "They are substantially tighter in certain sectors and for some certain firms." | Federal Reserve, canal no YouTube | https://www.youtube.com/watch?v=_R5bWNkOOVY&t=2192s
 
 Só que aqui entra uma contradição muito interessante que o próprio Kevin Warsh admitiu na coletiva de ontem. Ele disse, com todas as letras, que as condições financeiras apertaram, objetivamente, desde setembro, mas não no agregado. Segundo ele, o aperto está substancialmente mais duro para certas empresas e setores específicos, enquanto para outros o dinheiro continua relativamente solto.
+
+[figura:warsh-condicoes]
 
 Mas para entender por que o crédito está ficando mais restrito, a gente precisa olhar primeiro para a ponta longa da curva de juros e para algo maior que está acontecendo no mundo desenvolvido: uma mudança de regime.
 

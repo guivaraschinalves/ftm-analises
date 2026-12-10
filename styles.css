@@ -284,6 +284,12 @@ ul.artigo-texto ul li { margin: 0 0 4px; }
   display: block; width: 100%; height: auto;
   background: #fff; border: 1px solid var(--border); border-radius: 10px;
 }
+/* trecho do YouTube no meio do texto: 16:9, sem a moldura branca da imagem */
+.figura-video-quadro {
+  position: relative; aspect-ratio: 16 / 9; background: #000;
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+.figura-video-quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .figura figcaption {
   margin-top: 9px; color: var(--ink-2);
   font-size: 13.5px; line-height: 1.45;

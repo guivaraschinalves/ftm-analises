@@ -261,11 +261,26 @@
   // figura de mesmo id declarada na seção — é assim que uma tabela da Abicom
   // entra entre dois parágrafos, e não num amontoado no fim.
   var MARCA_FIGURA = /^\[figura:([\w-]+)\]$/;
+  // "youtube:ID@inicio-fim" (segundos) no lugar do arquivo vira o player do
+  // YouTube só naquele trecho: começa em `inicio` e para em `fim`.
+  var MARCA_YOUTUBE = /^youtube:([\w-]{11})(?:@(\d+)-(\d+))?$/;
   function figura(f) {
     var fig = html("figure", { "class": "figura" });
-    fig.appendChild(html("img", {
-      src: f.arquivo, alt: f.legenda || "", loading: "lazy"
-    }));
+    var yt = String(f.arquivo || "").match(MARCA_YOUTUBE);
+    if (yt) {
+      var q = "?rel=0&modestbranding=1&playsinline=1" + (yt[2] ? "&start=" + yt[2] + "&end=" + yt[3] : "");
+      fig.className = "figura figura-video";
+      fig.appendChild(html("div", { "class": "figura-video-quadro" }, [html("iframe", {
+        src: "https://www.youtube-nocookie.com/embed/" + yt[1] + q,
+        title: f.legenda || "Vídeo", loading: "lazy", allowfullscreen: "",
+        referrerpolicy: "strict-origin-when-cross-origin",
+        allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      })]));
+    } else {
+      fig.appendChild(html("img", {
+        src: f.arquivo, alt: f.legenda || "", loading: "lazy"
+      }));
+    }
     var legenda = html("figcaption", {});
     if (f.legenda) legenda.appendChild(document.createTextNode(f.legenda + " "));
     if (f.fonte) {
