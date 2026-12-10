@@ -117,10 +117,12 @@
     mesa: "/interno/noticias-diarias?volta=/interno/analises/"
   };
   var MANIFESTO = document.body && document.body.getAttribute("data-manifesto");
-  // Rascunhos (só no ftm.app.br): análises que ainda não foram liberadas aos
-  // assinantes, numa pasta que o servidor só entrega a dois e-mails. Para os
-  // outros a resposta é 403 e a página segue sem a seção, sem perder o login.
+  // "Em produção" (só no ftm.app.br): análises que ainda não foram liberadas
+  // aos assinantes, numa pasta que o servidor só entrega aos e-mails adm. Para
+  // os outros a resposta é 403 e a página segue sem a seção, sem perder o login.
+  // A pasta no servidor continua se chamando rascunhos/ (data-rascunhos).
   var RASCUNHOS = document.body && document.body.getAttribute("data-rascunhos");
+  var GRUPO_PRODUCAO = "Em produção";
   function tokenSalvo() {
     try { return localStorage.getItem(GATE.chave) || null; } catch (e) { return null; }
   }
@@ -5559,14 +5561,17 @@
       // "grupo" junta assuntos da mesma família (as análises de cenário, uma
       // por data) sob um cabeçalho no índice
       if (dados.grupo && (i === 0 || lista[i - 1].grupo !== dados.grupo)) {
-        host.appendChild(html("p", { "class": "nav-grupo", texto: dados.grupo }));
+        host.appendChild(html("p", { "class": "nav-grupo" + (dados.emProducao ? " em-producao" : ""),
+                                     texto: dados.grupo }));
       }
       var total = dados.secoes.reduce(function (n, sec) { return n + sec.graficos.length; }, 0);
       var linha = html("a", {
-        "class": "nav-assunto" + (i === atual ? " atual" : ""),
+        "class": "nav-assunto" + (i === atual ? " atual" : "") + (dados.emProducao ? " em-producao" : "") +
+                 (dados.ultimoFeito ? " ultimo-feito" : ""),
         href: "#" + idAssunto(dados)
       });
       linha.appendChild(html("span", { texto: dados.assunto }));
+      if (dados.ultimoFeito) linha.appendChild(html("span", { "class": "selo-producao selo-ultimo", texto: "Mais recente" }));
       linha.appendChild(html("span", { "class": "nav-conta", texto: total + " gráficos" }));
       linha.addEventListener("click", function (ev) {
         ev.preventDefault();
@@ -5888,7 +5893,13 @@
       capa.appendChild(html("img", { src: dados.capa, alt: dados.assunto }));
       art.appendChild(capa);
     }
-    if (dados.grupo) art.appendChild(html("p", { "class": "artigo-grupo", texto: dados.grupo }));
+    if (dados.emProducao) {
+      // a faixa deixa claro, já no topo, que a análise ainda não foi liberada
+      var faixa = html("p", { "class": "artigo-producao" });
+      faixa.appendChild(html("span", { "class": "selo-producao", texto: "Em produção" }));
+      faixa.appendChild(html("span", { texto: "Ainda não liberada aos assinantes. Só os administradores veem esta análise." }));
+      art.appendChild(faixa);
+    } else if (dados.grupo) art.appendChild(html("p", { "class": "artigo-grupo", texto: dados.grupo }));
     art.appendChild(html("h2", { "class": "artigo-titulo", texto: dados.assunto }));
     paragrafos(dados.apresentacao, "artigo-lede").forEach(function (p) {
       art.appendChild(p);
@@ -6213,8 +6224,14 @@
       var g = dados.grupo || "";
       if (!grade || g !== grupo) {
         grupo = g;
-        var bloco = html("section", { "class": "inicio-bloco" });
-        if (g) bloco.appendChild(html("h2", { "class": "inicio-grupo", texto: g }));
+        var bloco = html("section", { "class": "inicio-bloco" + (dados.emProducao ? " em-producao" : "") });
+        if (dados.emProducao) {
+          var cab = html("h2", { "class": "inicio-grupo" });
+          cab.appendChild(html("span", { "class": "selo-producao", texto: g }));
+          cab.appendChild(html("span", { "class": "inicio-grupo-nota",
+            texto: "Ainda não liberadas aos assinantes · só os administradores veem" }));
+          bloco.appendChild(cab);
+        } else if (g) bloco.appendChild(html("h2", { "class": "inicio-grupo", texto: g }));
         grade = html("div", { "class": "inicio-grade" });
         bloco.appendChild(grade);
         cat.appendChild(bloco);
@@ -6224,8 +6241,14 @@
       totalGraficos += total;
       var at = dados.atualizado.split("-");
       var data = at[2] + "/" + at[1] + "/" + at[0];
-      var item = html("div", { "class": "inicio-item" });
+      var item = html("div", { "class": "inicio-item" + (dados.ultimoFeito ? " ultimo-feito" : "") });
       var a = html("a", { "class": "inicio-cartao", href: "#" + idAssunto(dados) });
+      if (dados.emProducao) {
+        var selos = html("span", { "class": "inicio-selos" });
+        if (dados.ultimoFeito) selos.appendChild(html("span", { "class": "selo-producao selo-ultimo", texto: "Mais recente" }));
+        selos.appendChild(html("span", { "class": "selo-producao", texto: "Em produção" }));
+        a.appendChild(selos);
+      }
       a.appendChild(html("span", { "class": "inicio-titulo", texto: dados.assunto }));
       a.appendChild(html("span", { "class": "inicio-meta",
         texto: "Atualizada em " + data + " · " + total + " gráficos" }));
@@ -6391,10 +6414,17 @@
     }).then(function (r) {
       if (expirou) { esquecerToken(); return mostrarGate(); }
       docs = r.slice(0, FONTES.length).filter(Boolean);
-      // por último, num grupo só deles
-      (r[FONTES.length + 1] || []).forEach(function (d) {
-        if (!d || !d.secoes) return;
-        d.grupo = "Rascunhos";
+      // por último, num grupo só deles ("Em produção"), a mais recente
+      // primeiro e em destaque (empate de data fica na ordem da FONTES)
+      var producao = (r[FONTES.length + 1] || []).filter(function (d) { return d && d.secoes; });
+      producao.sort(function (a, b) {
+        var x = a.atualizado || "", y = b.atualizado || "";
+        return x === y ? 0 : (x < y ? 1 : -1);
+      });
+      producao.forEach(function (d, k) {
+        d.grupo = GRUPO_PRODUCAO;
+        d.emProducao = true;
+        d.ultimoFeito = k === 0;
         docs.push(d);
       });
       if (!docs.length) throw new Error("nenhum arquivo de dados foi carregado");
