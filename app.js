@@ -2182,6 +2182,76 @@
     // Lista de tópicos (as curiosidades do prospecto): título em negrito e o
     // texto embaixo, em duas colunas no formato largo e uma no em pé; a fonte
     // encolhe até tudo caber.
+    // Dot plot do FOMC (o mesmo desenho do ftm-dados): uma coluna por ano, um
+    // ponto por participante no ponto médio da meta que ele projeta; a mediana
+    // em traço vermelho e a da reunião anterior em traço cinza. A escala
+    // (min/max) é a mesma nos botões, para a troca de reunião não mexer no
+    // eixo. Embaixo de cada ano, as medianas publicadas (a atual e a anterior).
+    pontos: function (svg, g, c, ctx) {
+      var u = ctx.u, pal = ctx.pal, est = ctx.estreito, anos = g.anos;
+      var corP = corNoTema(g.cor || "#FFFFFF", pal), corM = corNoTema("#C0504D", pal), corA = "#8a8a86";
+      var ant = g.anterior || { v: [], publicadas: [] };
+      var fsL = u * (est ? 0.82 : 0.92), xl = c.x0, yl = c.y0;
+      [{ nome: "Participante", ponto: true, cor: corP }, { nome: "Mediana", cor: corM },
+       { nome: ant.rot, cor: corA }].forEach(function (it) {
+        if (!it.nome) return;
+        var w = fsL * 2 + largura(it.nome, fsL);
+        if (xl + w > c.x1) { xl = c.x0; yl += fsL * 1.6; }
+        svg.appendChild(el(it.ponto ? "circle" : "line", it.ponto
+          ? { cx: xl + fsL * 0.42, cy: yl + fsL * 0.42, r: fsL * 0.36, fill: it.cor }
+          : { x1: xl - fsL * 0.1, x2: xl + fsL * 0.95, y1: yl + fsL * 0.42, y2: yl + fsL * 0.42, stroke: it.cor, "stroke-width": 3, "stroke-dasharray": "5 3" }));
+        svg.appendChild(texto(it.nome, { x: xl + fsL * 1.2, y: yl + fsL * 0.75, "font-size": fsL, fill: pal.texto }));
+        xl += w + fsL * 1.2;
+      });
+      var esc = escalaY(g.min - 0.125, g.max + 0.125, { zero: false });
+      var fsX = u * (est ? 0.85 : 1);
+      var y0 = yl + fsL * 2.4, y1 = c.y1 - fsX * 3.9;
+      var Y = function (v) { return y1 - (v - esc.min) / (esc.max - esc.min) * (y1 - y0); };
+      var casas = casasDoPasso(esc.passo);
+      var tw = Math.max.apply(null, esc.ticks.map(function (t) { return largura(nf(casas).format(t), u * 0.9); }));
+      var xg0 = c.x0 + tw + u * 0.6;
+      esc.ticks.forEach(function (t) {
+        svg.appendChild(el("line", { x1: xg0, x2: c.x1, y1: Y(t), y2: Y(t), stroke: pal.grade, "stroke-width": 1.2 }));
+        svg.appendChild(texto(nf(casas).format(t), { x: xg0 - u * 0.4, y: Y(t), "font-size": u * 0.9, fill: pal.eixo, "text-anchor": "end", "dominant-baseline": "central" }));
+      });
+      // a largura de cada ano acompanha a fila mais longa dele, com um piso
+      // para ano de pontos espalhados; o raio cabe no degrau de 0,125
+      var maxK = g.pontos.map(function (p) { return Math.max.apply(null, p.map(function (q) { return q[1]; }).concat([1])); });
+      var pesos = maxK.map(function (m) { return Math.max(m, 6); });
+      var somaP = pesos.reduce(function (a, b) { return a + b; }, 0), larguraT = c.x1 - xg0;
+      var slots = pesos.map(function (p) { return larguraT * p / somaP; });
+      var degrau = Math.abs(Y(0) - Y(0.125));
+      var r = Math.min(u * 0.4, degrau * 0.42, Math.min.apply(null, slots.map(function (w, k) { return w * 0.88 / (pesos[k] * 2.3); })));
+      var passoX = r * 2.3, xk = xg0;
+      anos.forEach(function (a, k) {
+        var slot = slots[k], cx = xk + slot / 2, larg = 0;
+        if (k > 0) svg.appendChild(el("line", { x1: xk, x2: xk, y1: y0, y2: y1, stroke: pal.grade, "stroke-width": 1, "stroke-dasharray": "2 4" }));
+        xk += slot;
+        g.pontos[k].forEach(function (q) { larg = Math.max(larg, q[1] * passoX); });
+        var meia = Math.min(slot * 0.47, Math.max(larg / 2 + r * 1.6, slot * 0.3));
+        [[ant.v[k], corA], [g.medianas[k], corM]].forEach(function (m) {
+          if (m[0] === null || m[0] === undefined) return;
+          svg.appendChild(el("line", { x1: cx - meia, x2: cx + meia, y1: Y(m[0]), y2: Y(m[0]), stroke: m[1], "stroke-width": 3, "stroke-dasharray": "7 4" }));
+        });
+        g.pontos[k].forEach(function (q) {
+          var n = q[1], yq = Y(q[0]);
+          for (var j = 0; j < n; j++) {
+            svg.appendChild(el("circle", { cx: cx + (j - (n - 1) / 2) * passoX, cy: yq, r: r, fill: corP }));
+          }
+        });
+        var fsA = corpoQueCabe(a, fsX, slot * 0.95);
+        svg.appendChild(texto(a, { x: cx, y: y1 + fsX * 1.3, "font-size": fsA, fill: pal.texto, "text-anchor": "middle" }));
+        var pm = g.publicadas[k], pa = ant.publicadas ? ant.publicadas[k] : null;
+        if (pm !== null && pm !== undefined)
+          svg.appendChild(texto(nf(1).format(pm), { x: cx, y: y1 + fsX * 2.5, "font-size": fsX * 0.95, "font-weight": "bold", fill: corM, "text-anchor": "middle" }));
+        if (pa !== null && pa !== undefined)
+          svg.appendChild(texto(nf(1).format(pa), { x: cx, y: y1 + fsX * 3.6, "font-size": fsX * 0.9, fill: corA, "text-anchor": "middle" }));
+      });
+      var fsR = fsX * 0.8;
+      svg.appendChild(texto("Mediana", { x: c.x0, y: y1 + fsX * 2.5, "font-size": fsR, fill: corM }));
+      if (ant.rot) svg.appendChild(texto(ant.rot.replace(/^Mediana de /, ""), { x: c.x0, y: y1 + fsX * 3.6, "font-size": fsR, fill: corA }));
+    },
+
     lista: function (svg, g, c, ctx) {
       // "umaColuna": um item abaixo do outro mesmo na tela larga. "intro": um
       // parágrafo antes dos itens, para contextualizar a lista.
@@ -2255,6 +2325,22 @@
       return [[g.inicio.rot, g.inicio.v]].concat(g.passos.map(function (p) { return [p.rot, p.v === undefined ? "" : p.v]; })).concat([[g.fim.rot, g.fim.v]]);
     }
     if (g.painel === "lista") return g.itens.map(function (it) { return [it.t, it.d || ""]; });
+    if (g.painel === "pontos") {
+      // uma linha por nível da meta, com quantos participantes em cada ano;
+      // no fim, as medianas (a atual e a da reunião anterior)
+      var niv = {};
+      g.pontos.forEach(function (p) { p.forEach(function (q) { niv[q[0]] = true; }); });
+      var semNulo = function (l) { return l.map(function (v) { return v === null || v === undefined ? "" : v; }); };
+      return [["ponto médio da meta (%)"].concat(g.anos)].concat(Object.keys(niv).map(Number)
+        .sort(function (a, b) { return b - a; }).map(function (v) {
+          return [v].concat(g.pontos.map(function (p) {
+            var q = p.filter(function (x) { return x[0] === v; })[0];
+            return q ? q[1] : "";
+          }));
+        }))
+        .concat([["mediana"].concat(semNulo(g.publicadas))])
+        .concat(g.anterior ? [[g.anterior.rot.toLowerCase()].concat(semNulo(g.anterior.publicadas))] : []);
+    }
     return [];
   }
 
@@ -5284,7 +5370,7 @@
       return salvar(new Blob(["\ufeff" + lin.join("\r\n")], { type: "text/csv;charset=utf-8" }), nomeArquivo(cartao, "csv"));
     }
     if (g.painel) {
-      var cabP = g.painel === "colunas" ? [] : [["item"].concat(g.painel === "pares" ? g.colunas : ["valor"])];
+      var cabP = g.painel === "colunas" || g.painel === "pontos" ? [] : [["item"].concat(g.painel === "pares" ? g.colunas : ["valor"])];
       var lsP = cabP.concat(linhasDoPainel(g)).map(function (l) {
         return l.map(function (x) { return String(x).replace(/;/g, ",").replace(/^(-?\d+)\.(\d+)$/, "$1,$2"); }).join(";");
       });

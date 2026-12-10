@@ -2,173 +2,204 @@
 
 ## O mundo volta a subir juros
 fonte: fomc-dez | Federal Reserve, comunicado do FOMC (09/12/2026) | https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm
+fonte: coletiva | Federal Reserve, coletiva de Kevin Warsh (09/12/2026), discurso de abertura | https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf
 
-O Fed subiu os juros em 0,25 ponto em 09/12, para a faixa de 4,00% a 4,25%, por [12 votos a 0](fonte:fomc-dez). É a segunda alta desde setembro, as duas com Kevin Warsh no comando, depois do ciclo de cortes que levou a banda a 3,50% a 3,75% em dezembro de 2025.
+Ontem, o Federal Reserve subiu a taxa básica de juros dos Estados Unidos mais uma vez. Foi uma decisão unânime, [12 a 0](fonte:fomc-dez), levando os juros americanos para a faixa de 4,00% a 4,25%.
 
-Na coletiva, Warsh disse que o comitê tirou "uma segunda dose de acomodação" e que outros bancos centrais fazem julgamentos parecidos, porque a inflação não é um problema só dos EUA: um aperto sincronizado é esperado. ❓
+É a segunda alta promovida por Kevin Warsh desde que assumiu o comando do Fed, há cerca de sete meses. E na [coletiva de imprensa](fonte:coletiva), ele resumiu o movimento com uma frase cirúrgica: "nós tiramos uma segunda dose de acomodação".
 
 ##
 fonte: boc | Banco do Canadá, decisão de juros (09/12/2026) | https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/
 
-No mesmo dia, o [Banco do Canadá](fonte:boc) também subiu 0,25 ponto, para 2,75%, a segunda alta seguida. O Banco da Inglaterra subiu para 4,00% em novembro, e o BCE e o Banco do Japão decidem nos próximos dias.
+Só que essa não foi uma reunião comum. Foi uma das coletivas mais soltas e mais informativas do Warsh até aqui. Ele falou de tudo: de como tentou encurtar o almoço do comitê para 30 minutos e levou uma revolta geral na primeira reunião, até um alerta bem sério sobre riscos cibernéticos e criptografia pós-quântica, um assunto que ele disse estar literalmente no topo das preocupações, "top of mind", dos bancos americanos.
 
-Warsh também admitiu que as condições financeiras ficaram bem mais duras para algumas empresas e setores, mesmo sem parecerem restritivas no agregado. ❓ A dúvida é até onde o ciclo pode ir sem apertar demais quem já está esticado.
+Mas teve uma frase do Warsh que passou meio batida e que dá o tom do momento atual. Ele disse que não está agindo sozinho: outros grandes bancos centrais estão fazendo julgamentos parecidos porque a inflação não é um problema exclusivo dos Estados Unidos. Então, nas palavras dele, um aperto sincronizado é esperado.
 
-## O Fed de Warsh
+E é exatamente isso que nós estamos vendo esta semana. No mesmo dia em que o Fed subiu juros, o [Canadá também subiu](fonte:boc). A Inglaterra já subiu em novembro e pode subir de novo na semana que vem. O Banco Central Europeu e o Banco do Japão devem ir pelo mesmo caminho daqui a alguns dias. O mundo voltou a subir juros.
+
+Só que, no meio dessa onda de aperto, o próprio Warsh fez ontem uma admissão importante sobre o mercado de crédito: ele disse que as condições financeiras já ficaram bem mais duras em setores e empresas específicas, mesmo que ainda não pareçam restritivas no agregado. Isso abre uma dúvida séria sobre até onde esse ciclo de juros pode ir sem apertar demais quem já está esticado.
+
+Aí ficam três perguntas que a gente precisa responder neste vídeo. Primeiro: por que todos esses bancos centrais estão apertando juntos de novo? Segundo: como está de fato o mercado de crédito, e será que o Fed está subindo juros em uma economia que já está ficando restritiva por conta própria? E terceiro, a pergunta que mais interessa para o nosso bolso: o que isso significa para o Brasil, que subiu juros quando o mundo cortava, cortou até 13,75% e agora parou exatamente quando o resto do mundo voltou a subir? Será que o dólar alto e a pressão no Real são culpa do Kevin Warsh? Já adianto: não creio que esse seja o maior problema do Real. Mas vamos por partes, porque tem muita coisa importante acontecendo ao mesmo tempo.
+
+## O Fed de Warsh, expectativas para 2027 e o alerta quântico
 parte: EUA
 fonte: sep | Federal Reserve, projeções do FOMC (09/12/2026) | https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm
 
-No [dot plot](fonte:sep), a mediana dos juros no fim de 2027 ficou em 4,6%, duas altas de 0,25 ponto acima do nível atual. Dos 18 participantes, 17 projetam ao menos mais duas altas em 2027 (nove veem duas e oito, três), e só um projeta cortes.
+Vamos começar pelo que aconteceu ontem em Washington. A alta de 0,25 ponto percentual já era esperada pelo mercado, mas o foco imediatamente virou para o que vem pela frente: as expectativas de novas altas do FOMC. Nas projeções dos membros do comitê, o famoso [dot plot](fonte:sep), a mediana agora aponta a taxa básica subindo até 4,6% no fim de 2027. Na prática, 17 dos 18 dirigentes projetam pelo menos mais duas altas de 0,25 ponto no ano que vem (nove veem duas altas e oito veem três), contra apenas um participante projetando cortes.
 
 ##
 fonte: fomc-cal | Federal Reserve, calendário do FOMC | https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
 
-O mercado vai na mesma direção. Nos futuros de fed funds, pelo método do CME FedWatch, a chance de mais uma alta de 0,25 ponto na [reunião de 26 e 27 de janeiro](fonte:fomc-cal) é de 76%, e até março os juros embutem perto de uma alta e meia a partir de hoje.
-
-Warsh evitou prometer janeiro: disse que vai aplicar de novo o critério de Jackson Hole. ❓ Ele critica o forward guidance, a prática de anunciar os próximos passos com antecedência, e o comitê vai rever essa comunicação em 2027. ❓
+E olha como o mercado já reagiu: pelos contratos futuros no CME FedWatch, a probabilidade de mais uma alta seguida de 0,25 ponto logo na próxima reunião, em [26 e 27 de janeiro de 2027](fonte:fomc-cal), já bate na casa de 70% a 75% neste dia 10. O curioso é que o próprio Warsh faz questão de lembrar que ele não coloca um pontinho no dot plot e ontem evitou dar qualquer promessa fechada para janeiro, dizendo apenas que vai aplicar de novo o padrão de Jackson Hole daqui a sete semanas e meia. Ele é crítico declarado do forward guidance, aquela mania antiga de tentar prometer o que o Fed vai fazer daqui a um ou dois anos, e o comitê inclusive vai rever essa prática de comunicação em 2027.
 
 ##
 fonte: econvitals | econvitals.org, investimento em IA feito nos EUA e importado | https://econvitals.org
 
-A economia americana cresceu 4,3% anualizados no 3º trimestre, puxada pelo consumo e pelo investimento em tecnologia. Mas boa parte do boom da IA vaza pelas importações de chips e equipamentos: do investimento adicional entre 2023 e 2026, [1,1 ponto do PIB foi importado e só 0,3 ponto foi feito nos EUA](fonte:econvitals).
+E por que o Fed subiu de novo e o mercado já precifica mais? Vamos aos dados da economia americana:
 
-Por isso, as exportações líquidas tiraram 3,2 pontos do crescimento do PIB no 3º trimestre.
-
-##
-
-Quem fica com a contrapartida industrial é a Ásia. O superávit em conta corrente da Coreia do Sul chegou a US$ 266 bilhões em 4 trimestres até o 2º trimestre de 2026.
+- **Atividade e o "vazamento" do investimento:** O PIB americano cresceu acima de 4% anualizados no terceiro trimestre (4,3% na segunda estimativa), puxado pelo consumo e pelo investimento empresarial em tecnologia. Só que tem um detalhe fascinante aqui na Formação Bruta de Capital Fixo: boa parte desse boom de investimento em inteligência artificial está "vazando" para fora dos Estados Unidos via importações de chips e equipamentos. Pelos cálculos do [econvitals](fonte:econvitals), de 1,4 ponto percentual do PIB de investimento adicional com a IA entre 2023 e 2026, 1,1 ponto foi importado e apenas 0,3 ficou produzido nos EUA, tanto que as exportações líquidas tiraram 3,2 pontos do PIB no 3º trimestre.
 
 ##
 
-O de Taiwan, a US$ 259 bilhões até o 3º trimestre.
+Quem ganha a contrapartida industrial disso são países asiáticos como Coreia do Sul e Taiwan.
 
 ##
 
-O payroll de novembro mostrou fechamento líquido de 6 mil vagas, e as revisões tiraram mais 78 mil de setembro e outubro. Mesmo assim, o desemprego caiu para 4,0%.
+##
 
-Warsh disse que não se prende a um número isolado: a primeira leitura do payroll tem intervalo de confiança de 95% de cerca de 120 mil vagas para mais ou para menos. ❓ Com a força de trabalho crescendo devagar, não é preciso criar tantas vagas para segurar o desemprego.
+- **Mercado de trabalho:** Muita gente estranhou o Fed subir juros logo depois de o payroll de novembro vir bem abaixo do esperado, com fechamento líquido de 6 mil vagas (além de revisões negativas de 78 mil nos dois meses anteriores). Só que ontem o Warsh explicou por que não se abalou com esse dado. Primeiro, com a força de trabalho crescendo devagar, não é preciso criar tanta vaga por mês para segurar o desemprego, que inclusive caiu para 4,0%. Segundo, ele lembrou uma estatística importante sobre esse dado que Wall Street acompanha tanto: a primeira leitura mensal do payroll tem um intervalo de confiança de 95% de mais ou menos 120 mil vagas, ou seja, vem com muito ruído e revisão.
 
 ##
 
-O indicador que Warsh disse preferir é a média de 4 semanas dos pedidos de seguro-desemprego. ❓ Na semana de 05/12, ela ficou em 191,8 mil, a menor desde 1969.
+Por isso, Warsh disse que não se prende a um número isolado e deixou claro qual é o melhor indicador do mercado de trabalho para ele: os pedidos de seguro-desemprego (jobless claims) na média móvel de quatro semanas, que segue tão boa quanto nas últimas gerações.
 
 ##
 
-A inflação é o argumento mais forte para a alta. O PCE, o índice que o Fed persegue, subiu 3,8% em 12 meses até outubro (núcleo em 3,3%), e está acima da meta de 2% há 68 meses seguidos.
+- **Inflação:** E o mais importante para o presidente do Fed: a inflação continua alta demais. O PCE, que é o índice oficial do Fed, está em 3,8% em 12 meses (núcleo em 3,3%), já há 68 meses acima da meta de 2%.
 
 ##
 
-E a alta está espalhada. Dos 215 itens mais desagregados do PCE, 50,2% subiram mais de 3% em 12 meses em outubro, contra média de 31,7% de 2000 a 2019. Warsh citou uma conta parecida, com 199 itens: 52%, contra 32% antes da pandemia. ❓
+E o próprio Warsh trouxe uma contagem de difusão: de 199 itens que compõem a cesta do PCE, 52% estão subindo acima de 3% ao ano. Antes da pandemia, a média era de 32%.
 
-Perguntado sobre o custo de vida, ele resumiu: "Wall Street muitas vezes quer dinheiro barato; o que Main Street precisa é de moeda estável". ❓
+E aqui tem uma frase dele que resume a mudança de filosofia no Fed, quando uma repórter perguntou sobre o custo de vida e o endividamento recorde no cartão de crédito nos Estados Unidos. Ele respondeu direto: "Wall Street muitas vezes quer dinheiro barato. O que Main Street precisa é de moeda estável", para que o poder de compra do salário dure até o fim do mês. É música para os ouvidos de quem entende que inflação é perda de poder de compra e corrói o bolso de quem trabalha.
 
-## Por que o mundo sobe juros junto
+Agora, antes de sair do Fed, vale destacar um momento da coletiva. Já no discurso de abertura, Warsh falou sobre avanços em superinteligência e o risco de atores mal-intencionados usarem essas tecnologias para tentar interromper o sistema financeiro americano. Na sequência, respondendo a um jornalista que citou uma coalizão de empresas cobrando migração para criptografia pós-quântica e o alerta de Jamie Dimon de que a IA agrava a ameaça cibernética, Warsh foi categórico: disse que, nos últimos meses, quando conversa com bancos sobre economia ou inflação, os banqueiros puxam imediatamente o tema cibernético. É o assunto número um na cabeça deles ("top of mind").
+
+Eu já comentei aqui no canal quando discutimos segurança digital e computação quântica no caso do Bitcoin: no curto prazo, o risco quântico ainda está no campo de pesquisa, e os ataques do dia a dia continuam explorando falhas bem mais banais de software e custódia. Mas quando o presidente do Federal Reserve usa o púlpito do FOMC para dizer que a combinação de IA avançada e vulnerabilidades cibernéticas está no topo da pauta de milhares de bancos e da supervisão do Fed, é sinal de que a infraestrutura financeira global entrou numa nova era de risco tecnológico. Fica o registro para a gente acompanhar de perto.
+
+## Por que o mundo está subindo juros ao mesmo tempo?
 parte: Mundo
 
-Por mais de uma década depois de 2008, o normal era cortar juros junto ou segurar perto de zero. Em 2026, o filme inverteu: entre os bancos centrais desenvolvidos, ninguém cortou. A Austrália subiu cinco vezes, até 4,85% em novembro, e o Japão, que normaliza depois de décadas de juros zero ou negativos, está em 1,25% desde setembro.
+Agora vamos à pergunta central: por que outros bancos centrais estão apertando junto com os Estados Unidos? Afinal, durante mais de uma década após 2008, o normal era quase todo mundo cortar juros junto ou segurar perto de zero. Agora o filme inverteu.
 
-O Brasil foi na direção oposta: cinco cortes no ano, de 15% para 13,75%.
+Olha o retrato resumido dos bancos centrais das economias desenvolvidas agora em dezembro de 2026:
+
+- **Estados Unidos (Fed):** subiu ontem (09/12) +0,25 p.p., para 4,00%–4,25% (12 a 0), apoiado em atividade forte e inflação elevada.
+- **Canadá (BoC):** subiu também ontem (09/12) +0,25 p.p., para 2,75% (segunda alta seguida), com a economia crescendo acima do esperado em 2026 e inflação em 3,1%.
+- **Reino Unido (BoE):** já subiu para 4,00% em novembro e projeta a inflação chegando perto de 5% em meados de 2027 por conta da energia, mesmo com a atividade já sentindo a conta.
+- **Zona do Euro (BCE):** subiu até 2,50% em junho e setembro e pausou em outubro, mas o choque de energia já faz o mercado dar como praticamente certa outra alta para 2,75% agora em dezembro.
+- **Japão (BoJ):** um caso à parte, de normalização após décadas de juros zero ou negativos. Subiu para 1,25% em setembro e o governador Kazuo Ueda mantém o tom duro para ir a 1,50% na reunião de dezembro.
+- **Austrália (RBA):** deu cinco altas ao longo de 2026 até 4,85% em novembro e só pausou agora em dezembro porque consumo e setor imobiliário começaram a esfriar.
 
 ##
 fonte: bis-qr | BIS, Relatório Trimestral de dezembro de 2026 | https://www.bis.org/publications/qr-202612/rising-financing-costs-bite-markets
 
-Três forças explicam o alinhamento. A primeira é o choque de energia: com as tensões no Estreito de Ormuz e o conflito no Oriente Médio, o gás natural subiu mais rápido que o petróleo e só devolveu parte da alta, e o diesel ficou em patamar elevado, mostra o [BIS](fonte:bis-qr).
+Então, sim, há um movimento sincronizado nos países desenvolvidos, mesmo com realidades locais bem diferentes. E o que explica esse alinhamento agora? Temos três forças atuando juntas, com uma nuance geográfica muito importante no meio.
 
-Em 27/11, o gás estava 195% acima do fim de 2025, o diesel, 82%, e o petróleo, 57%. Gás e combustível pesam direto na cesta do consumidor, e a inflação seguiu acima da meta na maioria das economias avançadas.
+A primeira força é o choque externo de energia e custos. Como mostrou agora o [Relatório Trimestral de dezembro do BIS](fonte:bis-qr) (o Banco de Compensações Internacionais), as tensões no Estreito de Ormuz e o conflito no Oriente Médio fizeram os preços de gás natural subir mais rápido que o petróleo bruto (devolvendo só parte da alta depois), enquanto diesel e derivados refinados oscilaram em patamares elevados. Como gás e combustíveis pesam muito mais direto na cesta do consumidor, somados a fretes e pressões nas cadeias de suprimentos, a inflação acelerou e seguiu acima da meta na maioria das economias avançadas.
+
+##
+fonte: bis-aer | BIS, Relatório Econômico Anual de 2026, capítulo I | https://www.bis.org/publ/arpdf/ar2026e1.htm
+
+A segunda força é o boom de investimentos em IA. Entretanto, a corrida da inteligência artificial está puxando o crescimento e os mercados de forma desigual no mapa:
+
+- Nos Estados Unidos, que são o epicentro disso tudo, o investimento pesado (capex) das gigantes de tecnologia em data centers, semicondutores e energia segurou a economia. Pelo [Relatório Econômico Anual de 2026 do BIS](fonte:bis-aer) (publicado em junho), investimentos ligados à IA contribuíram, por algumas estimativas, com cerca de 1 ponto percentual para o crescimento real do PIB americano em 2025.
+
+##
+fonte: jh | Federal Reserve, discurso de Kevin Warsh em Jackson Hole (28/08/2026) | https://www.federalreserve.gov/newsevents/speech/warsh20260828a.htm
+
+- Na Ásia avançada (Coreia do Sul, Japão e cadeias de semicondutores), o peso desse ciclo aparece com força nas exportações de hardware e chips (e até na volatilidade recente das bolsas asiáticas ligadas a semicondutores).
+- Já a Europa ficou bem mais para trás, com menos capital privado em IA e difusão tecnológica mais lenta. Resultado? Os europeus sentem muito pouco esse motor da IA e sofrem em cheio o peso do choque de energia. Por isso o BCE e o Banco da Inglaterra enfrentam o pior dos mundos: inflação subindo por energia enquanto a atividade patina.
+
+E a terceira força, que os banqueiros centrais gostam menos de admitir, é o legado monetário e fiscal. Durante anos, Estados Unidos, Europa e Japão rodaram déficits públicos enormes e injetaram liquidez sem precedente. No [discurso de Jackson Hole](fonte:jh), o próprio Kevin Warsh resgatou uma frase simples que os bancos centrais tinham esquecido: "money matters", o dinheiro importa, a oferta monetária importa. Quando o sistema já está carregado de liquidez e dívida acumulada de anos anteriores, qualquer choque de energia ou corrida de investimentos encontra menos margem de erro. É por isso que hoje o Fed, o Canadá, o Reino Unido, a Austrália, a Europa e até o Japão (no seu próprio ciclo de normalização) acabam empurrados para uma postura mais dura ao mesmo tempo.
+
+## Crédito mais restrito, juros longos, mudança de regime e o alerta do BIS
+
+Só que aqui entra uma contradição muito interessante que o próprio Kevin Warsh admitiu na coletiva de ontem. Ele disse, com todas as letras, que as condições financeiras apertaram, objetivamente, desde setembro, mas não no agregado. Segundo ele, o aperto está substancialmente mais duro para certas empresas e setores específicos, enquanto para outros o dinheiro continua relativamente solto.
+
+Mas para entender por que o crédito está ficando mais restrito, a gente precisa olhar primeiro para a ponta longa da curva de juros e para algo maior que está acontecendo no mundo desenvolvido: uma mudança de regime.
+
+Na coletiva, Warsh comentou que o título do Tesouro americano de 10 anos ficou praticamente de lado desde setembro; nos dados do Tesouro, ele segue perto de 5,0% (de 4,94% na alta de setembro a 5,01% no dia 8 de dezembro), com o título de 30 anos perto de 5,4%. Só que, quando a gente amplia o horizonte, esses juros longos mais altos já estão contribuindo diretamente para uma restrição maior de crédito. Eles encarecem a rolagem de dívida das empresas, pressionam o financiamento imobiliário (como destacou uma repórter ao perguntar sobre o mercado de imóveis "congelado", e Warsh reconheceu que a habitação sofre mais que outros setores porque as hipotecas de 30 anos seguem o juro de 10 anos) e comprimem quem depende de capital externo.
 
 ##
 
-A segunda força é o boom de investimento em IA, concentrado nos EUA. O investimento em equipamentos de processamento de informação chegou a 15,3% do investimento fixo privado no 3º trimestre, acima do pico de 2000. Pelo Relatório Econômico Anual de 2026 do BIS, os investimentos ligados à IA somaram cerca de 1 ponto ao crescimento do PIB americano em 2025. ❓
+E aqui está o ponto central: Estados Unidos, partes da Europa e até o Japão estão deixando para trás a era do dinheiro quase de graça. Chame de mudança de regime ou de volta à normalidade, mas o fato é que o período de 2009 a 2021 foi uma aberração histórica: a média do Treasury americano de 10 anos ficou em apenas 2,3%, enquanto Europa e Japão conviveram com juros próximos de zero ou até negativos. Só que, puxando a série desde 1962, a média histórica desse mesmo título nos Estados Unidos é de 5,8%.
 
 ##
 
-A Ásia de chips também ganha: desde o início de 2023, a bolsa de Taiwan subiu 172% e a da Coreia do Sul, 136%, em moeda local, contra 90% do S&P 500. A Europa, com menos capital em IA, subiu 60% e sente em cheio o choque de energia: inflação subindo enquanto a atividade patina.
-
-A terceira força é o legado de anos de déficits e liquidez nos EUA, na Europa e no Japão. Em Jackson Hole, Warsh resgatou a ideia de que "money matters": a oferta de moeda importa. ❓ Com o sistema carregado de dívida, qualquer choque encontra menos margem de erro.
-
-## Juros longos e mudança de regime
-
-Warsh disse que o título de 10 anos ficou praticamente de lado desde setembro. ❓ Nos dados do Tesouro, ele foi de 4,94% em 17/09, dia seguinte à primeira alta, a 5,01% em 08/12, com o de 30 anos em 5,38%.
-
-Mas, no horizonte longo, o período de 2009 a 2021 foi a exceção: a média do título de 10 anos foi de 2,3%, contra 5,8% desde 1962. Juros longos mais altos encarecem a rolagem das empresas e as hipotecas, que seguem o juro de 10 anos.
+Olha o retrato atual: nos vencimentos de 10 anos, os EUA voltaram para perto de 5%, e a França, com déficit acima de 5% do PIB, encostou em 5% em outubro e ainda paga cerca de 4,5%.
 
 ##
 
-O mesmo vale para o G7. Desde 1870, a média dos juros longos foi de 5,5% até 2008, e caiu para 1,9% de 2009 a 2021.
+Já nos títulos de 30 anos, o Reino Unido roda perto de 5,6% e o Japão bateu recorde histórico acima de 4,2% em outubro. Não é um soluço passageiro: é a volta de um custo de capital estruturalmente mais alto, em meio a pressões fiscais e inflacionárias que não vão sumir tão cedo. E é exatamente em cima desse novo piso de juros longos que aparece a dicotomia do crédito ligada à inteligência artificial.
 
 ##
 
-Nos títulos de 10 anos, os EUA voltaram para perto de 5%, e a França teve média de 4,89% em outubro, acima da Itália (4,68%). O Reino Unido ficou em 5,34%.
+Eu já trouxe esse alerta aqui no canal quando falamos da "conta bilionária da IA". Durante mais de uma década, as gigantes de tecnologia americana eram máquinas de gerar caixa que não precisavam de ninguém. Elas acumulavam montanhas de dinheiro e compravam títulos do Tesouro americano. Agora o jogo virou. Para construir data centers, comprar chips da Nvidia e contratar energia em escala colossal, as hyperscalers, as chamadas neoclouds e várias empresas da cadeia de suprimentos estão tendo que ir ao mercado emitir quantias recordes de dívida.
+
+E olha o que esse mesmo [relatório trimestral de dezembro de 2026 do BIS](fonte:bis-qr) trouxe sobre o crédito das empresas de tecnologia. Os números impressionam:
+
+- A emissão de títulos de longo prazo (com vencimento de 7 anos ou mais) por oito grandes empresas de tecnologia (Amazon, Apple, Google, IBM, Meta, Microsoft, Nvidia e Oracle) saltou em 2026, até outubro, para quase oito vezes o nível de 2023.
+- E não é só em dólar. Segundo o relatório trimestral do BIS, a emissão fora do dólar também cresceu, incluindo euro, libra, franco suíço, dólar canadense, dólar australiano e iene (e um boletim complementar do próprio BIS de dezembro, o Bulletin nº 142, detalhou como esse avanço em moeda estrangeira se concentrou entre as grandes empresas de IA).
+
+Agora, qual é a pergunta que todo mundo está fazendo em Wall Street e na Europa: essa enxurrada de dívida das Big Techs já está empurrando para cima os juros dos governos?
+
+Vamos colocar o pé no chão com o que o próprio BIS calculou, sem exagero: por enquanto, não é nada de extrema relevância nos juros soberanos. Em 2026 (até outubro), toda essa emissão das hyperscalers representou cerca de 3,2% das emissões de dívida do governo americano e 1,4% na zona do euro. Nos estudos do BIS, emissões com o dobro do tamanho estiveram associadas a uma alta passageira de cerca de 2 pontos-base, só no dia da emissão, no Treasury de 30 anos (e sem impacto relevante nos títulos públicos da zona do euro).
 
 ##
 
-Nos títulos longos, o de 20 anos do Reino Unido chegou a 5,79% em 08/10, a maior taxa desde 2000, e está em 5,42%. O de 30 anos do Japão bateu recorde de 4,17% em 06/10.
-
-Não parece um soluço: é a volta de um custo de capital mais alto, em meio a pressões fiscais e de inflação.
-
-## Crédito e o alerta do BIS
-
-Durante mais de uma década, as gigantes de tecnologia geravam caixa de sobra e compravam títulos do Tesouro. Agora, para construir data centers e comprar chips, as hyperscalers vão ao mercado de dívida.
-
-Pelo [BIS](fonte:bis-qr), a emissão de títulos longos dessas empresas em 2026, até outubro, foi quase oito vezes a de 2023, e a emissão fora do dólar também cresceu. Ainda assim, equivale a 3,2% das emissões do governo americano e a 1,4% das da zona do euro, e emissões com o dobro do tamanho estiveram associadas a uma alta passageira de cerca de 2 pontos-base no Treasury de 30 anos.
+Onde está a verdadeira importância disso? Em dois lugares. Primeiro, ajuda a explicar a dicotomia de crédito de que Warsh falou. Com juros longos já altos nessa mudança de regime, o mercado de crédito parou de financiar tudo de olhos fechados e começou a diferenciar quem gera caixa de quem depende demais de dívida. Pelo levantamento do BIS entre junho e outubro, enquanto os custos de proteção contra calote, os CDS, de empresas de tecnologia fora da IA quase não mexeram (+8 pontos-base), a mediana subiu +36 pontos-base para as hyperscalers de IA e +64 pontos-base para fabricantes de chips e outras empresas de IA. Mas o relatório mostra que o mercado não puniu o setor às cegas: ele separou os tomadores e abriu de longe os maiores spreads justamente nas empresas com pior fluxo de caixa livre e maior dependência de financiamento externo, como Oracle e CoreWeave.
 
 ##
 
-Onde o crédito apertou foi nas próprias empresas de IA. Entre 01/06 e 21/10, a mediana do CDS de 5 anos subiu 36 pontos-base nas hyperscalers e 64 nas outras empresas de IA, a maioria fabricantes de chips, contra 8 na tecnologia fora da IA e 3 nas demais.
+O próprio Warsh citou ontem que os spreads dos títulos corporativos de pior nota (sem citar diretamente IA) abriram bastante e que os investidores estão cobrando se o tamanho desse investimento vai mesmo gerar receita, e quando.
 
-O mercado separou os tomadores: as duas hyperscalers com pior fluxo de caixa livre tiveram de longe as maiores altas de spread. O BIS não diz quais são; o roteiro cita Oracle e CoreWeave. ❓
+##
+fonte: bce | BCE, blog "Big tech, big debt" (31/08/2026) | https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260831~dac6a37e73.en.html
+fonte: bis-bulletin | BIS Bulletin nº 142, empresas de IA e dívida em moeda estrangeira (dezembro de 2026) | https://x.com/BIS_org/status/2128809043468636171
+
+E é aí que fica nítida a divisão entre os grandes e os pequenos. As gigantes altamente capitalizadas e com balanço forte, como Alphabet, Amazon, Meta e Microsoft, têm passe livre nos mercados globais. Quando o mercado americano fica mais caro ou mais carregado de emissões, elas simplesmente cruzam o Atlântico e lançam os chamados reverse Yankees: títulos emitidos por empresas americanas em euros, além de outras moedas fortes. Segundo [levantamento publicado pelo Banco Central Europeu em agosto de 2026](fonte:bce), gigantes americanas como Alphabet e Amazon chegaram a responder por quase 10% de todas as novas emissões brutas de dívida corporativa não financeira em euros, possivelmente buscando baratear o custo de captação frente aos juros dos Estados Unidos. Já as empresas menores de IA, como destacou o [BIS Bulletin nº 142](fonte:bis-bulletin), dependem bem mais de empréstimos em dólar, e o boletim mostra que os spreads de CDS subiram mais justamente para quem carrega maior dívida em moeda estrangeira. É exatamente esse abismo que explica a dicotomia de crédito descrita por Warsh.
 
 ##
 
-No ano, o CDS dos fabricantes de semicondutores foi de 42 para 151 pontos-base, e o das hyperscalers, de 39 para 77, contra 45 para 58 no resto do S&P 500.
-
-##
-fonte: bis-bulletin | BIS Bulletin, empresas de IA e dívida em moeda estrangeira (04/12/2026) | https://x.com/BIS_org/status/2128809043468636171
-
-As gigantes com balanço forte emitem também em euro e outras moedas, os chamados reverse Yankees. Segundo o BCE, Alphabet e Amazon chegaram a quase 10% das emissões de dívida de empresas não financeiras em euro. ❓ Já as empresas menores de IA dependem mais de empréstimos em moeda estrangeira, e o [BIS Bulletin](fonte:bis-bulletin) mostra spreads subindo mais para quem carrega mais dessa dívida.
+Segundo, o alerta de médio prazo do BIS é a competição pelos mesmos investidores: as economias avançadas, incluindo Estados Unidos, Europa e Japão, têm de pagar entre 10% e 40% do PIB em principal e juros da dívida pública entre outubro de 2026 e dezembro de 2027. Se as gigantes de IA continuarem ampliando suas emissões, isso pode intensificar a disputa por demanda e deixar governos com situação fiscal mais frágil, como a França, ainda mais expostos a custos altos de rolagem.
 
 ##
 
-O alerta de médio prazo do BIS é a disputa pelos mesmos investidores. De outubro de 2026 a dezembro de 2027, os governos avançados precisam rolar de 7% do PIB, na Holanda, a 41%, nos EUA. Mais emissão das hyperscalers pode deixar governos com contas mais frágeis, como a França, mais expostos a custos altos de rolagem.
+E aí fica a grande dúvida sobre a política monetária: os bancos centrais estão subindo juros em um ambiente que já está ficando restritivo por conta própria? Reparem na mudança sutil, mas importante, no texto do comunicado do FOMC de ontem:
+
+- Em outubro, o Fed dizia que acumular mais dados ia ajudar a determinar a postura apropriada para trazer a inflação a 2%.
+- Ontem, o texto mudou para: "a ação de política de hoje vai ajudar a apoiar (help support) o retorno oportuno da inflação à meta de 2%".
 
 ##
 
-Os bancos centrais sobem juros num ambiente que já fica restritivo por conta própria? O comunicado do FOMC mudou num ponto sutil. Em outubro, dizia que mais informação ajudaria a determinar a postura para trazer a inflação a 2%; em dezembro, que a alta "vai ajudar a apoiar" (help support) a volta da inflação à meta.
+Reparem no cuidado da palavra: ajudar a apoiar. Warsh ontem comentou que a política monetária funciona com defasagens longas e variáveis, reconheceu que a habitação sofre mais do que outros mercados e disse que os mercados já estão policiando de perto certas empresas e setores com crédito mais fraco, apertando bastante as condições para esse grupo menor (mesmo sem considerar o quadro geral restritivo).
 
-Na coletiva, Warsh lembrou que a política monetária age com defasagens longas e variáveis e que o mercado já aperta as condições para as empresas e setores com crédito mais fraco. ❓
+Quando você junta tudo isso no mesmo tabuleiro (Fed subindo juros com mercado já precificando nova alta em janeiro, Canadá, Europa e Japão apertando, mudança de regime nos juros longos, crédito selecionando quem sobrevive na corrida da IA e o dólar voltando a ganhar força no mundo, com quase 5% de alta ponderada pelo comércio desde setembro segundo o próprio Warsh), fica óbvio que o cenário para quem investe mudou de patamar. Não dá mais para montar carteira no piloto automático achando que o juro global vai voltar para zero.
 
-##
-
-Some-se a isso o dólar. O índice amplo, ponderado pelo comércio, subiu 5,0% de 01/09 a 04/12.
-
-## O Brasil na contramão
+## O Brasil na contramão e o verdadeiro problema do Real
 parte: Brasil
 fonte: copom | Banco Central do Brasil, comunicado da 283ª reunião do Copom (09/12/2026) | https://www.bcb.gov.br/publicacoes/comunicadoscopom
 
-O ciclo de alta é das economias desenvolvidas. O Brasil subiu juros quando o mundo cortava, cortou em 2026 quando a inflação lá fora voltava, e parou agora, quando os outros sobem.
+Agora, de volta ao Brasil. O que todo esse movimento lá fora significa para nós, para a Selic e para o Real?
 
-Em 09/12, o [Copom](fonte:copom) manteve a Selic em 13,75% por unanimidade, pela segunda reunião seguida, depois de cortar 1,25 ponto desde os 15%. Com o Fed em 4,25% (teto da banda), o diferencial caiu para 9,5 pontos, contra 11,25 em dezembro de 2025.
-
-##
-
-O Copom parou porque a inflação não cedeu o bastante: o IPCA-15 de novembro subiu 4,64% em 12 meses, acima do teto da meta, de 4,5%.
+A primeira constatação é que esse ciclo sincronizado de alta de juros é um fenômeno das economias desenvolvidas, que vivem uma conjuntura diferente da nossa. Olhem a ironia do calendário brasileiro: o Brasil subiu juros quando o resto do mundo cortava; depois começou a cortar em 2026 quando lá fora a inflação já dava sinais de voltar; e agora, enquanto os outros sobem, o Brasil ficou preso no meio do caminho.
 
 ##
 
-E isso com a economia já encolhendo: o PIB caiu 0,4% no 3º trimestre, e o consumo das famílias, 0,1%.
+Ontem mesmo, no mesmo dia da decisão do Fed, o [Copom](fonte:copom) encerrou sua última reunião do ano e manteve a taxa Selic em 13,75% ao ano por unanimidade, pela segunda reunião seguida. Depois de cortar 1,25 ponto percentual mais cedo no ano, saindo lá dos 15%, o Banco Central brasileiro teve que puxar o freio de mão e parar em 13,75%.
+
+Por que o Copom parou num patamar ainda tão punitivo para a economia real, com o PIB do terceiro trimestre já retraindo 0,4%, empresas pedindo recuperação judicial e famílias endividadas? Porque a inflação não cedeu o suficiente: o IPCA-15 de novembro ainda roda em 4,64% em 12 meses, acima do teto da meta de 4,5%, e as expectativas futuras seguem desancoradas.
 
 ##
 
-Com o diferencial menor, o carrego do real atrai menos capital. Durante parte de 2026, o dólar fraco no mundo ajudou a segurar o câmbio, e a PTAX chegou a R$ 4,90 em 11/05. Com o Fed subindo, o dólar voltou a ganhar força, e a PTAX fechou em R$ 5,69 em 09/12.
+##
 
-## O verdadeiro problema do Real
+E o que a alta de juros lá fora faz com o câmbio aqui? Tudo o mais constante, quando o Fed sobe para 4,00%–4,25%, o mercado já precifica mais uma alta em janeiro e o dot plot aponta 4,6% em 2027, enquanto o Brasil já cortou parte da Selic e parou de subir, o diferencial de juros diminui. O carrego do Real fica menos atrativo para o capital estrangeiro. Mais do que isso: lembra do que eu alertei aqui no canal meses atrás? Durante parte de 2026, o governo brasileiro deu sorte porque o Tesouro americano, com Scott Bessent, estava forçando uma agenda de dólar mais fraco no mundo, inclusive intervindo no iene. Aquele vento externo favorável mascarava os nossos problemas e segurava o dólar comportado. Agora, com o Fed subindo juros, o dólar voltou a se fortalecer globalmente (no curto prazo) e aqui já ronda a faixa de R$ 5,68, R$ 5,70.
 
-Mas o Fed subir 0,25 ponto não quebra moeda nenhuma. O problema central do real e dos juros longos está dentro de casa: é fiscal.
-
-A dívida bruta do governo geral chegou a 83,7% do PIB em outubro. Pela metodologia anterior a 2008, que inclui todos os títulos do Tesouro na carteira do Banco Central e fica próxima da do FMI, chega a 95,8%.
+Mas, sinceramente? Eu não acredito que o diferencial de juros ou o Kevin Warsh sejam o maior problema do Real.
 
 ##
 
-Mais da metade da Dívida Pública Federal (51,9% em outubro) está em títulos atrelados à própria Selic, as LFTs: o Tesouro tem dificuldade de alongar e prefixar a dívida sem pagar prêmios altos.
+Quem acompanha o canal sabe que não dá para dourar a pílula. Daqui a pouco vão voltar as manchetes dizendo que o dólar está alto ou que a Selic não cai por culpa do juro americano, por culpa do Fed, por culpa da guerra. É sempre a mesma tentativa de terceirizar a culpa. Só que o problema central da nossa moeda e dos nossos juros longos continua sendo dentro de casa: é fiscal, fiscal, fiscal.
 
-Desde a reeleição do governo em outubro, sem sinal de mudança estrutural nos gastos, o ajuste voltou a cair sobre o câmbio e os juros longos. Enquanto as contas públicas não tiverem um compromisso crível, qualquer vento contrário lá fora vai bater mais forte aqui.
+Olhem os números que nós já destrinchamos aqui nos últimos meses:
+
+- A dívida bruta oficial já se aproxima de 84% do PIB (chegou a 83,7% em outubro) e, pela metodologia antiga do Banco Central, próxima ao conceito internacional do FMI por incluir os títulos na carteira do BC, já beira os 96% do PIB.
+
+##
+
+- Mais da metade da dívida pública federal (52%) está atrelada à própria Selic, nas LFTs, o que significa que o Tesouro está tendo dificuldade de alongar e prefixar a dívida sem pagar prêmios absurdos.
+- E desde a reeleição do governo em outubro, quando o mercado percebeu que não vem mudança estrutural de gastos, que a aposta continua sendo arrecadar mais impostos e empurrar medidas paliativas sem atacar a trajetória da despesa, a variável de ajuste voltou a ser o câmbio e a curva de juros longa.
+
+Então a conclusão é bem direta. O aperto sincronizado lá fora com Kevin Warsh, Canadá, Europa e Japão tira o colchão de proteção que o Brasil tinha e comprime o nosso diferencial de juros. Isso deixa o Real mais vulnerável. Mas o Fed subir 0,25 ponto não quebra moeda nenhuma por si só. O que enfraquece estruturalmente o Real e mantém a Selic presa em quase 14% mesmo com a economia desacelerando é a desconfiança crônica com as contas públicas de Brasília. Enquanto não houver compromisso sério de corte e controle de gastos, qualquer vento contrário lá de fora vai bater muito mais forte aqui dentro.

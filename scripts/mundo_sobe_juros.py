@@ -55,6 +55,7 @@ import json
 import os
 import re
 import statistics
+import subprocess
 import sys
 import zipfile
 import html as html_mod
@@ -86,6 +87,7 @@ BCS = [("CA", "Banco do Canadá", AZUL_CL), ("GB", "Banco da Inglaterra", VERMEL
        ("JP", "Banco do Japão", VERDE), ("AU", "Banco da Austrália", VINHO)]
 INI_JUROS = "2019-01-01"
 
+LPS = os.path.join(os.path.dirname(RAIZ), "lps-ftm")
 SEP_URL = "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm"
 BIS_QR_XLSX = "https://www.bis.org/publications/qrdec26-ov-abbasietal-graphunderlyingdata-revised-numbering.xlsx"
 BIS_QR_URL = "https://www.bis.org/publications/qr-202612/rising-financing-costs-bite-markets"
@@ -243,7 +245,7 @@ def _celulas(tr):
             for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
 
 
-def tabela_dot_plot():
+def grafico_dot_plot():
     pag = cf.baixar(SEP_URL, headers=cf.NAVEGADOR).decode("utf-8", "replace")
     tabelas = re.findall(r"<table.*?</table>", pag, re.S)
     dots = next(t for t in tabelas if "Midpoint of target range or target level" in t)
@@ -268,31 +270,29 @@ def tabela_dot_plot():
         medianas.append(med)
         print("  dot plot %s: %d participantes" % (cab[j + 1], len(vals)))
     print("  dot plot: medianas %s (tabela 1: %s)" % (["%.3f" % m for m in medianas], ff[1:6]))
-    atual = 4.125                                   # ponto médio da banda de 4,00% a 4,25% (conferido abaixo)
-    banda = cfd.banda_fed_funds()
-    lo, hi = banda[max(banda)]
-    if abs((lo + hi) / 2 - atual) > 1e-9:
-        raise RuntimeError("banda atual %.2f-%.2f não tem ponto médio %.3f" % (lo, hi, atual))
-    usados = [(v, cs) for v, cs in pontos if any(cs)]
-    out = []
-    for v, cs in usados:
-        rot = "%s%%" % br(v, 3)
-        if abs(v - atual) < 1e-9:
-            rot += " (atual)"
-        out.append([{"t": rot, "forte": abs(v - atual) < 1e-9}] +
-                   [dict(t=str(c) if c else "", **(dict(forte=True, cor=AZUL_CL) if c and c == max(cs_) else {}))
-                    for c, cs_ in zip(cs, zip(*[x for _, x in usados]))])
-    out.append([{"t": "Mediana", "forte": True}] + [{"t": br(m, 2) + "%", "forte": True} for m in medianas])
-    c27 = dict((v, cs[1]) for v, cs in pontos)
-    print("  2027: %s" % {br(v, 3): n for v, n in c27.items() if n})
-    return dict(id="fed-dot-plot", tipo="tabela", titulo="Dot plot do FOMC de 09/12/2026",
-                subtitulo="Número de participantes por nível projetado para a meta dos fed funds no fim de cada ano "
-                          "(ponto médio da banda, % ao ano); em destaque, o nível mais citado",
-                fonte="Federal Reserve (Summary of Economic Projections, 09/12/2026)", link=SEP_URL,
-                rotuloLink="Ver no Fed",
-                colunas=[{"rot": "Nível"}] + [{"rot": "Longo prazo" if c == "Longer run" else c, "num": True}
-                                               for c in cab[1:]],
-                linhas=out)
+    # o gráfico do dot plot do ftm-dados (Chart book), como está no origin/main do lps-ftm;
+    # os pontos de dezembro têm de ser os do SEP baixado acima, nível por nível
+    txt = subprocess.run(["git", "-C", LPS, "show", "origin/main:scripts/ftm-dados/dados/fomc.json"],
+                         check=True, capture_output=True, text=True).stdout
+    g = next(x for x in _todos(json.loads(txt)["secoes"]) if x["id"] == "fomc-dot-plot")
+    dez = next(v for v in g["variantes"] if v["data"] == "2026-12-09")
+    for j, ano in enumerate(dez["anos"]):
+        dele = {round(v, 4): n for v, n in dez["pontos"][j]}
+        sep = {round(v, 4): cs[j] for v, cs in pontos if cs[j]}
+        if dele != sep:
+            raise RuntimeError("dot plot do ftm-dados difere do SEP em %s: %r contra %r" % (ano, dele, sep))
+        if abs(dez["medianas"][j] - medianas[j]) > 1e-9:
+            raise RuntimeError("mediana do ftm-dados %.4f contra %.4f (%s)" % (dez["medianas"][j], medianas[j], ano))
+    print("  dot plot do ftm-dados: pontos e medianas de dez/2026 iguais aos do SEP; botões %s"
+          % [v["rot"] for v in g["variantes"]])
+    return dict(g, link=SEP_URL, rotuloLink="Ver no Fed")
+
+
+def _todos(secs):
+    for sec in secs:
+        for g in sec.get("graficos", []):
+            yield g
+        yield from _todos(sec.get("subsecoes", []))
 
 
 def tabela_fed_futuros():
@@ -363,14 +363,61 @@ def grafico_payroll():
     print("  payroll %s: %+.0f mil; revisões %s, soma %+.0f mil" % (k, var_[k], {m: round(v) for m, v in rev.items()},
                                                                    sum(rev.values())))
     media3 = cf.media(var_, 3)
+    mensal = [dict(serie("Variação mensal", AZUL, var_, 0), tipo="barra"),
+              serie("Média de 3 meses", BRANCO, desde(media3, "2024-03"), 0, largura=3, rotulo=True)]
+    of12, prim12, rev1 = payroll_12m_revisoes(atual)
+    ini = "2023-01"  # sem o tombo e o repique de 2020-21, que achatam as linhas
     return dict(id="eua-payroll-mensal", titulo="Payroll: vagas criadas por mês nos EUA",
-                subtitulo="Mil vagas, variação mensal do emprego fora da agricultura, com ajuste sazonal; %s: %s mil; "
+                subtitulo="Mil vagas, emprego fora da agricultura, com ajuste sazonal; %s: %s mil; "
                           "revisões de %s e %s: %s mil" % (cf.rot_mes(k), br(var_[k], 0, True),
                                                           cf.rot_mes(cf.mes_mais(k, -2)), cf.rot_mes(cf.mes_mais(k, -1)),
                                                           br(sum(rev.values()), 0, True)),
-                unidade="n", fonte="BLS (Current Employment Statistics, via FRED e ALFRED: PAYEMS) e FtM",
-                series=[dict(serie("Variação mensal", AZUL, var_, 0), tipo="barra"),
-                        serie("Média de 3 meses", BRANCO, desde(media3, "2024-03"), 0, largura=3, rotulo=True)])
+                unidade="n", unidade2="n", series=mensal,
+                fonte="BLS (Current Employment Statistics, via FRED e ALFRED: PAYEMS), Fed da Filadélfia, "
+                      "Fed de San Francisco e FtM",
+                variantes=[
+                    dict(rot="Variação mensal", series=mensal),
+                    dict(rot="Acumulado em 12 meses e revisões", periodoPadrao="tudo",
+                         nota="Barras: primeira revisão de cada mês (a variação na segunda divulgação menos a da "
+                              "primeira). Linhas (eixo da direita): vagas criadas em 12 meses pelo dado oficial de "
+                              "hoje e pela soma das primeiras divulgações de cada mês, sem as revisões mensais e "
+                              "anuais (Real-Time Data Set do Fed da Filadélfia e ALFRED). Mesma conta do Chart book.",
+                         series=[dict(serie("Primeira revisão", AZUL, desde(rev1, ini), 0), tipo="barra"),
+                                 serie("12 meses, oficial (dir.)", BRANCO, desde(of12, ini), 0, rotulo=True,
+                                       dir=True),
+                                 serie("12 meses, sem revisões (dir.)", VERMELHO, desde(prim12, ini), 0,
+                                       rotulo=True, dir=True)])])
+
+
+def payroll_12m_revisoes(atual):
+    """Acumulado em 12 meses (oficial e só com primeiras divulgações) e a primeira revisão de cada
+    mês, com as funções do trabalho_eua.py do ftm-dados (lps-ftm), para bater com o Chart book."""
+    import importlib.util
+    pasta = os.path.join(LPS, "scripts", "ftm-dados", "scripts")
+    antes = list(sys.path)
+    spec = importlib.util.spec_from_file_location("ftmd_trabalho_eua", os.path.join(pasta, "trabalho_eua.py"))
+    te = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(te)
+    finally:
+        sys.path[:] = antes                         # o módulo põe a pasta dele no começo do sys.path
+    total = te.fred("PAYEMS")
+    if max(total) != max(atual) or abs(total[max(total)] - atual[max(atual)]) > 0.5:
+        raise RuntimeError("PAYEMS do ftm-dados (%s) difere do usado aqui (%s)" % (max(total), max(atual)))
+    prim = te.primeiras_divulgacoes(total)
+    of12 = te.dif(total, 12)
+    prim12 = {m: sum(prim[te.mes_mais(m, -i)] for i in range(12)) for m in prim
+              if all(te.mes_mais(m, -i) in prim for i in range(12))}
+    rev1, fonte_rev, novos = te.revisoes()
+    u = max(total)
+    # conferência: o mês mais recente nas duas contas é a mesma primeira divulgação
+    if abs(prim[u] - (atual[u] - atual[cf.mes_mais(u, -1)])) > 0.5:
+        raise RuntimeError("primeira divulgação de %s não bate" % u)
+    print("  payroll 12 meses até %s: oficial %+.0f mil, sem revisões %+.0f mil (diferença %+.0f); "
+          "primeiras revisões %s (fonte %s; ALFRED em %s)"
+          % (u, of12[u], prim12[u], of12[u] - prim12[u],
+             {m: rev1[m] for m in sorted(rev1)[-3:]}, fonte_rev, novos))
+    return of12, prim12, rev1
 
 
 def grafico_seguro_desemprego():
@@ -384,7 +431,7 @@ def grafico_seguro_desemprego():
                 subtitulo="Mil pedidos por semana, média de 4 semanas, com ajuste sazonal, desde 1967; "
                           "faixas cinza = recessões (NBER)",
                 unidade="n", diario=True, buracoMax=10, periodoPadrao="tudo", sombras=cf.recessoes(True),
-                fonte="Departamento do Trabalho dos EUA (via FRED: IC4WSA)",
+                limiteEixo=700, fonte="Departamento do Trabalho dos EUA (via FRED: IC4WSA)",
                 series=[serie("Média de 4 semanas", BRANCO, s, 1, largura=2, rotulo=True)])
 
 
@@ -838,7 +885,7 @@ def grafico_dpf():
 SECOES = [
     ("O mundo volta a subir juros", "fed-funds-banda-ciclos"),
     ("", "juros-desenvolvidos"),
-    ("O Fed de Warsh", "fed-dot-plot"),
+    ("O Fed de Warsh, expectativas para 2027 e o alerta quântico", "fomc-dot-plot"),
     ("", "fed-futuros-janeiro"),
     ("", "investimento-tres-booms"),
     ("", "coreia-cc"),
@@ -847,26 +894,26 @@ SECOES = [
     ("", "eua-seguro-desemprego"),
     ("", "pce-meses-acima-meta"),
     ("", "pce-difusao-3"),
-    ("Por que o mundo sobe juros junto", "juros-bcs-tabela"),
+    ("Por que o mundo está subindo juros ao mesmo tempo?", "juros-bcs-tabela"),
     ("", "energia-precos-2026"),
     ("", "pib-eua-investimento-ti"),
     ("", "bolsas-ia"),
-    ("Juros longos e mudança de regime", "treasuries-10-30-regime"),
+    ("Crédito mais restrito, juros longos, mudança de regime e o alerta do BIS", "treasuries-10-30-regime"),
     ("", "juros-longos-g7"),
     ("", "juros-10a-paises"),
     ("", "juros-longos-eua-uk-japao"),
-    ("Crédito e o alerta do BIS", "bis-emissao-hyperscalers"),
+    ("", "bis-emissao-hyperscalers"),
     ("", "bis-cds-ia"),
     ("", "bis-cds-setores"),
     ("", "bis-ia-fx"),
     ("", "bis-rolagem-governos"),
     ("", "fomc-comunicados"),
     ("", "dolar-amplo"),
-    ("O Brasil na contramão", "selic-fed-diferencial"),
+    ("O Brasil na contramão e o verdadeiro problema do Real", "selic-fed-diferencial"),
     ("", "br-ipca15-12m"),
     ("", "pib-familias-trimestral"),
     ("", "br-dolar-2026"),
-    ("O verdadeiro problema do Real", "br-divida-duas-metodologias"),
+    ("", "br-divida-duas-metodologias"),
     ("", "divida-composicao"),
 ]
 
@@ -883,7 +930,7 @@ def main():
         x = f()
         g[x["id"]] = x
     print("Fed…")
-    for f in (tabela_dot_plot, tabela_fed_futuros, grafico_payroll, grafico_seguro_desemprego, grafico_difusao_3):
+    for f in (grafico_dot_plot, tabela_fed_futuros, grafico_payroll, grafico_seguro_desemprego, grafico_difusao_3):
         x = f()
         g[x["id"]] = x
     print("Energia e bolsas…")
