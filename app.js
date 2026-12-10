@@ -90,7 +90,7 @@
   // "grupo" ficam juntos; dentro do grupo, o mais recente primeiro. Os grupos:
   // Análise de Cenário (os relatórios e lives, por data), O Ciclo Econômico
   // (Gave, que se atualiza sozinho), Eventos e Análises Variadas.
-  var FONTES = ["dados/cenario-2026-12-09-fomc.json", "dados/relatorio-wealth-2026-12.json", "dados/leituras-de-ciclo.json",
+  var FONTES = ["dados/mundo-sobe-juros.json", "dados/cenario-2026-12-09-fomc.json", "dados/relatorio-wealth-2026-12.json", "dados/leituras-de-ciclo.json",
                 "dados/cenario-2026-11-08.json", "dados/cenario-2026-10-28-fomc.json",
                 "dados/gave.json",
                 "dados/missao-global-miami.json",
