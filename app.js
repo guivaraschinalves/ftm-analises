@@ -113,8 +113,8 @@
   var GATE = {
     ligado: location.hostname === "ftm.app.br" || /[?&]gate=1(&|$)/.test(location.search),
     chave: "ftn_access",
-    api: "https://supabase.liberta.com.vc/functions/v1/news-access",
-    checkout: "https://followthemoney.app.br"
+    // sem token válido, a porta leva à mesa, que devolve a pessoa a esta página
+    mesa: "/interno/noticias-diarias?volta=/interno/analises/"
   };
   var MANIFESTO = document.body && document.body.getAttribute("data-manifesto");
   // Rascunhos (só no ftm.app.br): análises que ainda não foram liberadas aos
@@ -6294,60 +6294,33 @@
     return null;
   }
 
-  // Mostra a porta e espera o e-mail (só no ftm.app.br, sem token guardado ou
-  // com o token recusado pelo servidor). Igual à do /interno/dados.
+  // A porta de assinante é a mesa do Follow the News (T-k do AUD14-A6, 08/12/2026). O e-mail não
+  // é mais pedido aqui: a mesa confirma o e-mail com um código de 6 dígitos, grava o token em
+  // ftn_access (mesma origem) e devolve a pessoa a esta página, com a âncora do gráfico, se houver.
+  // Chamada na abertura sem token e quando o servidor recusa o token (401).
   function mostrarGate() {
     var gate = document.getElementById("gate"), app = document.getElementById("app");
-    var form = document.getElementById("gate-form"), campo = document.getElementById("gate-email");
-    var botao = document.getElementById("gate-botao"), erro = document.getElementById("gate-erro");
-    if (!gate || !form) return carregar();       // index.html sem portão: não trava
+    var form = document.getElementById("gate-form"), entrar = document.getElementById("gate-entrar");
+    if (!gate || (!form && !entrar)) return carregar();       // index.html sem portão: não trava
     gate.hidden = false;
     if (app) app.hidden = true;
     carregarLogo();
-    campo.focus();
-    function falha(txt) {
-      erro.innerHTML = "";
-      erro.appendChild(html("p", { texto: txt }));
-      var p = html("span", { "class": "assine", texto: "Ainda não assina? " });
-      p.appendChild(html("a", { href: GATE.checkout, target: "_blank", rel: "noopener noreferrer",
-                                texto: "clique aqui para assinar" }));
-      p.appendChild(document.createTextNode("."));
-      erro.appendChild(p);
-      erro.hidden = false;
+    var texto = gate.querySelector(".gate-texto");
+    if (texto) texto.textContent = "Para liberar, confirme o e-mail da sua assinatura Follow the Money com um código de 6 dígitos. Depois você volta direto para esta página.";
+    if (!entrar) {
+      entrar = document.createElement("a");
+      entrar.id = "gate-entrar";
+      entrar.className = "gate-botao";
+      entrar.textContent = "Entrar com código por e-mail";
+      // o estilo do .gate-botao foi feito para <button>; no link faltam estes
+      entrar.style.display = "block";
+      entrar.style.boxSizing = "border-box";
+      entrar.style.textAlign = "center";
+      entrar.style.textDecoration = "none";
+      form.parentNode.replaceChild(entrar, form);
     }
-    if (form.dataset.ligado) return;               // chamada de novo (token vencido)
-    form.dataset.ligado = "1";
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var email = (campo.value || "").trim();
-      if (!email) return;
-      erro.hidden = true;
-      botao.disabled = true;
-      botao.textContent = "Verificando…";
-      // sem "@" não é e-mail: é a chave de acesso ilimitado (a frase), que mostra
-      // também os Rascunhos; quem confere é o servidor
-      var chave = email.indexOf("@") < 0;
-      fetch(GATE.api + (chave ? "?action=chave" : "?action=validate"), {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(chave ? { frase: email } : { email: email })
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        if (d && d.ok && d.token) {
-          try { localStorage.setItem(GATE.chave, d.token); } catch (e) {}
-          gate.hidden = true;
-          if (app) app.hidden = false;
-          document.documentElement.removeAttribute("data-portao");
-          carregar();
-          return;
-        }
-        // genérica de propósito: não diz se o e-mail existe
-        falha("Não encontramos uma assinatura ativa para este e-mail.");
-      }).catch(function () {
-        falha("Não consegui falar com o servidor. Tente de novo em instantes.");
-      }).then(function () {
-        botao.disabled = false;
-        botao.textContent = "Liberar acesso";
-      });
-    });
+    entrar.href = GATE.mesa + (/^#[A-Za-z0-9_.-]{1,120}$/.test(location.hash) ? location.hash : "");
+    entrar.focus();
   }
 
   function carregar() {
