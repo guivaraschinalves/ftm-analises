@@ -882,6 +882,8 @@ def grafico_dpf():
 
 # ================================================================ montagem
 
+BIS_BULLETIN_142 = "https://www.bis.org/publications/bulletin-142-ai-firms-fx-borrowing"
+
 SECOES = [
     ("O mundo volta a subir juros", "fed-funds-banda-ciclos"),
     ("", "juros-desenvolvidos"),
@@ -924,6 +926,8 @@ def main():
     g.update(copiar("cenario-2026-12-09-fomc", ["fed-funds-banda-ciclos", "pce-meses-acima-meta"]))
     g.update(copiar("relatorio-wealth-2026-12", ["investimento-tres-booms", "coreia-cc", "taiwan-cc", "bis-ia-fx",
                                                  "pib-familias-trimestral"]))
+    # o cartão do relatório de dezembro aponta para o post no X; aqui, a página oficial do boletim
+    g["bis-ia-fx"].update(link=BIS_BULLETIN_142, rotuloLink="Ver no BIS")
     g.update(copiar("missao-global-miami", ["pib-eua-investimento-ti", "juros-longos-g7"]))
     print("Juros dos bancos centrais…")
     for f in (grafico_juros_mundo, tabela_bcs, grafico_selic_fed):
