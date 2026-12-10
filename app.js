@@ -6243,10 +6243,10 @@
       var data = at[2] + "/" + at[1] + "/" + at[0];
       var item = html("div", { "class": "inicio-item" + (dados.ultimoFeito ? " ultimo-feito" : "") });
       var a = html("a", { "class": "inicio-cartao", href: "#" + idAssunto(dados) });
-      if (dados.emProducao) {
+      // "Em produção" só no título do grupo (pedido de 10/12/2026); no cartão, só o "Mais recente".
+      if (dados.emProducao && dados.ultimoFeito) {
         var selos = html("span", { "class": "inicio-selos" });
-        if (dados.ultimoFeito) selos.appendChild(html("span", { "class": "selo-producao selo-ultimo", texto: "Mais recente" }));
-        selos.appendChild(html("span", { "class": "selo-producao", texto: "Em produção" }));
+        selos.appendChild(html("span", { "class": "selo-producao selo-ultimo", texto: "Mais recente" }));
         a.appendChild(selos);
       }
       a.appendChild(html("span", { "class": "inicio-titulo", texto: dados.assunto }));
