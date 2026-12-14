@@ -94,7 +94,7 @@
                 "dados/cenario-2026-11-08.json", "dados/cenario-2026-10-28-fomc.json",
                 "dados/gave.json",
                 "dados/missao-global-miami.json",
-                "dados/gasto-publico.json", "dados/migracao-europa.json", "dados/ministros-fazenda.json",
+                "dados/china-shock-uk.json", "dados/gasto-publico.json", "dados/migracao-europa.json", "dados/ministros-fazenda.json",
                 "dados/petroleo.json", "dados/argentina.json", "dados/orcamento-2027.json",
                 "dados/midterms-2026.json", "dados/ueno-bank.json", "dados/eleicoes.json",
                 "dados/defasagem-combustiveis.json"];
@@ -402,6 +402,11 @@
                 valor: function (v) { return NOTAS_MOODYS[21 - Math.round(v)] || ""; } },
     "usd-bi": { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
                 valor: function (v) { return "US$ " + nf(1).format(v) + " bi"; } },
+    // libras (Reino Unido): bilhões com uma casa e milhões sem casa
+    "gbp-bi": { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
+                valor: function (v) { return "£ " + nf(1).format(v) + " bi"; } },
+    "gbp-mi": { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
+                valor: function (v) { return "£ " + nf(0).format(v) + " mi"; } },
     // nota de S&P e Fitch na mesma régua da Moody's (BBB− = Baa3 = 12)
     "nota-sp": { eixo: function (v) { return NOTAS_SP[21 - Math.round(v)] || ""; },
                  valor: function (v) { return NOTAS_SP[21 - Math.round(v)] || ""; } },
@@ -436,6 +441,8 @@
              valor: function (v) { return nf(0).format(v); } },
     pp: { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
           valor: function (v) { return nf(2).format(v) + " p.p."; } },
+    pp1: { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
+           valor: function (v) { return nf(1).format(v) + " p.p."; } },
     votos: { eixo: function (v, passo) { return nf(0).format(Math.abs(v)); },
              valor: function (v) { var n = Math.abs(v); return nf(0).format(n) + (n === 1 ? " voto" : " votos"); } },
     "usd-tri": { eixo: function (v, passo) { return "US$ " + nf(casasDoPasso(passo)).format(v); },
