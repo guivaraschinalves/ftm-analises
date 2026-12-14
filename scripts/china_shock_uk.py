@@ -55,6 +55,14 @@ DE ONDE VEM CADA COISA
     o 1º tri/2022 troca o saldo de bens do BP pelo da alfândega (OCDE via FRED e
     GACC). Setser ajusta também ouro, renda de investimentos e turismo com
     estimativas dele, que não publica em série; por isso a linha dele fica abaixo.
+  - Veículos e partes (HS 87) entre China e Reino Unido: HMRC (OTS, API), em
+    libras convertidas pela média mensal do FRED (EXUSUK), de 2010 em diante; os
+    dados da China (Comtrade, constante HS87_UK) entram pontilhados onde existem.
+  - Carros da China na UE (27): Eurostat Comext, NC 8703 em unidades, por motor
+    (CARROS_NC), soma de 3 meses x 4, como no gráfico de Setser.
+  - Saldo de máquinas e equipamentos de transporte (CUCI 7): Eurostat (UE com
+    países de fora do bloco e com a China sem Hong Kong) e ONS (país por produto,
+    arquivo atual e histórico), em % do PIB de 4 trimestres (Eurostat e ONS YBHA).
   - Investimento direto da China no exterior: boletim anual do MOFCOM, NBS e
     SAFE (constantes IDE_*, ver as edições lá). Destinos UE, Reino Unido e
     EUA desde 2009; países e setores em 2024. O boletim só abre por setor a
@@ -102,6 +110,15 @@ GACC = "http://english.customs.gov.cn/statics/report/monthly.html"
 FMI_BOP_CHN = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/BOP/+/CHN.NETCD_T.CAB+G.USD.Q?attributes=dsd&measures=all"
 FMI_PIB_CHN = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/QNEA/+/CHN.B1GQ.V.NSA.XDC.Q?attributes=dsd&measures=all"
 FMI_ER_CHN = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/ER/+/CHN.XDC_USD.PA_RT.Q?attributes=dsd&measures=all"
+# Eurostat: carros importados da China pela UE (Comext, NC 8 dígitos, unidades), comércio da UE por CUCI e PIB da UE
+COMEXT = ("https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?format=JSON&lang=en"
+          "&freq=M&reporter=EU27_2020&partner=CN&flow=1&indicators=SUPPLEMENTARY_QUANTITY")
+ESTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+ESTAT_CUCI7 = (ESTAT + "ext_st_eu27_2020sitc?format=JSON&lang=en&geo=EU27_2020&sitc06=SITC7&indic_et=TRD_VAL"
+               "&stk_flow=BAL_RT&partner=EXT_EU27_2020&partner=CN_X_HK")
+ESTAT_PIB = ESTAT + "namq_10_gdp?format=JSON&lang=en&geo=EU27_2020&na_item=B1GQ&unit=CP_MEUR&s_adj=NSA"
+# ONS: comércio do Reino Unido por país e produto (CUCI), mensal; o arquivo histórico cobre 1997 a 2017
+PAG_CBC = ONS + "/economy/nationalaccounts/balanceofpayments/datasets/uktradecountrybycommodity%s"
 # Modelo de conta corrente do FMI sem ajuste cíclico, como Brad Setser (CFR, "The
 # Renminbi Appears to Be Undervalued by 30 Percent", 09/01/2026, e posts seguintes):
 # desvio do câmbio real = -7 x (saldo em conta corrente em 4 trimestres, % do PIB,
@@ -291,6 +308,45 @@ AUTOS_VEIC_PCT_ACUM_2015 = {
     "x": [-17.3, 3.6, -5.7, -8.8, -11.6, -11.3, -13.6, -14.1, -15.3, -16.9, -17.4, -19.4],
     "m": [-9.5, -18.8, -16.4, -19.4, -23.9, -23.7, -23.9, -25.6, -23.2, -23.7, -23.6, -22.9],
 }
+
+# Veículos e partes (HS 87) entre China e Reino Unido, pelos dados da China: UN Comtrade (reporter 156, parceiro 826,
+# mensal, US$ milhões; X = exportação da China para o Reino Unido, M = importação da China vinda dele), baixado em
+# 14/12/2026 pela prévia pública da API (um mês por chamada). A China não tem dados mensais na Comtrade de out/2012 a
+# dez/2015 nem depois de dez/2024 (None). A plataforma de consulta da alfândega (stats.customs.gov.cn) tem 2015 em
+# diante, mas pede verificação manual (quebra-cabeça) a cada consulta; o gráfico usa a série do Reino Unido (HMRC)
+# para o período inteiro e estes dados como conferência.
+HS87_UK = {
+    "x": {
+        2010: [None, None, None, None, None, None, None, None, None, 59.3, 64.7, 65.8],
+        2011: [67.0, 40.7, 62.9, 70.0, 73.7, 69.3, 91.3, 88.2, 84.6, 76.3, 89.8, 71.2],
+        2012: [72.6, 47.2, 77.4, 78.4, 86.3, 76.7, 80.1, 85.1, 78.6, None, None, None],
+        2016: [85.4, 75.4, 84.9, 96.2, 109.1, 91.2, 102.7, 115.4, 98.3, 85.8, 87.4, 105.4],
+        2017: [96.8, 63.3, 87.2, 93.8, 103.3, 99.0, 99.6, 107.7, 95.7, 100.1, 102.2, 116.2],
+        2018: [99.2, 110.1, 83.7, 106.1, 110.1, 113.0, 121.0, 123.1, 146.4, 139.5, 107.9, 132.6],
+        2019: [125.9, 80.4, 98.5, 116.1, 119.6, 107.4, 130.9, 141.4, 150.4, 138.6, 115.2, 162.2],
+        2020: [149.0, 50.6, 94.2, 105.5, 98.9, 111.8, 137.7, 159.1, 209.5, 175.3, 182.0, 205.7],
+        2021: [258.4, 288.9, 182.1, 300.2, 288.5, 284.5, 350.8, 461.7, 361.3, 453.0, 400.1, 227.5],
+        2022: [495.3, 415.9, 268.3, 169.1, 419.5, 224.8, 368.8, 852.0, 506.6, 857.2, 839.5, 402.1],
+        2023: [785.6, 567.4, 613.2, 592.9, 863.4, 417.3, 676.0, 550.3, 705.9, 636.5, 667.2, 602.7],
+        2024: [731.4, 553.3, 614.5, 797.6, 686.7, 428.9, 471.2, 463.4, 465.4, 595.5, 411.7, 515.3],
+    },
+    "m": {
+        2010: [None, None, None, None, None, None, None, None, None, 202.5, 271.7, 335.6],
+        2011: [231.2, 154.5, 267.6, 256.2, 315.8, 262.9, 269.8, 425.9, 177.1, 301.1, 518.8, 543.1],
+        2012: [440.2, 451.1, 559.6, 438.8, 411.9, 488.6, 359.0, 564.5, 265.5, None, None, None],
+        2016: [555.7, 435.7, 726.2, 497.8, 596.8, 604.8, 707.1, 584.2, 503.9, 354.6, 469.4, 446.9],
+        2017: [552.1, 497.8, 640.7, 612.6, 581.3, 635.3, 686.5, 556.8, 745.8, 437.1, 682.1, 770.7],
+        2018: [905.5, 574.0, 572.2, 581.6, 509.9, 186.7, 660.2, 873.9, 502.6, 276.5, 588.3, 335.2],
+        2019: [394.4, 297.6, 258.7, 279.5, 207.3, 246.5, 383.7, 456.5, 328.9, 306.6, 576.1, 325.7],
+        2020: [353.5, 359.7, 210.6, 94.8, 161.1, 110.6, 82.0, 403.5, 669.2, 484.4, 396.3, 454.7],
+        2021: [599.1, 305.4, 582.8, 400.1, 419.1, 507.9, 403.4, 320.7, 400.3, 141.7, 645.1, 390.5],
+        2022: [536.0, 358.5, 437.7, 587.8, 383.5, 336.2, 223.2, 448.7, 401.5, 339.9, 198.4, 292.0],
+        2023: [566.1, 368.4, 612.3, 209.1, 281.6, 364.2, 411.8, 328.6, 388.4, 472.9, 332.1, 371.1],
+        2024: [491.4, 209.6, 654.6, 153.3, 387.6, 390.3, 546.9, 412.1, 323.1, 425.5, 437.9, 274.9],
+    },
+}
+HMRC_OTS = ("https://api.uktradeinfo.com/OTS?$apply=filter(CountryId%20eq%20720%20and%20MonthId%20ge%20201001%20and%20"
+            "Commodity/Hs2Code%20eq%20'87')/groupby((MonthId,FlowTypeId),aggregate(Value%20with%20sum%20as%20V))")
 
 
 def conferir(ok, msg):
@@ -971,6 +1027,197 @@ def grafico_cambio_china(saldo_aduana):
                         linha("Com a conta corrente ajustada (bens pela alfândega desde 2022)", BRANCO, aj, 1)])
 
 
+def grafico_hs87_uk():
+    """Comércio de veículos e partes (HS 87) entre China e Reino Unido, em 12 meses (US$ bi): a série do Reino Unido
+    (HMRC, libras convertidas pela média mensal do FRED) no período inteiro e a da China (Comtrade) onde existe."""
+    fx = cf.fred("EXUSUK")                                            # US$ por libra, média do mês
+    uk, url = {}, HMRC_OTS
+    while url:
+        d = baixar(url, json_=True)
+        for r in d["value"]:
+            uk[(r["FlowTypeId"], "%d-%02d" % (r["MonthId"] // 100, r["MonthId"] % 100))] = r["V"]
+        url = d.get("@odata.nextLink")
+    conferir({k[0] for k in uk} == {3, 4}, "HMRC: fluxos inesperados %s" % sorted({k[0] for k in uk}))
+    s = {}
+    for fl, cod in (("x", 3), ("m", 4)):                  # 3 = importação do Reino Unido (exportação da China), 4 = exportação
+        mes = {m: v * fx[m] / 1e6 for (c, m), v in uk.items() if c == cod}            # US$ milhões
+        conferir(all(v >= 0 for v in mes.values()) and min(mes) <= "2010-01", "HMRC: série curta ou negativa (%s)" % fl)
+        s[fl] = {k: v / 1000 for k, v in soma_meses(mes).items() if k >= "2011-01"}
+        cn = {"%d-%02d" % (a, i + 1): v for a, vs in HS87_UK[fl].items() for i, v in enumerate(vs) if v is not None}
+        s[fl + "cn"] = {k: v / 1000 for k, v in soma_meses(cn).items()}
+        # conferência: os dados dos dois lados ficam perto onde há os dois (2021 a 2024: até 6% na exportação chinesa
+        # e 9% na importação; de 2016 a 2018 a importação chinesa vinda do Reino Unido fica cerca de 27% acima da
+        # exportação que o Reino Unido registra para a China)
+        for a in range(2021, 2025):
+            k = "%d-12" % a
+            conferir(abs(s[fl][k] / s[fl + "cn"][k] - 1) < 0.12, "HS 87: Reino Unido x China longe em %d (%s)" % (a, fl))
+    u = max(s["x"])
+    conferir(max(s["m"]) == u, "HMRC: exportação e importação terminam em meses diferentes")
+    print("  HS 87 China x Reino Unido, 12 meses até %s (HMRC): China -> RU US$ %.1f bi, RU -> China US$ %.1f bi; "
+          "dez/24, dados da China: %.1f e %.1f" % (u, s["x"][u], s["m"][u], s["xcn"]["2024-12"], s["mcn"]["2024-12"]))
+    return dict(id="china-uk-veiculos-hs87", titulo="Comércio de veículos e partes (HS 87) entre China e Reino Unido",
+                subtitulo="Em US$ bilhões, acumulado em 12 meses; linha cheia: dados do Reino Unido; %s: exportação da "
+                          "China de US$ %s bi e importação de US$ %s bi" % (cf.rot_mes(u), cf.br(s["x"][u], 1), cf.br(s["m"][u], 1)),
+                unidade="usd-bi", buracoMax=1,
+                fonte="HMRC (OTS), Alfândega da China (GACC) via ONU (Comtrade), FRED e FtM",
+                series=[linha("Exportação da China", VERMELHO, s["x"], 1),
+                        linha("Importação da China", AZUL, s["m"], 1),
+                        linha("Exportação (dados chineses)", VERMELHO, s["xcn"], 1, largura=3, traco="pontilhado", rotulo=False),
+                        linha("Importação (dados chineses)", AZUL, s["mcn"], 1, largura=3, traco="pontilhado", rotulo=False)])
+
+
+# ---------------------------------------------------------------- Europa: carros da China e saldo em máquinas e veículos
+
+def jstat(d):
+    """{(código de cada dimensão, ...): valor} de uma resposta JSON-stat do Eurostat."""
+    ids, size = d["id"], d["size"]
+    inv = [{v: k for k, v in d["dimension"][i]["category"]["index"].items()} for i in ids]
+    vals = d["value"].items() if isinstance(d["value"], dict) else enumerate(d["value"])
+    out = {}
+    for k, v in vals:
+        if v is None:
+            continue
+        k, chave = int(k), []
+        for j in range(len(ids) - 1, -1, -1):
+            chave.append(inv[j][k % size[j]])
+            k //= size[j]
+        out[tuple(reversed(chave))] = v
+    return ids, out
+
+
+def soma_meses(mes, n=12):
+    """{"aaaa-mm": soma dos n meses até ali}, só com os n meses seguidos."""
+    ks = sorted(mes)
+    idx = lambda k: int(k[:4]) * 12 + int(k[5:7])                     # noqa: E731
+    return {ks[j]: sum(mes[k] for k in ks[j - n + 1:j + 1]) for j in range(n - 1, len(ks))
+            if idx(ks[j]) - idx(ks[j - n + 1]) == n - 1}
+
+
+# NC 8703 (carros de passeio) pelo motor. Até 2016, a NC não separava híbridos e elétricos: o 87039010 era
+# "só motor elétrico" e entra em elétricos; o 870390 de 2017 em diante (outros motores, como o a hidrogênio) é
+# pequeno e também fica em elétricos. 870310 (veículos para neve e carrinhos de golfe) fica de fora.
+CARROS_NC = {"870321": "gas", "870322": "gas", "870323": "gas", "870324": "gas",
+             "870331": "diesel", "870332": "diesel", "870333": "diesel",
+             "870340": "hib", "870350": "hib", "870360": "hib", "870370": "hib", "870380": "ev", "870390": "ev"}
+
+
+def grafico_ue_carros():
+    """Carros importados da China pela UE (27), em unidades, por motor: soma de 3 meses anualizada (mil)."""
+    lista = baixar(COMEXT + "&time=2020-01", json_=True)["dimension"]["product"]["category"]["index"]
+    cods = sorted(c for c in lista if len(c) == 8 and c[:4] == "8703")
+    conferir(len(cods) > 30 and "87038010" in cods, "Comext: lista de códigos da NC 8703 incompleta")
+    time.sleep(2)
+    ids, d = jstat(baixar(COMEXT + "".join("&product=" + c for c in cods) + "&sinceTimePeriod=2015-10", json_=True))
+    ip, it = ids.index("product"), ids.index("time")
+    mes, fora = {}, {}
+    for k, v in d.items():
+        g = CARROS_NC.get(k[ip][:6])
+        if g:
+            mes.setdefault(k[it], dict.fromkeys(("gas", "diesel", "hib", "ev"), 0))[g] += v
+        else:
+            fora[k[ip]] = fora.get(k[ip], 0) + v
+    conferir(all(c.startswith("870310") for c in fora), "Comext: código de carro fora das categorias: %s" % sorted(fora))
+    conferir(min(mes) <= "2015-11" and all(v >= 0 for m in mes.values() for v in m.values()), "Comext: série curta ou negativa")
+    s = {g: {m: x * 4 / 1000 for m, x in soma_meses({m: v[g] for m, v in mes.items()}, 3).items() if m >= "2016-01"}
+         for g in ("gas", "diesel", "hib", "ev")}
+    u = max(s["ev"])
+    tot = sum(s[g][u] for g in s)
+    print("  carros da China na UE (Comext), 3 meses até %s anualizados: %.0f mil (elétricos %.0f, híbridos %.0f, "
+          "gasolina %.0f, diesel %.0f); fora: %s" % (u, tot, s["ev"][u], s["hib"][u], s["gas"][u], s["diesel"][u], fora))
+    fmt = lambda x: "{:,.0f}".format(x).replace(",", ".")              # noqa: E731
+    return dict(id="ue-carros-china", titulo="Importação de carros da China pela União Europeia, por tipo de motor",
+                subtitulo="Em milhares de unidades, soma de 3 meses anualizada; %s: %s mil, dos quais %s mil elétricos "
+                          "e %s mil híbridos" % (cf.rot_mes(u), fmt(tot), fmt(s["ev"][u]), fmt(s["hib"][u])),
+                unidade="mil", barra=1, fonte="Eurostat (Comext, NC 8703, UE 27) e FtM",
+                series=[barras("Diesel", CINZA, s["diesel"], 0), barras("Gasolina", LARANJA, s["gas"], 0),
+                        barras("Híbridos (inclusive plug-in)", AMARELO, s["hib"], 0), barras("Elétricos", AZUL, s["ev"], 0)])
+
+
+MESES_EN = {m: i for i, m in enumerate(("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"), 1)}
+
+
+def cbc_ons(direcao):
+    """CUCI 7 do Reino Unido com o mundo (W1) e com a China (CN), mensal, £ milhões:
+    {("W1" | "CN", "aaaa-mm"): valor}, do arquivo atual (2018 em diante) e do histórico (1997 a 2017) da ONS."""
+    pag = baixar(PAG_CBC % direcao).decode("utf-8", "replace")
+    links = sorted(set(re.findall(r'/file\?uri=[^"]*/current/[^"]*\.xlsx', pag)))
+    conferir(len(links) == 2, "ONS (país por produto, %s): esperava 2 arquivos, achei %d" % (direcao, len(links)))
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    rns = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    out = {}
+    for link in links:
+        time.sleep(3)
+        z = zipfile.ZipFile(io.BytesIO(baixar(ONS + html.unescape(link))))
+        textos = ["".join(t.text or "" for t in si.iter(ns + "t")) for si in ET.fromstring(z.read("xl/sharedStrings.xml"))]
+        rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
+        aba = next(rels[a.get(rns + "id")] for a in ET.fromstring(z.read("xl/workbook.xml")).iter(ns + "sheet")
+                   if a.get("name").startswith("3. Monthly"))
+        meses = None
+        with z.open("xl/" + aba.lstrip("/").replace("xl/", "")) as f:
+            for _, el in ET.iterparse(f):
+                if el.tag != ns + "row":
+                    continue
+                lin = {}
+                for c in el.iter(ns + "c"):
+                    v = c.find(ns + "v")
+                    if v is not None:
+                        lin[re.match(r"[A-Z]+", c.get("r")).group(0)] = textos[int(v.text)] if c.get("t") == "s" else v.text
+                el.clear()
+                if lin.get("A") == "COMMODITY":
+                    meses = {col: "%s-%02d" % (t[:4], MESES_EN[t[4:7]]) for col, t in lin.items()
+                             if re.match(r"^\d{4}[A-Z]{3}$", t)}
+                elif meses and lin.get("A", "").startswith("7 ") and lin.get("B") in ("W1 Whole world", "CN China"):
+                    for col, m in meses.items():
+                        if num(lin.get(col)) is not None:
+                            out[(lin["B"][:2], m)] = num(lin[col])
+        conferir(meses, "ONS (país por produto): sem cabeçalho em %s" % link)
+    return out
+
+
+def grafico_cuci7(pib_q):
+    """Saldo de máquinas e equipamentos de transporte (CUCI 7) da UE (fora do bloco) e do Reino Unido,
+    com o mundo e com a China, em % do PIB (12 meses). Mês ainda sem PIB: usa os últimos 4 trimestres publicados."""
+    ids, d = jstat(baixar(ESTAT_CUCI7, json_=True))
+    ip, it = ids.index("partner"), ids.index("time")
+    ue = {p: {k[it]: v for k, v in d.items() if k[ip] == p} for p in ("EXT_EU27_2020", "CN_X_HK")}
+    time.sleep(2)
+    ids, d = jstat(baixar(ESTAT_PIB, json_=True))
+    pib_ue = soma4({trim(k[ids.index("time")]): v for k, v in d.items()})
+    x, m = cbc_ons("exports"), cbc_ons("imports")
+    uk = {p: {k[1]: x[k] - m[k] for k in x if k[0] == p and k in m} for p in ("W1", "CN")}
+    pib_uk = soma4(pib_q)
+    conferir(all(len(v) > 200 for v in list(ue.values()) + list(uk.values())), "CUCI 7: série curta")
+
+    def pct_pib(bal, pib):
+        s, out = soma_meses(bal), {}
+        for k, v in s.items():
+            q = "%s-%02d" % (k[:4], 3 * ((int(k[5:7]) - 1) // 3 + 1))
+            p = pib.get(q) or (pib[max(pib)] if q > max(pib) else None)
+            if p and k >= "2002-12":
+                out[k] = 100 * v / p
+        return out
+    s = {("ue", "mundo"): pct_pib(ue["EXT_EU27_2020"], pib_ue), ("ue", "china"): pct_pib(ue["CN_X_HK"], pib_ue),
+         ("uk", "mundo"): pct_pib(uk["W1"], pib_uk), ("uk", "china"): pct_pib(uk["CN"], pib_uk)}
+    # conferência: saldo do Reino Unido com o mundo (ONS, país por produto, sem ajuste) x série EHBW (BP, com ajuste)
+    ehbw = baixar(ONS + "/economy/nationalaccounts/balanceofpayments/timeseries/ehbw/mret/data", json_=True)
+    anual = {int(a["year"]): float(a["value"]) for a in ehbw["years"]}
+    for a in (2019, 2023, 2025):
+        cbc = sum(uk["W1"]["%d-%02d" % (a, i)] for i in range(1, 13))
+        print("  CUCI 7 do Reino Unido, %d: £ %.0f mi (país por produto) x £ %.0f mi (EHBW)" % (a, cbc, anual[a]))
+        conferir(abs(cbc / anual[a] - 1) < 0.05, "CUCI 7: Reino Unido longe da série EHBW em %d" % a)
+    uu, uk_u = max(s[("ue", "mundo")]), max(s[("uk", "mundo")])
+    print("  CUCI 7 em %% do PIB: UE %s %.2f (China %.2f); Reino Unido %s %.2f (China %.2f)"
+          % (uu, s[("ue", "mundo")][uu], s[("ue", "china")][uu], uk_u, s[("uk", "mundo")][uk_u], s[("uk", "china")][uk_u]))
+    var = [dict(rot=rot, unidade="pct1",
+                series=[linha("União Europeia", AZUL, s[("ue", p)], 2), linha("Reino Unido", VERMELHO, s[("uk", p)], 2)])
+           for rot, p in (("com o mundo", "mundo"), ("com a China", "china"))]
+    return dict(id="ue-uk-saldo-cuci7",
+                titulo="Saldo comercial de máquinas e equipamentos de transporte da União Europeia e do Reino Unido",
+                subtitulo="Em % do PIB, acumulado em 12 meses; CUCI 7; UE: só comércio com países de fora do bloco",
+                fonte="Eurostat (comércio por CUCI e contas nacionais), ONS (comércio por país e produto e PIB) e FtM",
+                variantes=var)
+
+
 # ---------------------------------------------------------------- IDE da China
 
 FONTE_IDE = "MOFCOM, NBS e SAFE (Statistical Bulletin of China's Outward FDI, edições 2017 e 2024) e FtM"
@@ -1052,11 +1299,19 @@ def main():
     saldo_cn, g_cn = grafico_china()
     g_veic = grafico_veiculos()
     g_fx = grafico_cambio_china(saldo_cn)
+    g_hs87 = grafico_hs87_uk()
+    g_uecar = grafico_ue_carros()
+    g_cuci7 = grafico_cuci7(pib_q)
     g_ide = graficos_ide()
     secoes = [dict(titulo="Balanço de pagamentos do Reino Unido", texto="", fontes=[], figuras=[], graficos=g_uk),
               dict(titulo="Balanço de pagamentos do Reino Unido com a China", texto="", fontes=[], figuras=[], graficos=g_bp),
               dict(titulo="Balança comercial da China por parceiro", texto="", fontes=[], figuras=[], graficos=[g_cn]),
               dict(titulo="Exportação e importação de veículos da China", texto="", fontes=[], figuras=[], graficos=[g_veic]),
+              dict(titulo="Comércio de veículos entre China e Reino Unido", texto="", fontes=[], figuras=[], graficos=[g_hs87]),
+              dict(titulo="Importação de carros da China pela União Europeia", texto="", fontes=[], figuras=[],
+                   graficos=[g_uecar]),
+              dict(titulo="Saldo comercial de máquinas e veículos da União Europeia e do Reino Unido", texto="", fontes=[],
+                   figuras=[], graficos=[g_cuci7]),
               dict(titulo="Câmbio da China pelo modelo de conta corrente do FMI", texto="", fontes=[], figuras=[], graficos=[g_fx]),
               dict(titulo="Investimento direto da China no exterior", texto="", fontes=[], figuras=[], graficos=g_ide),
               dict(titulo="Os carros mais vendidos no Reino Unido", texto="", fontes=[], figuras=[], graficos=[g_car]),
@@ -1066,7 +1321,7 @@ def main():
         for g in sec["graficos"]:
             g["apresentarDaqui"] = True
     doc = dict(assunto="China Shock 2.0: Reino Unido", grupo="Análises Variadas",
-               fonte="ONS, SMMT, Sefton e Weale (ESCoE), Alfândega da China (GACC), MOFCOM, OCDE, FMI e FtM",
+               fonte="ONS, HMRC, SMMT, Sefton e Weale (ESCoE), Alfândega da China (GACC), MOFCOM, Eurostat, OCDE, FMI e FtM",
                referencia="%d-12" % max(pink["9.2"]["saldo"]), atualizado=datetime.date.today().isoformat(),
                formato="artigo", secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
