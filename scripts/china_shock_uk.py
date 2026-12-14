@@ -64,6 +64,10 @@ DE ONDE VEM CADA COISA
   - Saldo de máquinas e equipamentos de transporte (CUCI 7): Eurostat (UE com
     países de fora do bloco e com a China sem Hong Kong) e ONS (país por produto,
     arquivo atual e histórico), em % do PIB de 4 trimestres (Eurostat e ONS YBHA).
+  - PIB da China pela ótica da demanda (拉动, p.p.) e meta do governo: NBS,
+    anuário 2025 (tabelas 3-4 e 3-14, só em imagem: constante PIB_DEMANDA_CN),
+    comunicado de 2025 e análise do último trimestre (acumulado no ano), lidos
+    da página; metas dos relatórios de trabalho do governo (METAS_CN).
   - Investimento direto da China no exterior: boletim anual do MOFCOM, NBS e
     SAFE (constantes IDE_*, ver as edições lá). Destinos UE, Reino Unido e
     EUA desde 2009; países e setores em 2024. O boletim só abre por setor a
@@ -828,6 +832,88 @@ def graficos_va():
                  barra=0.8,
                  fonte="ONS (GDP low level aggregates), Sefton e Weale (1995, via ESCoE) e FtM", variantes=linhas)
     return [g_rank, g_lin]
+
+
+# ---------------------------------------------------------------- PIB da China pela ótica da demanda
+
+# Anuário Estatístico da China 2025 (NBS), tabelas 3-4 (índice do PIB, ano anterior = 100) e 3-14 (拉动:
+# contribuição dos três componentes da demanda, em p.p., a preços constantes). As tabelas só saem como
+# imagem (html/C03-04.jpg e C03-14.jpg): valores transcritos e conferidos (as três parcelas somam o PIB,
+# com diferença de no máximo 0,1 p.p. de arredondamento). Ano: (PIB, consumo final, formação de capital,
+# exportação líquida).
+ANUARIO_CN = "https://www.stats.gov.cn/sj/ndsj/2025/indexch.htm"
+PIB_DEMANDA_CN = {
+    2000: (8.6, 6.8, 1.8, 0.0), 2001: (8.3, 4.2, 5.2, -1.1), 2002: (9.2, 5.4, 3.6, 0.2), 2003: (10.1, 3.8, 6.8, -0.5),
+    2004: (10.1, 4.4, 6.2, -0.5), 2005: (11.5, 6.6, 3.7, 1.1), 2006: (12.7, 5.6, 5.3, 1.8), 2007: (14.2, 6.9, 6.2, 1.1),
+    2008: (9.7, 4.3, 5.1, 0.3), 2009: (9.4, 5.4, 7.9, -4.0), 2010: (10.6, 5.1, 6.6, -1.1), 2011: (9.5, 6.3, 3.8, -0.6),
+    2012: (7.9, 4.3, 3.3, 0.2), 2013: (7.8, 3.9, 4.1, -0.3), 2014: (7.5, 4.2, 3.3, -0.1), 2015: (7.0, 4.8, 1.6, 0.6),
+    2016: (6.8, 4.6, 3.0, -0.8), 2017: (6.9, 3.9, 2.7, 0.3), 2018: (6.8, 4.5, 2.9, -0.6), 2019: (6.1, 3.6, 1.8, 0.7),
+    2020: (2.3, -0.1, 1.8, 0.7), 2021: (8.6, 5.2, 1.7, 1.7), 2022: (3.1, 1.5, 1.2, 0.4), 2023: (5.4, 4.6, 1.4, -0.6),
+    2024: (5.0, 2.2, 1.3, 1.5)}
+# Anos depois do anuário: o comunicado estatístico do ano (2025) e a análise do NBS do último trimestre
+# divulgado (acumulado no ano), lidos da página e conferidos
+NBS_ANO = {2025: "https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1962662.html"}
+NBS_ACUM = (2026, "jan-set", "前三季度", "https://www.stats.gov.cn/sj/sjjd/202610/t20261019_1965647.html")
+# Meta de crescimento do relatório de trabalho do governo (两会, março): (piso, teto); 2020 sem meta
+# (pandemia); 2017 "cerca de 6,5%, ou mais se possível"; 2021 "acima de 6%"
+METAS_CN = {2000: (7, 7), 2001: (7, 7), 2002: (7, 7), 2003: (7, 7), 2004: (7, 7), 2005: (8, 8), 2006: (8, 8),
+            2007: (8, 8), 2008: (8, 8), 2009: (8, 8), 2010: (8, 8), 2011: (8, 8), 2012: (7.5, 7.5), 2013: (7.5, 7.5),
+            2014: (7.5, 7.5), 2015: (7, 7), 2016: (6.5, 7), 2017: (6.5, 6.5), 2018: (6.5, 6.5), 2019: (6, 6.5),
+            2021: (6, 6), 2022: (5.5, 5.5), 2023: (5, 5), 2024: (5, 5), 2025: (5, 5), 2026: (4.5, 5)}
+
+
+def texto_nbs(url):
+    t = baixar(url).decode("utf-8", "replace")
+    t = html.unescape(re.sub(r"<[^>]+>", "", t))
+    return re.sub(r"\s+", "", t)
+
+
+def nbs_demanda(t):
+    """(consumo, capital, exportação líquida) em p.p. das frases "...拉动...增长X个百分点" do NBS."""
+    v = []
+    for comp in ("最终消费支出", "资本形成总额", "货物和服务净出口"):
+        achados = set(re.findall(comp + r"拉动(?:国内生产总值|GDP)增长(-?\d+\.\d)个百分点", t))
+        conferir(len(achados) == 1, "NBS: %s com %d valores de 拉动 (%s)" % (comp, len(achados), sorted(achados)))
+        v.append(float(achados.pop()))
+    return v
+
+
+def grafico_pib_china():
+    d = dict(PIB_DEMANDA_CN)
+    for ano, url in NBS_ANO.items():
+        t = texto_nbs(url)
+        m = re.search(r"全年国内生产总值(?:\[\d+\])?\d+亿元，比上年增长(\d+\.\d)%", t)
+        conferir(m, "NBS %d: não achei o crescimento do PIB" % ano)
+        d[ano] = (float(m.group(1)),) + tuple(nbs_demanda(t))
+    ano_a, rot_a, chave, url = NBS_ACUM
+    t = texto_nbs(url)
+    m = re.search(chave + r"[^。]{0,40}?国内生产总值[^。]{0,40}?同比增长(\d+\.\d)%", t)
+    conferir(m, "NBS %d (%s): não achei o crescimento do PIB" % (ano_a, rot_a))
+    d[ano_a] = (float(m.group(1)),) + tuple(nbs_demanda(t))
+    pior = max(abs(p - c - k - x) for p, c, k, x in d.values())
+    conferir(pior <= 0.15, "PIB da China: componentes longe do total (%.2f p.p.)" % pior)
+    anos = sorted(d)
+    conferir(anos == list(range(2000, ano_a + 1)), "PIB da China: anos faltando")
+    u = d[ano_a]
+    print("PIB da China (NBS): %d a %d; maior resto das parcelas %.2f p.p.; %d (%s): PIB %.1f%%, consumo %.1f, "
+          "capital %.1f, exportação líquida %.1f p.p.; meta %s" % (anos[0], ano_a, pior, ano_a, rot_a, *u, METAS_CN[ano_a]))
+    cats = [str(a) if a != ano_a else "%d (%s)" % (a, rot_a) for a in anos]
+    comp = [("Consumo final", AZUL, 1), ("Formação bruta de capital", VERMELHO, 2),
+            ("Exportação líquida", VERDE, 3)]
+    teto = {a: m[1] for a, m in METAS_CN.items() if a in d}
+    piso = {a: m[0] for a, m in METAS_CN.items() if a in d and m[0] != m[1]}
+    lo, hi = METAS_CN[ano_a]
+    return dict(id="china-pib-demanda", unidade="pp1", barra=0.8, categorias=cats,
+                titulo="Crescimento real do PIB da China, contribuição dos componentes da demanda e meta do governo",
+                subtitulo="PIB em %%, componentes em p.p.; %d: %s sobre %s de %d; meta de %d: %s%% a %s%%"
+                          % (ano_a, rot_a, rot_a, ano_a - 1, ano_a, cf.br(lo, 1 if lo % 1 else 0), cf.br(hi, 1 if hi % 1 else 0)),
+                fonte="NBS (Anuário Estatístico da China 2025, tabelas 3-4 e 3-14; comunicado estatístico de 2025; "
+                      "análise do %s de %d), relatórios de trabalho do governo e FtM; sem meta em 2020" % (rot_a, ano_a),
+                series=[cat_barras(n, c, {a: d[a][i] for a in anos}, anos) for n, c, i in comp]
+                + [cat_linha("PIB", BRANCO, {a: d[a][0] for a in anos}, anos, unidade="pct1"),
+                   cat_serie("Meta do governo", AMARELO, teto, anos, tipo="pontos", forma="losango", unidade="pct1"),
+                   cat_serie("Piso da meta, quando em faixa", AMARELO, piso, anos, tipo="pontos", forma="triangulo",
+                             unidade="pct1")])
 
 
 # ---------------------------------------------------------------- balança da China
@@ -1986,12 +2072,13 @@ def main():
     g_ue = graficos_ue()
     g_uecar = grafico_ue_carros()
     g_cuci7 = grafico_cuci7(pib_q)
+    g_pibcn = grafico_pib_china()
     secoes = [dict(titulo="Dados do Reino Unido", texto="", fontes=[], figuras=[],
                    graficos=g_uk + g_bp + [g_car, g_ukimp[0], g_hs87, g_ukimp[1]] + g_va),
               dict(titulo="Dados da União Europeia", texto="", fontes=[], figuras=[],
                    graficos=[g_ue[0], g_uecar, g_cuci7, g_ue[1], g_ue[2], g_ue[3]]),
               dict(titulo="Dados da China", texto="", fontes=[], figuras=[],
-                   graficos=[g_com, g_tot, g_cn] + g_parc + g_bpcn + [g_veic, g_eua, g_ppc, g_fx, g_reer] + g_ide + g_abs)]
+                   graficos=[g_pibcn, g_com, g_tot, g_cn] + g_parc + g_bpcn + [g_veic, g_eua, g_ppc, g_fx, g_reer] + g_ide + g_abs)]
     ids = [g["id"] for s in secoes for g in s["graficos"]]
     conferir(len(ids) == len(set(ids)), "ids repetidos: %s" % sorted(k for k in ids if ids.count(k) > 1))
     for sec in secoes:
@@ -2000,7 +2087,7 @@ def main():
             g["apresentarDaqui"] = True
     print("%d gráficos: %s" % (len(ids), ", ".join(ids)))
     doc = dict(assunto="China Shock 2.0", grupo="Análises Variadas",
-               fonte="ONS, HMRC, SMMT, Sefton e Weale (ESCoE), Alfândega da China (GACC), SAFE, MOFCOM, Eurostat, OCDE, "
+               fonte="ONS, HMRC, SMMT, Sefton e Weale (ESCoE), NBS, Alfândega da China (GACC), SAFE, MOFCOM, Eurostat, OCDE, "
                      "FMI, BIS, Census Bureau, BLS e Federal Reserve via FRED, Banco Mundial e FtM",
                referencia=max(k for k, _ in g_com["series"][0]["dados"]), atualizado=datetime.date.today().isoformat(),
                formato="artigo", secoes=secoes)
