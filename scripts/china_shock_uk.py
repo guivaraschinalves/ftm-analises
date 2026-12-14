@@ -43,6 +43,18 @@ DE ONDE VEM CADA COISA
     a alfândega (o IMTS da UE de 2026 erra uns 2,5% em três meses). Resto do mundo =
     total - UE - Reino Unido - EUA. A UE é a de 27 países em toda a série.
     PIB da China em US$: FMI, WEO (a edição sai na tela do script).
+  - Comércio de veículos da China: boletim mensal da alfândega (GACC), tabelas
+    13 e 14, quantidade acumulada no ano (constantes AUTOS_*, ver lá), somada em
+    12 meses. Veículos em 10 mil unidades como a GACC publica (erro de
+    arredondamento de até 15 mil na soma); carros de passeio (乘用车) em unidades,
+    desde 2020. Antes de 2014 os boletins mensais não estão no site da GACC.
+  - Subvalorização do yuan pelo modelo de conta corrente do FMI, no método de
+    Brad Setser (CFR): -7 x (conta corrente em 4 trimestres, % do PIB, - 0,6).
+    Conta corrente e bens: SAFE via FMI (BOP); PIB: NBS via FMI (QNEA), em US$
+    pela média do yuan no trimestre (FMI, ER). A linha ajustada é do FtM: desde
+    o 1º tri/2022 troca o saldo de bens do BP pelo da alfândega (OCDE via FRED e
+    GACC). Setser ajusta também ouro, renda de investimentos e turismo com
+    estimativas dele, que não publica em série; por isso a linha dele fica abaixo.
   - Investimento direto da China no exterior: boletim anual do MOFCOM, NBS e
     SAFE (constantes IDE_*, ver as edições lá). Destinos UE, Reino Unido e
     EUA desde 2009; países e setores em 2024. O boletim só abre por setor a
@@ -71,7 +83,7 @@ SAIDA = os.path.join(RAIZ, "dados", "china-shock-uk.json")
 
 AZUL, VERMELHO, VERDE = "#4F81BD", "#C0504D", "#9BBB59"
 AZUL_ESCURO, AZUL_CLARO, VINHO = "#1F497D", "#8EB4E3", "#632523"
-AMARELO, CINZA = "#FFFF00", "#8a8a86"
+AMARELO, CINZA, LARANJA = "#FFFF00", "#8a8a86", "#F79646"
 BRANCO = cf.BRANCO
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
 
@@ -87,6 +99,17 @@ IMTS = ("https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IMTS/+/CHN.
         "?dimensionAtObservation=TIME_PERIOD&attributes=dsd&measures=all")
 WEO = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/CHN.NGDPD.A?attributes=dsd&measures=all"
 GACC = "http://english.customs.gov.cn/statics/report/monthly.html"
+FMI_BOP_CHN = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/BOP/+/CHN.NETCD_T.CAB+G.USD.Q?attributes=dsd&measures=all"
+FMI_PIB_CHN = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/QNEA/+/CHN.B1GQ.V.NSA.XDC.Q?attributes=dsd&measures=all"
+FMI_ER_CHN = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/ER/+/CHN.XDC_USD.PA_RT.Q?attributes=dsd&measures=all"
+# Modelo de conta corrente do FMI sem ajuste cíclico, como Brad Setser (CFR, "The
+# Renminbi Appears to Be Undervalued by 30 Percent", 09/01/2026, e posts seguintes):
+# desvio do câmbio real = -7 x (saldo em conta corrente em 4 trimestres, % do PIB,
+# menos a norma). 7 = 1 ponto do PIB de saldo para cada 7% de câmbio (elasticidade
+# de 0,14 do FMI); norma da China = 0,6% do PIB (FMI, External Sector Report 2026,
+# tabela 2.6).
+SETSER_ELAST, SETSER_NORMA = 7.0, 0.6
+SETSER_AJUSTE_DESDE = "2022-03"     # 1º tri/2022: mudança de método dos bens no BP do SAFE
 
 # Os 10 carros mais vendidos (emplacamentos de carros novos) em cada ano:
 # modelo, país da marca, grupo que controla a marca naquele ano (país da sede).
@@ -195,6 +218,78 @@ IDE_SETORES_2024 = {
     "Cultura e lazer": ((-1076, 4758), (-111679, 68351)),
     "Educação": (None, (-97, 29252)),
     "Outros": ((-852, 14502), (5941, 50870)),
+}
+
+
+# Comércio de veículos da China: quantidade acumulada no ano (jan até o mês), dos
+# boletins mensais da alfândega (GACC), tabelas 13 (exportação) e 14 (importação).
+# AUTOS_VEIC: linha "汽车（包括底盘）" / "Motor vehicles (including chassis)", em
+# 10 mil unidades (万辆, como a GACC publica). AUTOS_CARROS: "乘用车" /
+# "Passenger cars", em unidades, linha que só existe desde 2020. 2014 a 2017 e
+# set-out/2024: site chinês (www.customs.gov.cn, 统计月报); o resto: site em
+# inglês (english.customs.gov.cn, statics/report/monthly20AA.html), os dois lidos
+# em 14/12/2026, até out/2026. None = mês não publicado (jan/2020 saiu junto com
+# fevereiro; jan-mai/2014 não estão no site). AUTOS_VEIC_PCT_ACUM_2015: variação
+# do acumulado no ano de 2015 sobre 2014 (%), da mesma tabela, para refazer os
+# meses de 2014 que faltam. AUTOS_PCT_JAN2021: variação de jan/2021 sobre
+# jan/2020 (%, veículos e carros de passeio, site em inglês), para refazer jan/2020.
+# Atualizar: acrescentar o mês novo das tabelas 13 e 14.
+AUTOS_VEIC = {
+    "x": {
+        2014: [None, None, None, None, None, 43, 52, 58, 67, 74, 83, 90],
+        2015: [7, 13, 19, 25, 32, 38, 45, 50, 57, 62, 67, 72],
+        2016: [4, 9, 14, 21, 28, 34, 41, 49, 57, 64, 71, 79],
+        2017: [7, 12, 19, 26, 35, 44, 53, 63, 72, 82, 93, 104],
+        2018: [8, 16, 23, 34, 44, 55, 65, 76, 87, 97, 105, 115],
+        2019: [9, 15, 25, 34, 44, 56, 68, 79, 90, 100, 111, 122],
+        2020: [None, 15, 23, 32, 38, 44, 52, 61, 71, 83, 96, 108],
+        2021: [14, 28, 43, 59, 75, 94, 111, 132, 149, 171, 193, 212],
+        2022: [26, 48, 68, 85, 107, 132, 160, 191, 226, 261, 298, 332],
+        2023: [36, 68, 107, 149, 193, 234, 278, 322, 371, 424, 476, 522],
+        2024: [44, 83, 132, 188, 245, 293, 348, 409, 470, 528, 583, 641],
+        2025: [55, 97, 154, 216, 285, 347, 417, 493, 568, 651, 733, 832],
+        2026: [80, 153, 231, 325, 424, 531, 640, 745, 863, 974],
+    },
+    "m": {
+        2014: [None, None, None, None, None, 69, 83, None, 106, 118, 129, 142],
+        2015: [10, 16, 26, 35, 43, 53, 63, 71, 82, 90, 99, 110],
+        2016: [6, 12, 21, 29, 38, 47, 57, 67, 76, 85, 95, 107],
+        2017: [8, 16, 26, 36, 47, 59, 69, 80, 91, 101, 113, 124],
+        2018: [9, 18, 28, 37, 46, 51, 67, 78, 87, 96, 106, 113],
+        2019: [8, 15, 23, 34, 44, 53, 61, 70, 78, 84, 96, 105],
+        2020: [None, 14, 20, 24, 28, 36, 43, 51, 62, 71, 82, 93],
+        2021: [9, 16, 24, 33, 43, 54, 62, 68, 75, 80, 88, 94],
+        2022: [8, 15, 22, 32, 39, 45, 52, 59, 67, 75, 81, 88],
+        2023: [6, 11, 16, 23, 28, 35, 41, 49, 56, 64, 72, 80],
+        2024: [6, 10, 16, 21, 27, 33, 40, 48, 53, 58, 64, 71],
+        2025: [2, 6, 9, 14, 18, 22, 27, 32, 36, 40, 45, 48],
+        2026: [4, 7, 10, 12, 16, 20, 24, 27, 29, 31],
+    },
+}
+AUTOS_CARROS = {
+    "x": {
+        2020: [None, 115855, 172995, 239113, 280113, 324283, 383790, 449326, 523531, 612330, 711903, 805352],
+        2021: [109986, 217767, 330262, 444587, 567645, 708846, 839094, 1005480, 1141134, 1318339, 1492389, 1640579],
+        2022: [213892, 396062, 547346, 670635, 843659, 1035118, 1247320, 1493082, 1784424, 2082794, 2391320, 2671818],
+        2023: [296512, 568115, 890767, 1251162, 1616168, 1957844, 2321105, 2697257, 3129436, 3596895, 4045165, 4433157],
+        2024: [372461, 712959, 1129045, 1609411, 2099981, 2512303, 2991554, 3517299, 4029384, 4532828, 5002871, 5495515],
+        2025: [474008, 830181, 1303041, 1828042, 2419270, 2945806, 3545021, 4212509, 4865957, 5586007, 6288650, 7140200],
+        2026: [679940, 1307091, 1958869, 2764154, 3621489, 4557137, 5515819, 6430238, 7469850, 8442465],
+    },
+    "m": {
+        2020: [None, 133426, 194679, 232134, 270093, 351614, 418395, 501273, 602706, 695759, 801304, 912249],
+        2021: [86056, 158097, 231371, 327953, 422513, 528334, 607191, 666667, 744790, 788419, 868449, 927362],
+        2022: [80588, 151555, 222543, 313667, 383684, 440732, 509691, 584621, 660937, 733894, 801272, 863857],
+        2023: [59821, 103912, 159162, 219982, 276983, 337830, 402680, 475872, 543383, 621455, 702397, 781684],
+        2024: [54919, 100850, 152261, 202737, 264967, 325170, 394366, 469256, 523954, 566812, 626502, 693480],
+        2025: [19638, 54858, 92977, 132727, 178885, 220858, 269815, 314441, 355057, 398068, 440358, 469659],
+        2026: [37977, 69293, 96566, 123177, 160800, 198695, 241532, 263575, 284259, 306414],
+    },
+}
+AUTOS_PCT_JAN2021 = {"x": (39.4, 40.1), "m": (18.8, 19.5)}
+AUTOS_VEIC_PCT_ACUM_2015 = {
+    "x": [-17.3, 3.6, -5.7, -8.8, -11.6, -11.3, -13.6, -14.1, -15.3, -16.9, -17.4, -19.4],
+    "m": [-9.5, -18.8, -16.4, -19.4, -23.9, -23.7, -23.9, -25.6, -23.2, -23.7, -23.6, -22.9],
 }
 
 
@@ -776,10 +871,104 @@ def grafico_china():
     sub = "Saldo por ano, desde %d" % ini
     if mf != 12:
         sub += "; %s = 12 meses até %s" % (fim[:4], cf.rot_mes(fim))
-    return dict(id="china-balanca-parceiros", titulo="Balança comercial da China por parceiro",
+    return saldo["tot"], dict(id="china-balanca-parceiros", titulo="Balança comercial da China por parceiro",
                 subtitulo=sub, categorias=cats, categoriasLongas=longas, barra=0.8,
                 fonte="Alfândega da China (GACC), via OCDE (MEI), FRED e FMI (IMTS); PIB: FMI (WEO); FtM",
                 variantes=variantes)
+
+
+# ---------------------------------------------------------------- veículos e câmbio da China
+
+def acum12(ytd, escala):
+    """{"aaaa-mm": soma de 12 meses} a partir do acumulado no ano {ano: [jan..]}:
+    S(a, m) = acumulado(a, m) + total(a - 1) - acumulado(a - 1, m); dezembro = o total do ano."""
+    out = {}
+    for a, v in ytd.items():
+        if len(v) == 12 and v[11] is not None:
+            out["%d-12" % a] = v[11] * escala
+        ant = ytd.get(a - 1)
+        if not ant or len(ant) < 12 or ant[11] is None:
+            continue
+        for m, x in enumerate(v[:11], 1):
+            if x is not None and ant[m - 1] is not None:
+                out["%d-%02d" % (a, m)] = (x + ant[11] - ant[m - 1]) * escala
+    return out
+
+
+def grafico_veiculos():
+    """Exportação e importação de veículos e de carros de passeio da China, em 12 meses (mil unidades)."""
+    s = {}
+    for fl in ("x", "m"):
+        v = {a: list(x) for a, x in AUTOS_VEIC[fl].items()}
+        for i, x in enumerate(v[2014]):          # meses de 2014 que faltam: pela variação do acumulado de 2015
+            if x is None:
+                v[2014][i] = v[2015][i] / (1 + AUTOS_VEIC_PCT_ACUM_2015[fl][i] / 100)
+        conferir(all(abs(v[2015][i] / v[2014][i] - 1 - AUTOS_VEIC_PCT_ACUM_2015[fl][i] / 100) < 0.12
+                     for i in range(5, 12)), "GACC: acumulado de 2014 não bate com a variação de 2015 (%s)" % fl)
+        c = {a: list(x) for a, x in AUTOS_CARROS[fl].items()}
+        for d, pj in ((v, AUTOS_PCT_JAN2021[fl][0]), (c, AUTOS_PCT_JAN2021[fl][1])):
+            conferir(d[2020][0] is None, "GACC: jan/2020 já está nas constantes")
+            d[2020][0] = d[2021][0] / (1 + pj / 100)  # jan/2020 saiu junto com fevereiro: pela variação de jan/2021
+            conferir(d[2020][0] < d[2020][1], "GACC: jan/2020 refeito maior que jan-fev (%s)" % fl)
+        s[(fl, "veic")] = acum12(v, 10)          # 10 mil unidades -> mil
+        s[(fl, "carros")] = acum12(c, 1 / 1000)
+        for m, c in s[(fl, "carros")].items():
+            conferir(c <= s[(fl, "veic")].get(m, c) + 20, "GACC %s: mais carros de passeio que veículos em %s" % (fl, m))
+        conferir(all(x > 0 for d in (s[(fl, "veic")], s[(fl, "carros")]) for x in d.values()), "GACC: soma negativa")
+    u = max(s[("x", "veic")])
+    conferir(all(max(d) == u for d in s.values()), "GACC: séries terminam em meses diferentes")
+    print("Veículos da China (GACC), 12 meses até %s: exportação %.0f mil (carros %.0f mil), importação %.0f mil (carros %.0f mil)"
+          % (u, s[("x", "veic")][u], s[("x", "carros")][u], s[("m", "veic")][u], s[("m", "carros")][u]))
+    ser = [(("x", "veic"), "Exportação, veículos", VERMELHO, 5), (("x", "carros"), "Exportação, carros de passeio", LARANJA, 3),
+           (("m", "veic"), "Importação, veículos", AZUL, 5), (("m", "carros"), "Importação, carros de passeio", AZUL_CLARO, 3)]
+    return dict(id="china-veiculos", titulo="Exportação e importação de veículos da China",
+                subtitulo="Em milhares de unidades, acumulado em 12 meses; %s: exportação de %s mil veículos"
+                          % (cf.rot_mes(u), "{:,.0f}".format(s[("x", "veic")][u]).replace(",", ".")),
+                unidade="mil", fonte="Alfândega da China (GACC, boletim mensal, tabelas 13 e 14) e FtM",
+                series=[linha(n, c, s[k], 0, largura=w) for k, n, c, w in ser])
+
+
+def grafico_cambio_china(saldo_aduana):
+    """Subvalorização estimada do yuan pelo modelo de conta corrente do FMI, no método de Setser."""
+    bp = {}
+    for cod, obs in sdmx(FMI_BOP_CHN):
+        bp[cod["INDICATOR"]] = {trim(p): v / 1e9 for p, v in obs.items()}
+    pib_cny = {}
+    for _, obs in sdmx(FMI_PIB_CHN):
+        pib_cny.update({trim(p): v / 1e9 for p, v in obs.items()})
+    fx = {}
+    for _, obs in sdmx(FMI_ER_CHN):
+        fx.update({trim(p): v for p, v in obs.items() if p >= "2009"})
+    conferir(bp.get("CAB") and bp.get("G") and pib_cny and fx, "FMI: falta conta corrente, bens, PIB ou câmbio da China")
+    conferir(all(5.5 < v < 8.5 for v in fx.values()), "FMI (ER): yuan fora de 5,5 a 8,5 por dólar")
+    pib = {m: pib_cny[m] / fx[m] for m in pib_cny if m in fx}
+    # alfândega por trimestre (US$ bi): só trimestres com os 3 meses
+    adu = {}
+    for k, v in saldo_aduana.items():
+        q = "%s-%02d" % (k[:4], 3 * ((int(k[5:7]) - 1) // 3 + 1))
+        adu.setdefault(q, []).append(v)
+    adu = {q: sum(v) for q, v in adu.items() if len(v) == 3}
+    ajuste = {q: (adu[q] - bp["G"][q] if q >= SETSER_AJUSTE_DESDE else 0.0) for q in bp["G"] if q in adu}
+    cc4, aj4, pib4 = soma4(bp["CAB"]), soma4({q: bp["CAB"][q] + ajuste[q] for q in ajuste}), soma4(pib)
+    # conferência: PIB em US$ (4 trimestres) contra o WEO nos quartos trimestres
+    w, _ = weo()
+    dif = max((abs(pib4[m] / w[int(m[:4])] - 1), m) for m in pib4 if m.endswith("-12") and int(m[:4]) in w)
+    print("  PIB da China em US$ (QNEA x ER) contra o WEO: maior diferença %.2f%% (%s)" % (100 * dif[0], dif[1][:4]))
+    conferir(dif[0] < 0.02, "PIB da China em US$ longe do WEO")
+    desvio = lambda d: {m: -SETSER_ELAST * (100 * d[m] / pib4[m] - SETSER_NORMA)     # noqa: E731
+                        for m in d if m in pib4 and m >= "2011-06"}
+    pub, aj = desvio(cc4), desvio(aj4)
+    u = max(pub)
+    conferir(max(aj) == u, "conta corrente ajustada termina em outro trimestre")
+    print("  câmbio da China, %s: conta corrente %.2f%% do PIB (ajustada %.2f%%); desvio %.1f%% (ajustado %.1f%%)"
+          % (u, 100 * cc4[u] / pib4[u], 100 * aj4[u] / pib4[u], pub[u], aj[u]))
+    return dict(id="china-cambio-setser", titulo="Subvalorização estimada do yuan pelo modelo de conta corrente do FMI",
+                subtitulo="Em %%, sem ajuste cíclico; negativo = yuan abaixo do nível de equilíbrio; %s: %s (publicada) e %s (ajustada)"
+                          % (rot_tri(u), pct(pub[u]), pct(aj[u])),
+                unidade="pct1", buracoMax=3, fonte="FMI (BOP, QNEA, ER e External Sector Report 2026), Alfândega da China (GACC), "
+                                              "método de Brad Setser (CFR) e FtM",
+                series=[linha("Com a conta corrente publicada", AZUL_CLARO, pub, 1, largura=4, traco="pontilhado"),
+                        linha("Com a conta corrente ajustada (bens pela alfândega desde 2022)", BRANCO, aj, 1)])
 
 
 # ---------------------------------------------------------------- IDE da China
@@ -860,11 +1049,15 @@ def main():
     g_bp = graficos_bp(pink, pib, fx)
     g_car = grafico_carros()
     g_va = graficos_va()
-    g_cn = grafico_china()
+    saldo_cn, g_cn = grafico_china()
+    g_veic = grafico_veiculos()
+    g_fx = grafico_cambio_china(saldo_cn)
     g_ide = graficos_ide()
     secoes = [dict(titulo="Balanço de pagamentos do Reino Unido", texto="", fontes=[], figuras=[], graficos=g_uk),
               dict(titulo="Balanço de pagamentos do Reino Unido com a China", texto="", fontes=[], figuras=[], graficos=g_bp),
               dict(titulo="Balança comercial da China por parceiro", texto="", fontes=[], figuras=[], graficos=[g_cn]),
+              dict(titulo="Exportação e importação de veículos da China", texto="", fontes=[], figuras=[], graficos=[g_veic]),
+              dict(titulo="Câmbio da China pelo modelo de conta corrente do FMI", texto="", fontes=[], figuras=[], graficos=[g_fx]),
               dict(titulo="Investimento direto da China no exterior", texto="", fontes=[], figuras=[], graficos=g_ide),
               dict(titulo="Os carros mais vendidos no Reino Unido", texto="", fontes=[], figuras=[], graficos=[g_car]),
               dict(titulo="Contribuição dos setores para o crescimento do valor adicionado", texto="", fontes=[], figuras=[],
