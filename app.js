@@ -407,6 +407,9 @@
     // libras (Reino Unido): bilhões com uma casa e milhões sem casa
     "gbp-bi": { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
                 valor: function (v) { return "£ " + nf(1).format(v) + " bi"; } },
+    // euros (União Europeia): bilhões com uma casa
+    "eur-bi": { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
+                valor: function (v) { return "\u20ac " + nf(1).format(v) + " bi"; } },
     "gbp-mi": { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
                 valor: function (v) { return "£ " + nf(0).format(v) + " mi"; } },
     // nota de S&P e Fitch na mesma régua da Moody's (BBB− = Baa3 = 12)

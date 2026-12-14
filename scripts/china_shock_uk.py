@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-China Shock 2.0: Reino Unido. Gera dados/china-shock-uk.json (rascunho: está
-nas FONTES do app.js, mas não no PUBLICAR do lps-ftm). Só biblioteca padrão.
-Rodado à mão. Pedido dele em 14/12/2026; por enquanto só os gráficos, sem texto.
+China Shock 2.0. Gera dados/china-shock-uk.json (rascunho: está nas FONTES do
+app.js, mas não no PUBLICAR do lps-ftm). Só biblioteca padrão. Rodado à mão.
+Pedido dele em 14/12/2026: três seções (Reino Unido, União Europeia e China),
+só com gráficos, sem texto.
 
 DE ONDE VEM CADA COISA
 
@@ -70,6 +71,28 @@ DE ONDE VEM CADA COISA
     por setor, mas com quase todas as células sigilosas e pela contraparte
     imediata (£2,5 bi de estoque em 2024, contra US$ 30,6 bi do MOFCOM, que
     olha o destino declarado); por isso não entra.
+  - BP e PII da China: SAFE, planilhas trimestrais em US$ (BP desde 1998, PII
+    desde 2011). O script confere as identidades (CC + capital + financeira +
+    reservas + erros = 0, componentes = totais, ativos - passivos = PII).
+    Sinais do SAFE já são os do FtM (financeira positiva = entrada de capital).
+    Câmbio no gráfico do BP: média trimestral do EXCHUS (FRED).
+  - Comércio da China por parceiro (rankings): boletim da alfândega, tabela 2,
+    acumulado no ano; saldo do ano anterior inteiro e variação do acumulado
+    do último mês publicado em inglês contra o mesmo período do ano anterior.
+    Confere continentes = total e a variação do total contra a publicada.
+  - Câmbio pela PPC relativa: câmbio da base x IPC da China (FMI, CPI) ÷ IPC
+    dos EUA (CPIAUCNS), com três bases tidas como de equilíbrio (PPC_BASES).
+    O IPC da China do FMI é conferido contra o da OCDE (FRED) nos meses em comum.
+  - Câmbio real efetivo do yuan: BIS (RBCNBIS, FRED).
+  - Importação dos EUA da China, do Sudeste Asiático e do México: Census via FRED.
+  - Indústria e consumo: Banco Mundial (WDI), valor adicionado da indústria de
+    transformação e consumo das famílias em US$ correntes; consumo em % do PIB.
+  - Reino Unido, carros (SH 8703, unidades) e baterias de lítio (SH 850760,
+    valor) por origem: HMRC (OTS); fluxo 1 = UE, 3 = fora da UE, China = 720.
+  - UE: comércio com a China (Eurostat, CUCI, sem Hong Kong), baterias de lítio
+    (NC 85076000) e químicos (capítulos 29 e 30) no Comext, e emprego na
+    indústria de transformação (contas nacionais, com ajuste sazonal; a França
+    não publica esse corte).
 """
 import datetime
 import html
@@ -583,8 +606,9 @@ def graficos_bp_uk(pib_q, fx_q):
           % (u, ccb, ccp, 100 * q["cf"][u] / p4[u], 100 * q["eo"][u] / p4[u]))
     V = (("em US$ bilhões", "usd-bi", False, 1), ("em % do PIB", "%", True, 2))
     fonte = "FMI (Balance of Payments e ER), ONS (PIB, YBHA) e FtM"
-    contas = [("cc", "Conta corrente", AZUL), ("ck", "Conta capital", AMARELO), ("cf", "Conta financeira", VERDE),
-              ("res", "Reservas internacionais", CINZA), ("eo", "Erros e omissões", VERMELHO)]
+    # reservas com borda laranja (regra do BP); financeira em azul-escuro porque laranja x verde é par proibido
+    contas = [("cc", "Conta corrente", AZUL), ("ck", "Conta capital", AMARELO), ("cf", "Conta financeira", AZUL_ESCURO),
+              ("res", "Reservas internacionais", LARANJA), ("eo", "Erros e omissões", VERMELHO)]
     g_bp = dict(id="uk-bp", titulo="Balanço de pagamentos do Reino Unido",
                 subtitulo="Acumulado em 4 trimestres, desde %d; %s: conta corrente US$ %s bi (%s do PIB)"
                           % (int(ini[:4]), rot_tri(u), cf.br(ccb, 0), pct(ccp)),
@@ -828,7 +852,7 @@ def imts():
 
 def gacc_mes(url):
     """((ano, mês), {linha: (exportação, importação) do mês em US$ bi}) da tabela 2 do boletim da alfândega."""
-    t = baixar(url).decode("utf-8", "replace")
+    t = pagina(url).decode("utf-8", "replace")
     tit = re.search(r"Origin/Destination,\s*(\d+)\.(\d{4})", t)
     conferir(tit, "GACC: título da tabela 2 em %s" % url)
     out = {}
@@ -849,14 +873,13 @@ def gacc_mes(url):
 
 
 def gacc():
-    t = baixar(GACC).decode("utf-8", "replace")
+    t = pagina(GACC).decode("utf-8", "replace")
     lin = re.search(r"Imports and Exports by Country.*?</tr>", t, re.S)
     conferir(lin, "GACC: linha da tabela 2 no índice")
     out = {}
     for u, _ in re.findall(r'href="?(http[^" >]+)"?\s*>\s*(\w+)\.', lin.group(0)):
         (a, m), d = gacc_mes(u)
         out["%d-%02d" % (a, m)] = d
-        time.sleep(1)
     return out
 
 
@@ -927,7 +950,25 @@ def grafico_china():
     sub = "Saldo por ano, desde %d" % ini
     if mf != 12:
         sub += "; %s = 12 meses até %s" % (fim[:4], cf.rot_mes(fim))
-    return saldo["tot"], dict(id="china-balanca-parceiros", titulo="Balança comercial da China por parceiro",
+    x12, m12 = ({k: v / 1000 for k, v in soma_meses(s[(fl, "tot")]).items() if k <= fim} for fl in ("x", "m"))
+    print("  comércio da China em 12 meses até %s: exportação US$ %.2f tri, importação US$ %.2f tri" % (fim, x12[fim], m12[fim]))
+    g_com = dict(id="china-comercio-total", titulo="Exportação e importação da China",
+                 subtitulo="Acumulado em 12 meses, em US$ trilhões, desde %d; %s: exportação de US$ %s tri e importação "
+                           "de US$ %s tri" % (int(min(x12)[:4]), cf.rot_mes(fim), cf.br(x12[fim], 2), cf.br(m12[fim], 2)),
+                 unidade="usd-tri", fonte="Alfândega da China (GACC), via OCDE (MEI) e FRED; FtM",
+                 series=[linha("Exportação", VERMELHO, x12, 2), linha("Importação", AZUL, m12, 2)])
+    var_tot = []
+    for rot, un, f, casas in (("em US$ bilhões", "usd-bi", lambda v, i: v, 1),
+                              ("em % do PIB da China", "%", lambda v, i: 100 * v / pibs[i], 2)):
+        var_tot.append(dict(rot=rot, unidade=un, series=[
+            dict(nome=n, cor=c, dados=[[str(i), round(f(v, i), casas) + 0.0] for i, v in enumerate(por[p])],
+                 largura=5 if p == "tot" else 3, rotulo=True)
+            for p, n, c in (("tot", "Total", BRANCO), ("eua", "EUA", AZUL), ("ue", "União Europeia", VERMELHO))]))
+    g_tot = dict(id="china-saldo-total-eua-ue", titulo="Balança comercial da China: total, EUA e União Europeia",
+                 subtitulo=sub, categorias=cats, categoriasLongas=longas,
+                 fonte="Alfândega da China (GACC), via OCDE (MEI), FRED e FMI (IMTS); PIB: FMI (WEO); FtM",
+                 variantes=var_tot)
+    return saldo["tot"], g_com, g_tot, dict(id="china-balanca-parceiros", titulo="Balança comercial da China por parceiro",
                 subtitulo=sub, categorias=cats, categoriasLongas=longas, barra=0.8,
                 fonte="Alfândega da China (GACC), via OCDE (MEI), FRED e FMI (IMTS); PIB: FMI (WEO); FtM",
                 variantes=variantes)
@@ -1285,6 +1326,640 @@ def graficos_ide():
     return [g_dest, g_pais, g_set]
 
 
+# ---------------------------------------------------------------- China: BP e PII do SAFE
+
+SAFE = "https://www.safe.gov.cn"
+SAFE_BP = SAFE + "/en/2019/0329/1496.html"         # BP trimestral (BPM6), 1998 em diante
+SAFE_PII = SAFE + "/en/2018/0928/1459.html"        # PII trimestral, 2011 em diante
+# código no começo do rótulo ("1.A.a Goods", "2.2.1.4.2.7 Special...", "3.Net errors..."): partes numéricas ou
+# de uma letra, seguidas de espaço (inclusive \xa0) ou do começo de uma palavra
+CODIGO = re.compile(r"^(\d+(?:\.(?:\d+|[A-Za-z]))*)\.?(?=\s|[A-Z][a-z])")
+
+
+def safe_xlsx(pagina, aba, secoes=False):
+    """{código: {"aaaa-mm": US$ bi}} de uma planilha do SAFE (fica a primeira linha de cada código).
+    secoes=True (PII): os códigos se repetem em ativos e passivos e ganham o prefixo "A:" ou "L:";
+    as linhas de total viram "ativo", "passivo" e "pii"."""
+    t = baixar(pagina).decode("utf-8", "replace")
+    links = re.findall(r'href="(/en/file/[^"]+\.xlsx)"', t)
+    conferir(links, "SAFE: sem .xlsx em %s" % pagina)
+    d = xlsx(baixar(SAFE + links[0]), aba)
+    unid = " ".join(str(v.get("A", "")) for r, v in d.items() if r <= 5)
+    conferir("100 million of US dollars" in unid, "SAFE: unidade inesperada em %s (%r)" % (aba, unid))
+    cab = next(r for r in sorted(d) if str(d[r].get("A", "")).strip() == "Item")
+    cols = {}
+    for c, v in d[cab].items():
+        v = str(v).strip()
+        if c == "A":
+            continue
+        m = re.fullmatch(r"(\d{4})Q([1-4])", v)
+        if m:
+            cols[c] = "%s-%02d" % (m.group(1), 3 * int(m.group(2)))
+            continue
+        if re.fullmatch(r"\d{5}", v):                                  # data do Excel
+            dt = datetime.date(1899, 12, 30) + datetime.timedelta(days=int(v))
+        else:
+            m = re.fullmatch(r"(\d{1,2})[/-](\d{1,2})[/-](\d{4})", v)
+            conferir(m, "SAFE: cabeçalho ilegível %r" % v)
+            # vem como dd/mm/aaaa, dd-mm-aaaa e até mm-dd-aaaa; no fim do trimestre o dia (30 ou 31) é o maior
+            x, y = int(m.group(1)), int(m.group(2))
+            dt = datetime.date(int(m.group(3)), min(x, y), max(x, y))
+        conferir(dt.month in (3, 6, 9, 12), "SAFE: data fora do fim de trimestre: %s" % dt)
+        cols[c] = "%d-%02d" % (dt.year, dt.month)
+    q = sorted(cols.values())
+    conferir(len(set(q)) == len(q) and len(soma4({k: 0 for k in q})) == len(q) - 3, "SAFE: trimestres faltando em %s" % aba)
+    out, sec = {}, ""
+    for r in sorted(d):
+        if r <= cab:
+            continue
+        rot = str(d[r].get("A", "")).replace("\xa0", " ").strip()
+        if secoes and rot in ("Assets", "Liabilities", "Net International Investment Position"):
+            chave = {"Assets": "ativo", "Liabilities": "passivo"}.get(rot, "pii")
+            sec = {"Assets": "A:", "Liabilities": "L:"}.get(rot, sec)
+        else:
+            m = CODIGO.match(rot)
+            if not m:
+                continue
+            chave = sec + m.group(1)
+        if chave in out:
+            continue
+        out[chave] = {k: num(d[r].get(c)) / 10 for c, k in cols.items() if num(d[r].get(c)) is not None}
+    return out
+
+
+def fx_trimestre():
+    """Yuans por dólar, média do trimestre (FRED, EXCHUS): {"aaaa-mm" do fim do trimestre: x}."""
+    m = cf.fred("EXCHUS")
+    out = {}
+    for k in m:
+        q = "%s-%02d" % (k[:4], 3 * ((int(k[5:7]) - 1) // 3 + 1))
+        out.setdefault(q, []).append(m[k])
+    return {q: sum(v) / 3 for q, v in out.items() if len(v) == 3}
+
+
+def graficos_bp_china():
+    bp = safe_xlsx(SAFE_BP, "quarterly(USD)")
+    oi_a = ["2.2.1.4.1.%d" % i for i in range(1, 7)]
+    oi_p = ["2.2.1.4.2.%d" % i for i in range(1, 8)]
+    precisa = ["1", "1.A.a", "1.A.b", "1.B", "1.C", "2.1", "2.2.1", "2.2.2", "3", "2.2.1.1", "2.2.1.1.1", "2.2.1.1.2",
+               "2.2.1.2", "2.2.1.2.1", "2.2.1.2.2", "2.2.1.3", "2.2.1.4", "2.2.1.4.1", "2.2.1.4.2"] + oi_a + oi_p
+    falta = [c for c in precisa if c not in bp]
+    conferir(not falta, "SAFE (BP): faltam as linhas %s" % falta)
+    trims = sorted(bp["1"])
+    conferir(all(set(bp[c]) == set(trims) for c in precisa), "SAFE (BP): linhas com trimestres diferentes")
+    v = lambda c, q: bp[c][q]                                         # noqa: E731
+    pior = 0
+    for q in trims:
+        for tot, partes in (("1", ["1.A.a", "1.A.b", "1.B", "1.C"]), ("2.2.1", ["2.2.1.1", "2.2.1.2", "2.2.1.3", "2.2.1.4"]),
+                            ("2.2.1.1", ["2.2.1.1.1", "2.2.1.1.2"]), ("2.2.1.2", ["2.2.1.2.1", "2.2.1.2.2"]),
+                            ("2.2.1.4", ["2.2.1.4.1", "2.2.1.4.2"]), ("2.2.1.4.1", oi_a), ("2.2.1.4.2", oi_p)):
+            pior = max(pior, abs(v(tot, q) - sum(v(c, q) for c in partes)))
+        fecha = sum(v(c, q) for c in ("1", "2.1", "2.2.1", "2.2.2", "3"))
+        conferir(abs(fecha) < 0.05, "SAFE (BP) não fecha em %s: US$ %.2f bi" % (q, fecha))
+    conferir(pior < 0.05, "SAFE (BP): componentes não somam o total (US$ %.3f bi)" % pior)
+    q4 = {c: soma4(d) for c, d in bp.items() if c in precisa}
+    u, ini = max(q4["1"]), min(q4["1"])
+    fx = fx_trimestre()
+    print("BP da China (SAFE): %s a %s; identidades fecham (maior resto US$ %.3f bi); 4 tri até %s: CC US$ %.0f bi, "
+          "financeira US$ %.0f bi, reservas US$ %.0f bi, erros US$ %.0f bi; yuan %.4f"
+          % (trims[0], trims[-1], pior, u, q4["1"][u], q4["2.2.1"][u], q4["2.2.2"][u], q4["3"][u], fx.get(u, float("nan"))))
+    fonte = "SAFE (Balance of Payments, trimestral, BPM6) e FtM"
+    sub = "Acumulado em 4 trimestres, em US$ bilhões, desde %d" % int(ini[:4])
+    # financeira em azul-escuro, não em verde: as reservas são a borda laranja (regra do BP) e laranja x verde
+    # é par proibido (AGENTS.md)
+    contas = [("1", "Conta corrente", AZUL), ("2.1", "Conta capital", AMARELO), ("2.2.1", "Conta financeira", AZUL_ESCURO),
+              ("2.2.2", "Reservas internacionais", LARANJA), ("3", "Erros e omissões", VERMELHO)]
+    yuan = {q: x for q, x in fx.items() if ini <= q <= u}
+    conferir(u in yuan, "EXCHUS: falta o yuan de %s" % u)
+    g_bp = dict(id="china-bp", titulo="Balanço de pagamentos da China e câmbio",
+                subtitulo="%s; yuans por dólar no eixo da direita; %s: conta corrente de US$ %s bi"
+                          % (sub, rot_tri(u), cf.br(q4["1"][u], 0)),
+                unidade="usd-bi", unidade2="cny", barra=3, buracoMax=3, fonte=fonte + "; câmbio: FRED (EXCHUS)",
+                series=[barras(n, c, q4[k], 1, rotulo=k in ("1", "2.2.1", "2.2.2"), contorno=k == "2.2.2")
+                        for k, n, c in contas]
+                + [linha("Yuans por dólar, média do trimestre (dir.)", BRANCO, yuan, 2, largura=3, dir=True, unidade="cny")])
+    saldo = {q: -x for q, x in q4["2.2.2"].items()}
+    g_saldo = dict(id="china-bp-saldo", titulo="Saldo do balanço de pagamentos da China",
+                   subtitulo="%s; saldo = variação das reservas com o sinal trocado; %s: US$ %s bi"
+                             % (sub, rot_tri(u), cf.br(saldo[u], 0)),
+                   unidade="usd-bi", barra=3, buracoMax=3, fonte=fonte,
+                   series=[barras("Superávit", AZUL, {q: x for q, x in saldo.items() if x >= 0}, 1, rotulo=False),
+                           barras("Déficit", VERMELHO, {q: x for q, x in saldo.items() if x < 0}, 1, rotulo=False)])
+    comp = [("1.A.a", "Balança comercial (bens)", AZUL), ("1.A.b", "Serviços", VERMELHO),
+            ("1.B", "Renda primária", VERDE), ("1.C", "Renda secundária", AZUL_ESCURO)]
+    g_cc = dict(id="china-cc-componentes", titulo="Conta corrente da China por componente",
+                subtitulo="%s; %s: bens US$ %s bi, serviços US$ %s bi, renda primária US$ %s bi"
+                          % (sub, rot_tri(u), cf.br(q4["1.A.a"][u], 0), cf.br(q4["1.A.b"][u], 0), cf.br(q4["1.B"][u], 0)),
+                unidade="usd-bi", barra=3, buracoMax=3, fonte=fonte,
+                series=[barras(n, c, q4[k], 1) for k, n, c in comp] + [linha("Saldo em conta corrente", BRANCO, q4["1"], 1)])
+    soma = lambda *cs: {q: sum(q4[c][q] for c in cs) for q in q4["1"]}             # noqa: E731
+    fa = [("IED no exterior", AZUL, q4["2.2.1.1.1"]), ("IED no país", VERMELHO, q4["2.2.1.1.2"]),
+          ("Carteira no exterior", VERDE, q4["2.2.1.2.1"]), ("Carteira no país", AZUL_ESCURO, q4["2.2.1.2.2"]),
+          ("Outros investimentos e derivativos", AZUL_CLARO, soma("2.2.1.4", "2.2.1.3"))]
+    g_fa = dict(id="china-conta-financeira", titulo="Conta financeira da China por componente",
+                subtitulo="%s, sem as reservas; positivo = entrada de capital; %s: saldo de US$ %s bi"
+                          % (sub, rot_tri(u), cf.br(q4["2.2.1"][u], 0)),
+                unidade="usd-bi", barra=3, buracoMax=3, fonte=fonte,
+                series=[barras(n, c, d, 1) for n, c, d in fa] + [linha("Saldo da conta financeira", BRANCO, q4["2.2.1"], 1)])
+    oi = [("Moeda e depósitos", AZUL, soma("2.2.1.4.1.2", "2.2.1.4.2.2")),
+          ("Empréstimos", VERMELHO, soma("2.2.1.4.1.3", "2.2.1.4.2.3")),
+          ("Créditos comerciais", VERDE, soma("2.2.1.4.1.5", "2.2.1.4.2.5")),
+          ("Outras contas (inclui DES)", AZUL_ESCURO, soma("2.2.1.4.1.6", "2.2.1.4.2.6", "2.2.1.4.2.7")),
+          ("Derivativos", AZUL_CLARO, q4["2.2.1.3"]),
+          ("Seguros e previdência", VINHO, soma("2.2.1.4.1.4", "2.2.1.4.2.4")),
+          ("Outras participações", AMARELO, soma("2.2.1.4.1.1", "2.2.1.4.2.1"))]
+    tot_oi = soma("2.2.1.4", "2.2.1.3")
+    for q in tot_oi:
+        conferir(abs(sum(d[q] for _, _, d in oi) - tot_oi[q]) < 0.2, "outros investimentos: instrumentos != total em %s" % q)
+    vazias = [n for n, _, d in oi if max(abs(x) for x in d.values()) < 0.5]
+    print("  outros investimentos da China, 4 tri até %s: US$ %.0f bi (%s); sem dados (ficam de fora): %s"
+          % (u, tot_oi[u], ", ".join("%s %.0f" % (n.split(" ")[0], d[u]) for n, _, d in oi), vazias))
+    g_oi = dict(id="china-outros-investimentos", titulo="Outros investimentos e derivativos da China por instrumento",
+                subtitulo="%s; ativos e passivos somados; positivo = entrada de capital; %s: US$ %s bi"
+                          % (sub, rot_tri(u), cf.br(tot_oi[u], 0)),
+                unidade="usd-bi", barra=3, buracoMax=3, fonte=fonte,
+                series=[barras(n, c, d, 1) for n, c, d in oi if n not in vazias]
+                + [linha("Outros investimentos e derivativos", BRANCO, tot_oi, 1)])
+
+    # posição internacional de investimento (estoques no fim do trimestre)
+    p = safe_xlsx(SAFE_PII, "Quarterly(USD)", secoes=True)
+    pa, pp = ["A:%d" % i for i in range(1, 6)], ["L:%d" % i for i in range(1, 5)]
+    falta = [c for c in ["ativo", "passivo", "pii"] + pa + pp if c not in p]
+    conferir(not falta, "SAFE (PII): faltam as linhas %s" % falta)
+    qs = sorted(p["pii"])
+    for q in qs:
+        e = (abs(p["ativo"][q] - sum(p[c][q] for c in pa)), abs(p["passivo"][q] - sum(p[c][q] for c in pp)),
+             abs(p["ativo"][q] - p["passivo"][q] - p["pii"][q]))
+        conferir(max(e) < 0.2, "SAFE (PII) não fecha em %s: %s" % (q, e))
+    up = qs[-1]
+    tri = lambda d, s=1: {q: s * x / 1000 for q, x in d.items()}                 # noqa: E731
+    sp = lambda *cs: {q: sum(p[c][q] for c in cs) for q in qs}                   # noqa: E731
+    print("PII da China (SAFE): %s a %s; %s: ativos US$ %.2f tri, passivos US$ %.2f tri, líquida US$ %.2f tri, "
+          "reservas US$ %.2f tri" % (qs[0], up, up, p["ativo"][up] / 1000, p["passivo"][up] / 1000, p["pii"][up] / 1000,
+                                    p["A:5"][up] / 1000))
+    # sem verde: as reservas são a borda laranja; carteira em azul-escuro (ativo) e vinho (passivo)
+    pii = [("IED no exterior", AZUL, tri(p["A:1"])), ("Carteira no exterior", AZUL_ESCURO, tri(p["A:2"])),
+           ("Outros e derivativos no exterior", AZUL_CLARO, tri(sp("A:3", "A:4"))),
+           ("Reservas internacionais", LARANJA, tri(p["A:5"])),
+           ("IED no país", VERMELHO, tri(p["L:1"], -1)), ("Carteira no país", VINHO, tri(p["L:2"], -1)),
+           ("Outros e derivativos no país", CINZA, tri(sp("L:3", "L:4"), -1))]
+    g_pii = dict(id="china-pii", titulo="Posição internacional de investimento da China",
+                 subtitulo="Estoque no fim do trimestre, em US$ trilhões, desde %d; passivos com sinal negativo; %s: "
+                           "posição líquida de US$ %s tri" % (int(qs[0][:4]), rot_tri(up), cf.br(p["pii"][up] / 1000, 2)),
+                 unidade="usd-tri", barra=3, buracoMax=3, fonte="SAFE (International Investment Position, trimestral) e FtM",
+                 series=[barras(n, c, d, 2, contorno=n == "Reservas internacionais") for n, c, d in pii]
+                 + [linha("Posição líquida", BRANCO, tri(p["pii"]), 2)])
+    return [g_bp, g_saldo, g_cc, g_fa, g_oi, g_pii]
+
+
+# ---------------------------------------------------------------- China: comércio por país (alfândega)
+
+# nomes da tabela 2 da alfândega (depois de normalizar) em português; um país que entrar num ranking
+# sem nome aqui para o script
+NOMES_PT = {
+    "Hong Kong, China": "Hong Kong", "United States": "EUA", "Taiwan, China": "Taiwan", "India": "Índia",
+    "Viet Nam": "Vietnã", "Netherlands": "Países Baixos", "Mexico": "México", "United Kingdom": "Reino Unido",
+    "Australia": "Austrália", "Thailand": "Tailândia", "Singapore": "Singapura", "Brazil": "Brasil",
+    "Republic of Korea": "Coreia do Sul", "Poland": "Polônia", "Philippines": "Filipinas",
+    "United Arab Emirates": "Emirados Árabes", "Spain": "Espanha", "Turkiye": "Turquia", "Switzerland": "Suíça",
+    "Belgium": "Bélgica", "Italy": "Itália", "Germany": "Alemanha", "Nigeria": "Nigéria", "Oman": "Omã",
+    "Russia": "Rússia", "Bangladesh": "Bangladesh", "Pakistan": "Paquistão", "Liberia": "Libéria", "Egypt": "Egito",
+    "Peru": "Peru", "Malaysia": "Malásia", "Japan": "Japão", "Iraq": "Iraque", "Indonesia": "Indonésia",
+    "Qatar": "Catar", "Chile": "Chile", "Mongolia": "Mongólia", "Canada": "Canadá", "South Africa": "África do Sul",
+    "France": "França", "Saudi Arabia": "Arábia Saudita", "Angola": "Angola", "Kazakhstan": "Cazaquistão",
+    "Kyrgyzstan": "Quirguistão", "Argentina": "Argentina", "Colombia": "Colômbia", "Israel": "Israel",
+    "Iran": "Irã", "Kuwait": "Kuwait", "Cambodia": "Camboja", "Myanmar": "Mianmar", "Lao": "Laos",
+    "Sweden": "Suécia", "Ireland": "Irlanda", "Austria": "Áustria", "Denmark": "Dinamarca", "Finland": "Finlândia",
+    "Norway": "Noruega", "Czechia(Czech Republic)": "Tchéquia", "Hungary": "Hungria", "Romania": "Romênia",
+    "Greece": "Grécia", "Portugal": "Portugal", "Slovenia": "Eslovênia", "Ukraine": "Ucrânia",
+    "New Zealand": "Nova Zelândia", "Panama": "Panamá", "Ecuador": "Equador", "Venezuela": "Venezuela",
+    "Marshall Islands": "Ilhas Marshall", "Algeria": "Argélia", "Morocco": "Marrocos", "Kenya": "Quênia",
+    "Ghana": "Gana", "Tanzania": "Tanzânia", "Democratic Republic of Congo": "Rep. Dem. do Congo",
+    "Congo": "Congo", "Guinea": "Guiné", "Zambia": "Zâmbia", "Ethiopia": "Etiópia", "Uzbekistan": "Uzbequistão",
+    "Turkmenistan": "Turcomenistão", "Sri Lanka": "Sri Lanka", "Nepal": "Nepal", "Jordan": "Jordânia",
+    "Uruguay": "Uruguai", "Paraguay": "Paraguai", "Bolivia": "Bolívia", "Guatemala": "Guatemala",
+    "Dominican Republic": "República Dominicana", "Puerto Rico": "Porto Rico", "Gabon": "Gabão",
+    "Libya": "Líbia", "Mozambique": "Moçambique", "Tajikistan": "Tadjiquistão", "Azerbaijan": "Azerbaijão",
+    "Georgia": "Geórgia", "Belarus": "Belarus", "Slovakia": "Eslováquia", "Lithuania": "Lituânia",
+    "Luxembourg": "Luxemburgo", "Brunei": "Brunei", "Macao, China": "Macau",
+    "Democratic People's Republic of Korea": "Coreia do Norte", "Cote d'Ivoire": "Costa do Marfim",
+    "Senegal": "Senegal", "Cameroon": "Camarões", "Sudan": "Sudão", "South Sudan": "Sudão do Sul",
+    "Bahrain": "Bahrein", "Yemen": "Iêmen", "Syria": "Síria", "Lebanon": "Líbano", "Afghanistan": "Afeganistão",
+    "Mauritania": "Mauritânia", "Togo": "Togo", "Benin": "Benin", "Djibouti": "Djibuti", "Cuba": "Cuba",
+    "Costa Rica": "Costa Rica", "Honduras": "Honduras", "Nicaragua": "Nicarágua", "El Salvador": "El Salvador",
+    "Trinidad and Tobago": "Trinidad e Tobago", "Guyana": "Guiana", "Papua New Guinea": "Papua-Nova Guiné",
+    "Serbia": "Sérvia", "Croatia": "Croácia", "Bulgaria": "Bulgária", "Estonia": "Estônia", "Latvia": "Letônia",
+    "Malta": "Malta", "Cyprus": "Chipre", "Tunisia": "Tunísia", "Iceland": "Islândia", "Albania": "Albânia",
+    "Armenia": "Armênia", "Bosnia and Herzegovina": "Bósnia e Herzegovina", "North Macedonia": "Macedônia do Norte",
+    "Montenegro": "Montenegro", "Moldova": "Moldávia", "Zimbabwe": "Zimbábue", "Uganda": "Uganda", "Mali": "Mali",
+    "Madagascar": "Madagascar", "Namibia": "Namíbia", "Botswana": "Botsuana", "Burkina Faso": "Burkina Faso",
+    "Niger": "Níger", "Chad": "Chade", "Sierra Leone": "Serra Leoa", "Somalia": "Somália", "Rwanda": "Ruanda",
+    "Malawi": "Malawi", "Equatorial Guinea": "Guiné Equatorial", "Mauritius": "Maurício", "Jamaica": "Jamaica",
+    "Bahamas": "Bahamas", "Haiti": "Haiti", "Suriname": "Suriname", "Fiji": "Fiji", "Solomon Islands": "Ilhas Salomão",
+    "Maldives": "Maldivas", "Timor-Leste": "Timor-Leste", "Palestine": "Palestina", "Cayman Islands": "Ilhas Cayman",
+    "British Virgin Islands": "Ilhas Virgens Britânicas", "Bermuda": "Bermudas", "Liechtenstein": "Liechtenstein",
+    "Monaco": "Mônaco", "Gibraltar": "Gibraltar", "Eswatini(Swaziland)": "Essuatíni",
+}
+GACC_GRUPOS = ("TOTAL", "ASEAN", "EU", "APEC", "RCEP", "BRI", "China", "Antarctica")
+
+
+def nome_gacc(n):
+    import unicodedata
+    n = unicodedata.normalize("NFKC", n)
+    n = "".join(c for c in unicodedata.normalize("NFKD", n) if not unicodedata.combining(c))
+    n = re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", n)).strip()
+    return {"Naoero": "Nauru"}.get(n, n)
+
+
+_PAG = {}
+
+
+def pagina(url):
+    """Página da alfândega, baixada uma vez só por rodada."""
+    if url not in _PAG:
+        _PAG[url] = baixar(url)
+        time.sleep(1)
+    return _PAG[url]
+
+
+def gacc_indice(url):
+    """{"Jan".."Dec": url da tabela 2 (comércio por país)} de um índice de boletins da alfândega."""
+    t = pagina(url).decode("utf-8", "replace")
+    lin = re.search(r"Imports and Exports by Country.*?</tr>", t, re.S)
+    conferir(lin, "GACC: linha da tabela 2 no índice %s" % url)
+    return {m: u for u, m in re.findall(r'href="?(http[^" >]+)"?\s*>\s*(\w+)\.', lin.group(0))}
+
+
+def gacc_paises(url):
+    """((ano, mês), {país: (exportação, importação) acumuladas no ano, US$ bi}, {país: (% total, % x, % m)})."""
+    t = pagina(url).decode("utf-8", "replace")
+    tit = re.search(r"Origin/Destination,\s*(\d+)\.(\d{4})", t)
+    conferir(tit, "GACC: título da tabela 2 em %s" % url)
+    out, var = {}, {}
+    for tr in re.findall(r"<tr.*?</tr>", t, re.S | re.I):
+        cel = [html.unescape(re.sub(r"<[^>]+>", "", c)).replace("\xa0", " ").strip()
+               for c in re.findall(r"<td.*?</td>", tr, re.S | re.I)]
+        if len(cel) != 10 or not re.fullmatch(r"[\d,\-]+", cel[1]):
+            continue
+        n = nome_gacc(cel[0])
+        v = [num(x.replace(",", "")) if x not in ("-", "") else 0.0 for x in cel[1:7]]
+        conferir(all(x is not None for x in v), "GACC: número ilegível em %s" % n)
+        conferir(n not in out, "GACC: país repetido %s" % n)
+        out[n] = (v[3] / 1e6, v[5] / 1e6)
+        var[n] = tuple(num(x) for x in cel[7:10])
+    conferir("TOTAL" in out and len(out) > 200, "GACC: tabela 2 incompleta em %s" % url)
+    cont = [n for n in out if n.endswith(":")]
+    conferir(len(cont) == 6, "GACC: esperava 6 continentes, achei %s" % cont)
+    for i in (0, 1):
+        s = sum(out[n][i] for n in cont) + sum(x[i] for n, x in out.items() if "Unknown" in n)
+        conferir(abs(s / out["TOTAL"][i] - 1) < 0.001, "GACC: continentes != total em %s" % url)
+    return (int(tit.group(2)), int(tit.group(1))), out, var
+
+
+def graficos_parceiros_china():
+    atual = gacc_indice(GACC)
+    meses_en = list(MESES_EN)
+    ult = max(atual, key=lambda m: MESES_EN[m.upper()])
+    (a1, m1), agora, var = gacc_paises(atual[ult])
+    anterior = gacc_indice(GACC.replace("monthly.html", "monthly%d.html" % (a1 - 1)))
+    (a0, m0), antes, _ = gacc_paises(anterior[meses_en[m1 - 1].title()])
+    (ad, md), ano_ant, _ = gacc_paises(anterior["Dec"])
+    conferir((a0, m0) == (a1 - 1, m1) and (ad, md) == (a1 - 1, 12), "GACC: boletins do ano anterior errados")
+    # conferência: a variação calculada bate com a publicada (total, exportação e importação)
+    for i, j in ((0, 1), (1, 2)):
+        calc = 100 * (agora["TOTAL"][i] / antes["TOTAL"][i] - 1)
+        conferir(abs(calc - var["TOTAL"][j]) < 0.3, "GACC: variação do total (%d) %.1f%% x %.1f%% publicada"
+                 % (i, calc, var["TOTAL"][j]))
+    tt = sum(agora["TOTAL"])
+    print("Alfândega da China por país: jan-%s/%d x %d: exportação %+.1f%% (publicada %+.1f%%), importação %+.1f%% "
+          "(publicada %+.1f%%); corrente de comércio US$ %.0f bi"
+          % (cf.MESES[m1 - 1], a1, a0, 100 * (agora["TOTAL"][0] / antes["TOTAL"][0] - 1), var["TOTAL"][1],
+             100 * (agora["TOTAL"][1] / antes["TOTAL"][1] - 1), var["TOTAL"][2], tt))
+    pais = lambda n: not (n.endswith(":") or n in GACC_GRUPOS or "Unknown" in n)     # noqa: E731
+    blocos = [("EU", "União Europeia"), ("ASEAN", "ASEAN")]
+
+    def nome(n):
+        conferir(n in NOMES_PT, "GACC: falta o nome em português de %r" % n)
+        return NOMES_PT[n]
+    cor = lambda x: AZUL if x >= 0 else VERMELHO                                    # noqa: E731
+    r1 = lambda x: round(x, 1) + 0.0                                                # noqa: E731
+
+    # saldo por parceiro no ano anterior inteiro
+    sal = {n: x - m for n, (x, m) in ano_ant.items()}
+    top = sorted((n for n in sal if pais(n)), key=lambda n: -abs(sal[n]))[:25]
+    itens = [["Total", r1(sal["TOTAL"]), BRANCO, True]] + [[b, r1(sal[k]), AZUL_CLARO] for k, b in blocos]
+    itens += [[nome(n), r1(sal[n]), cor(sal[n])] for n in sorted(top, key=lambda n: -sal[n])]
+    print("  saldo de %d: total US$ %.0f bi; %s" % (ad, sal["TOTAL"], ", ".join("%s %.0f" % (i[0], i[1]) for i in itens[3:9])))
+    g_sal = dict(id="china-saldo-parceiros", tipo="ranking", titulo="Saldo comercial da China por parceiro em %d" % ad,
+                 subtitulo="Exportação menos importação, em US$ bilhões; os 25 maiores saldos em valor absoluto; "
+                           "UE e ASEAN em azul-claro",
+                 fonte="Alfândega da China (GACC, boletim mensal, tabela 2) e FtM",
+                 variantes=[dict(rot="%d" % ad, unidade="usd-bi", itens=itens)])
+
+    # variação no acumulado do ano
+    rank = []
+    for rot, f in (("saldo", lambda d, n: d[n][0] - d[n][1]), ("exportação", lambda d, n: d[n][0]),
+                   ("importação", lambda d, n: d[n][1])):
+        dv = {n: f(agora, n) - f(antes, n) for n in agora if n in antes}
+        top = sorted((n for n in dv if pais(n)), key=lambda n: -abs(dv[n]))[:20]
+        if "United States" not in top:
+            top.append("United States")
+        itens = [["Total", r1(dv["TOTAL"]), BRANCO, True]] + [[b, r1(dv[k]), AZUL_CLARO] for k, b in blocos]
+        itens += [[nome(n), r1(dv[n]), cor(dv[n])] for n in sorted(top, key=lambda n: -dv[n])]
+        rank.append(dict(rot=rot, unidade="usd-bi", sinal=True, itens=itens))
+        print("  variação jan-%s (%s): total US$ %+.0f bi; EUA %+.1f; UE %+.1f; ASEAN %+.1f"
+              % (cf.MESES[m1 - 1], rot, dv["TOTAL"], dv["United States"], dv["EU"], dv["ASEAN"]))
+    per = "jan-%s/%d" % (cf.MESES[m1 - 1], a1 % 100)
+    g_var = dict(id="china-variacao-parceiros", tipo="ranking",
+                 titulo="Variação do comércio da China por parceiro, %s contra %s/%d" % (per, per[:-3], a0 % 100),
+                 subtitulo="Em US$ bilhões; as 20 maiores variações em valor absoluto e os EUA; UE e ASEAN em azul-claro",
+                 fonte="Alfândega da China (GACC, boletim mensal, tabela 2) e FtM", variantes=rank)
+    return [g_sal, g_var]
+
+
+# ---------------------------------------------------------------- China: câmbio pela PPC relativa
+
+FMI_CPI_CHN = ("https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/CPI/+/CHN.CPI._T.IX.M"
+               "?attributes=dsd&measures=all")
+# Pontos de partida (o câmbio de mercado na base é tido como de equilíbrio):
+#   mai/2015: o FMI encerra a missão do Artigo IV (26/05/2015) dizendo que o yuan "não está mais subvalorizado"
+#             (imf.org/en/news/articles/2015/09/28/04/54/tr052615);
+#   2018: External Sector Report 2019, posição externa da China "em linha" com os fundamentos;
+#   2019: conta corrente de cerca de 0,7% do PIB, junto da norma do FMI (0,6%); ESR 2020, "em linha".
+PPC_BASES = (("mai/2015", ["2015-05"], AZUL), ("2018", ["2018-%02d" % m for m in range(1, 13)], VERMELHO),
+             ("2019", ["2019-%02d" % m for m in range(1, 13)], VERDE))
+
+
+def grafico_ppc_china():
+    cn = {}
+    for cod, obs in sdmx(FMI_CPI_CHN):
+        if cod.get("COICOP_1999") == "_T" and cod.get("TYPE_OF_TRANSFORMATION") == "IX":
+            cn.update({p.replace("-M", "-"): x for p, x in obs.items()})
+    us, fx = cf.fred("CPIAUCNS"), cf.fred("EXCHUS")
+    # conferência: inflação da China do FMI x OCDE (FRED, CHNCPIALLMINMEI, que parou em 2025)
+    oc = cf.fred("CHNCPIALLMINMEI")
+    a12 = lambda s, k: 100 * (s[k] / s["%d%s" % (int(k[:4]) - 1, k[4:])] - 1)     # noqa: E731
+    comum = [k for k in oc if k in cn and k >= "1995-01" and "%d%s" % (int(k[:4]) - 1, k[4:]) in oc]
+    dif = max((abs(a12(cn, k) - a12(oc, k)), k) for k in comum)
+    print("Câmbio pela PPC: IPC da China (FMI) até %s; inflação x OCDE: maior diferença %.3f p.p. (%s, %d meses)"
+          % (max(cn), dif[0], dif[1], len(comum)))
+    conferir(len(comum) > 300 and dif[0] < 0.05, "IPC da China: FMI longe da OCDE")
+    fim = min(max(cn), max(us), max(fx))
+    meses = sorted(k for k in fx if "2005-01" <= k <= fim)
+    # o BLS não publicou o IPC de out/2025 (paralisação do governo americano): o mês fica em branco, sem interpolar
+    sem = [k for k in meses if k not in cn or k not in us]
+    print("  meses sem IPC (ficam em branco): %s" % sem)
+    conferir(len(sem) <= 2 and fim not in sem, "câmbio pela PPC: falta IPC em %s" % sem)
+    meses = [k for k in meses if k not in sem]
+    series, txt = [linha("Câmbio de mercado", BRANCO, {k: fx[k] for k in meses}, 2)], []
+    for rot, base, c in PPC_BASES:
+        e, pc, pu = (sum(d[k] for k in base) / len(base) for d in (fx, cn, us))
+        ppc = {k: e * (cn[k] / pc) / (us[k] / pu) for k in meses if k >= base[0]}
+        conferir(abs(sum(ppc[k] for k in base) / len(base) / e - 1) < 0.005, "PPC %s: não volta ao câmbio da base" % rot)
+        print("  base %s: câmbio ¥ %.4f; PPC em %s ¥ %.3f; mercado %.1f%% acima" % (rot, e, fim, ppc[fim], 100 * (fx[fim] / ppc[fim] - 1)))
+        txt.append(ppc[fim])
+        series.append(linha("PPC relativa, base %s" % rot, c, ppc, 2, largura=3))
+    return dict(id="china-ppc-relativa", titulo="Yuan: câmbio de mercado e pela paridade do poder de compra relativa",
+                subtitulo="Yuans por dólar, média mensal; PPC = câmbio da base x IPC da China ÷ IPC dos EUA; %s: ¥ %s "
+                          "no mercado e de ¥ %s a ¥ %s pela PPC" % (cf.rot_mes(fim), cf.br(fx[fim], 2), cf.br(min(txt), 2),
+                                                                     cf.br(max(txt), 2)),
+                unidade="cny", fonte="FMI (CPI), BLS e Federal Reserve via FRED (CPIAUCNS e EXCHUS) e FtM",
+                series=series)
+
+
+def grafico_cambio_real_china():
+    r = cf.fred("RBCNBIS")
+    u = max(r)
+    pico = max(r, key=r.get)
+    print("Câmbio real efetivo do yuan (BIS): %s a %s; %s: %.1f; pico %.1f em %s" % (min(r), u, u, r[u], r[pico], pico))
+    return dict(id="china-cambio-real", titulo="Câmbio real efetivo do yuan",
+                subtitulo="Índice amplo do BIS, 2020 = 100, média mensal; alta = yuan mais forte; %s: %s (pico de %s em %s)"
+                          % (cf.rot_mes(u), cf.br(r[u], 1), cf.br(r[pico], 1), cf.rot_mes(pico)),
+                unidade="ind", fonte="BIS via FRED (RBCNBIS)", series=[linha("Câmbio real efetivo", BRANCO, r, 1)])
+
+
+# Importação de bens dos EUA (Census, base alfandegária, US$ milhões, via FRED): China, México e 7 países do
+# Sudeste Asiático (Vietnã, Tailândia, Malásia, Indonésia, Filipinas, Singapura e Camboja)
+EUA_SUDESTE = ("IMP5520", "IMP5490", "IMP5570", "IMP5600", "IMP5650", "IMP5590", "IMP5550")
+
+
+def grafico_importacoes_eua():
+    cn, mx, tot = cf.fred("IMPCH"), cf.fred("IMPMX"), cf.fred("IMP0004")
+    se_ = [cf.fred(c) for c in EUA_SUDESTE]
+    ms = sorted(set(cn) & set(mx) & set(tot) & set.intersection(*[set(s) for s in se_]))
+    se = {m: sum(s[m] for s in se_) for m in ms}
+    s = {k: soma_meses({m: d[m] for m in ms}) for k, d in (("cn", cn), ("se", se), ("mx", mx), ("tot", tot))}
+    ks = [k for k in sorted(s["cn"]) if k >= "2010-12"]
+    u = ks[-1]
+    pico = max(ks, key=lambda k: s["cn"][k])
+    print("Importação dos EUA (Census), 12 meses até %s: China US$ %.0f bi (pico %.0f em %s), Sudeste Asiático %.0f, "
+          "México %.0f; China %.1f%% do total" % (u, s["cn"][u] / 1000, s["cn"][pico] / 1000, pico, s["se"][u] / 1000,
+                                                 s["mx"][u] / 1000, 100 * s["cn"][u] / s["tot"][u]))
+    nomes = (("cn", "China", VERMELHO), ("se", "Sudeste Asiático (7 países)", AZUL), ("mx", "México", VERDE))
+    var = [dict(rot="em US$ bilhões", unidade="usd-bi",
+                series=[linha(n, c, {k: s[p][k] / 1000 for k in ks}, 1) for p, n, c in nomes]),
+           dict(rot="em % do total", unidade="pct1",
+                series=[linha(n, c, {k: 100 * s[p][k] / s["tot"][k] for k in ks}, 1) for p, n, c in nomes])]
+    return dict(id="eua-importacoes-china", titulo="Importação de bens dos EUA: China, Sudeste Asiático e México",
+                subtitulo="Acumulado em 12 meses, desde 2010; Sudeste Asiático = Vietnã, Tailândia, Malásia, Indonésia, "
+                          "Filipinas, Singapura e Camboja",
+                fonte="Census Bureau via FRED e FtM", variantes=var)
+
+
+def banco_mundial(ind, paises):
+    url = ("https://api.worldbank.org/v2/country/%s/indicator/%s?format=json&per_page=2000" % (";".join(paises), ind))
+    d = baixar(url, json_=True)
+    conferir(isinstance(d, list) and len(d) == 2 and d[1], "Banco Mundial: resposta vazia para %s" % ind)
+    out = {}
+    for r in d[1]:
+        if r["value"] is not None:
+            out.setdefault(r["countryiso3code"], {})[int(r["date"])] = float(r["value"])
+    return out
+
+
+def graficos_absorcao():
+    man, con = banco_mundial("NV.IND.MANF.CD", ["CHN", "WLD"]), banco_mundial("NE.CON.PRVT.CD", ["CHN", "WLD"])
+    s = {k: {a: 100 * d["CHN"][a] / d["WLD"][a] for a in d["CHN"] if a in d["WLD"] and a >= 1997}
+         for k, d in (("man", man), ("con", con))}
+    anos = sorted(set(s["man"]) | set(s["con"]))
+    um, uc = max(s["man"]), max(s["con"])
+    print("Banco Mundial: China %d: %.1f%% da indústria mundial; %d: %.1f%% do consumo das famílias"
+          % (um, s["man"][um], uc, s["con"][uc]))
+    g1 = dict(id="china-industria-consumo", titulo="Participação da China na indústria e no consumo das famílias do mundo",
+              subtitulo="Em %% do total mundial, em dólares correntes, desde %d; %d: %s da indústria de transformação; "
+                        "%d: %s do consumo das famílias" % (anos[0], um, pct(s["man"][um]), uc, pct(s["con"][uc])),
+              unidade="pct1", categorias=[str(a) for a in anos], fonte="Banco Mundial (WDI) e FtM",
+              series=[cat_linha("Indústria de transformação (valor adicionado)", AZUL, s["man"], anos),
+                      cat_linha("Consumo das famílias", VERMELHO, s["con"], anos)])
+    time.sleep(1)
+    z = banco_mundial("NE.CON.PRVT.ZS", ["CHN", "EUU", "USA", "WLD"])
+    anos = [a for a in sorted(z["CHN"]) if a >= 1980]
+    u = max(z["CHN"])
+    print("  consumo das famílias em %% do PIB, %d: China %.1f, UE %.1f, EUA %.1f, mundo %.1f"
+          % (u, z["CHN"][u], z["EUU"].get(u, float("nan")), z["USA"].get(u, float("nan")), z["WLD"].get(u, float("nan"))))
+    g2 = dict(id="china-consumo-pib", titulo="Consumo das famílias em % do PIB: China, União Europeia, EUA e mundo",
+              subtitulo="Anual, desde %d; %d: China %s" % (anos[0], u, pct(z["CHN"][u])),
+              unidade="pct1", categorias=[str(a) for a in anos], fonte="Banco Mundial (WDI)",
+              series=[cat_linha("China", BRANCO, z["CHN"], anos), cat_linha("União Europeia", VERMELHO, z["EUU"], anos, largura=3),
+                      cat_linha("EUA", AZUL, z["USA"], anos, largura=3), cat_linha("Mundo", CINZA, z["WLD"], anos, largura=3)])
+    return [g1, g2]
+
+
+# ---------------------------------------------------------------- Reino Unido e UE: carros, baterias, químicos, emprego
+
+HMRC_IMP = ("https://api.uktradeinfo.com/OTS?$apply=filter(MonthId%%20ge%%20201501%%20and%%20Commodity/%s%%20eq%%20'%s'"
+            "%%20and%%20FlowTypeId%%20le%%203)/groupby((MonthId,FlowTypeId,CountryId),"
+            "aggregate(Value%%20with%%20sum%%20as%%20V,SuppUnit%%20with%%20sum%%20as%%20U))")
+
+
+def hmrc_importacao(nivel, cod):
+    """Importação do Reino Unido (HMRC, OTS) por origem, mensal: {"aaaa-mm": {"CN"|"UE"|"resto": [£, unidades]}}.
+    Fluxo 1 = importação da UE, 3 = de fora da UE (2 e 4 são exportação); China = país 720."""
+    url, out = HMRC_IMP % (nivel, cod), {}
+    while url:
+        d = baixar(url, json_=True)
+        for r in d["value"]:
+            if r["FlowTypeId"] not in (1, 3):
+                continue
+            g = "CN" if r["CountryId"] == 720 else ("UE" if r["FlowTypeId"] == 1 else "resto")
+            conferir(not (g == "CN" and r["FlowTypeId"] == 1), "HMRC: China no fluxo da UE")
+            a = out.setdefault("%d-%02d" % (r["MonthId"] // 100, r["MonthId"] % 100), {}).setdefault(g, [0.0, 0.0])
+            a[0] += r["V"] or 0
+            a[1] += r["U"] or 0
+        url = d.get("@odata.nextLink")
+    return out
+
+
+def graficos_uk_importacao():
+    car = hmrc_importacao("Hs4Code", "8703")
+    ms = sorted(car)
+    conferir(len(ms) > 100 and all(len(car[m]) == 3 for m in ms[-24:]), "HMRC (8703): série curta ou sem origem")
+    u12 = {g: soma_meses({m: car[m].get(g, [0, 0])[1] / 1000 for m in ms}) for g in ("UE", "CN", "resto")}
+    ks = sorted(u12["CN"])
+    u = ks[-1]
+    tot = {k: sum(u12[g][k] for g in u12) for k in ks}
+    print("HMRC, carros (8703), 12 meses até %s: UE %.0f mil, China %.0f mil (%.1f%%), resto %.0f mil"
+          % (u, u12["UE"][u], u12["CN"][u], 100 * u12["CN"][u] / tot[u], u12["resto"][u]))
+    nomes = (("UE", "União Europeia", AZUL), ("CN", "China", VERMELHO), ("resto", "Resto do mundo", CINZA))
+    g_car = dict(id="uk-carros-origem", titulo="Importação de carros pelo Reino Unido por origem",
+                 subtitulo="SH 8703, acumulado em 12 meses, desde %s; %s: China com %s das unidades"
+                           % (cf.rot_mes(ks[0]), cf.rot_mes(u), pct(100 * u12["CN"][u] / tot[u])),
+                 fonte="HMRC (OTS) e FtM",
+                 variantes=[dict(rot="em milhares de unidades", unidade="mil",
+                                 series=[linha(n, c, u12[g], 0) for g, n, c in nomes]),
+                            dict(rot="participação da China, %", unidade="pct1",
+                                 series=[linha("China", VERMELHO, {k: 100 * u12["CN"][k] / tot[k] for k in ks}, 1)])])
+    time.sleep(2)
+    bat = hmrc_importacao("Hs6Code", "850760")
+    ms = sorted(bat)
+    v12 = {g: soma_meses({m: bat[m].get(g, [0, 0])[0] / 1e9 for m in ms}) for g in ("UE", "CN", "resto")}
+    ks = sorted(v12["CN"])
+    u = ks[-1]
+    tot = {k: sum(v12[g][k] for g in v12) for k in ks}
+    sh = {k: 100 * v12["CN"][k] / tot[k] for k in ks}
+    print("HMRC, baterias de lítio (850760), 12 meses até %s: £ %.2f bi, China %.1f%%" % (u, tot[u], sh[u]))
+    g_bat = dict(id="uk-baterias-origem", titulo="Importação de baterias de íon de lítio pelo Reino Unido por origem",
+                 subtitulo="SH 850760, acumulado em 12 meses, desde %s; %s: China com %s do valor"
+                           % (cf.rot_mes(ks[0]), cf.rot_mes(u), pct(sh[u])),
+                 fonte="HMRC (OTS) e FtM",
+                 variantes=[dict(rot="em £ bilhões", unidade="gbp-bi", series=[linha(n, c, v12[g], 2) for g, n, c in nomes]),
+                            dict(rot="participação da China, %", unidade="pct1", series=[linha("China", VERMELHO, sh, 1)])])
+    return [g_car, g_bat]
+
+
+COMEXT_EUR = ("https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?format=JSON&lang=en"
+              "&freq=M&reporter=EU27_2020&flow=1&indicators=VALUE_IN_EUROS&partner=CN&partner=EXT_EU27_2020"
+              "&sinceTimePeriod=2015-01")
+
+
+def graficos_ue():
+    # comércio total da UE com a China (sem Hong Kong), € milhões
+    ids, d = jstat(baixar(ESTAT + "ext_st_eu27_2020sitc?format=JSON&lang=en&geo=EU27_2020&sitc06=TOTAL&indic_et=TRD_VAL"
+                          "&stk_flow=BAL_RT&stk_flow=IMP&stk_flow=EXP&partner=CN_X_HK", json_=True))
+    fl, it = ids.index("stk_flow"), ids.index("time")
+    m = {f: {k[it]: v / 1000 for k, v in d.items() if k[fl] == f} for f in ("EXP", "IMP", "BAL_RT")}
+    conferir(all(abs(m["EXP"][k] - m["IMP"][k] - m["BAL_RT"][k]) < 0.01 for k in m["BAL_RT"] if k in m["EXP"]),
+             "Eurostat: exportação - importação != saldo")
+    s = {f: soma_meses(v) for f, v in m.items()}
+    u = max(s["BAL_RT"])
+    print("UE x China (Eurostat), 12 meses até %s: exportação € %.0f bi, importação € %.0f bi, saldo € %.0f bi "
+          "(€ %.2f bi por dia)" % (u, s["EXP"][u], s["IMP"][u], s["BAL_RT"][u], s["BAL_RT"][u] / 365))
+    g_com = dict(id="ue-china-comercio", titulo="Comércio da União Europeia com a China",
+                 subtitulo="Acumulado em 12 meses, em € bilhões, desde %s; China sem Hong Kong; %s: saldo de € %s bi"
+                           % (cf.rot_mes(min(s["BAL_RT"])), cf.rot_mes(u), cf.br(s["BAL_RT"][u], 0)),
+                 unidade="eur-bi", fonte="Eurostat (comércio internacional por CUCI) e FtM",
+                 series=[linha("Exportação para a China", AZUL, s["EXP"], 1, largura=3),
+                         linha("Importação da China", VERMELHO, s["IMP"], 1, largura=3),
+                         linha("Saldo", BRANCO, s["BAL_RT"], 1)])
+    time.sleep(2)
+
+    # baterias de íon de lítio (NC 85076000) e químicos orgânicos (29) e farmacêuticos (30): fatia da China
+    # nas importações da UE de fora do bloco, em valor
+    def comext(produtos):
+        ids, d = jstat(baixar(COMEXT_EUR + "".join("&product=" + p for p in produtos), json_=True))
+        ip, ipa, it = ids.index("product"), ids.index("partner"), ids.index("time")
+        out = {}
+        for k, v in d.items():
+            out.setdefault((k[ip], k[ipa]), {})[k[it]] = v
+        return out
+    ce = comext(["85076000"])
+    time.sleep(2)
+    ce.update(comext(["29", "30"]))
+    r = {}
+    for p in ("85076000", "29", "30"):
+        cn, ex = soma_meses(ce[(p, "CN")]), soma_meses(ce[(p, "EXT_EU27_2020")])
+        r[p] = ({k: v / 1e9 for k, v in cn.items()}, {k: 100 * cn[k] / ex[k] for k in cn if k in ex})
+        conferir(all(0 <= x <= 100 for x in r[p][1].values()), "Comext %s: fatia fora de 0 a 100" % p)
+        u = max(r[p][1])
+        print("  Comext %s, 12 meses até %s: China € %.1f bi, %.1f%% das importações de fora da UE" % (p, u, r[p][0][u], r[p][1][u]))
+    u = max(r["85076000"][1])
+    g_bat = dict(id="ue-baterias-china", titulo="Importação de baterias de íon de lítio da China pela União Europeia",
+                 subtitulo="NC 85076000, acumulado em 12 meses, desde %s; %s: China com %s das importações de fora da UE"
+                           % (cf.rot_mes(min(r["85076000"][1])), cf.rot_mes(u), pct(r["85076000"][1][u])),
+                 fonte="Eurostat (Comext) e FtM",
+                 variantes=[dict(rot="% das importações de fora da UE", unidade="pct1",
+                                 series=[linha("China", VERMELHO, r["85076000"][1], 1)]),
+                            dict(rot="em € bilhões", unidade="eur-bi", series=[linha("China", VERMELHO, r["85076000"][0], 1)])])
+    u = max(r["29"][1])
+    g_quim = dict(id="ue-quimicos-china", titulo="Importação de químicos orgânicos e farmacêuticos da China pela União Europeia",
+                  subtitulo="Capítulos 29 e 30 da NC, acumulado em 12 meses; %s: químicos orgânicos %s e farmacêuticos %s "
+                            "das importações de fora da UE" % (cf.rot_mes(u), pct(r["29"][1][u]), pct(r["30"][1][u])),
+                  fonte="Eurostat (Comext) e FtM",
+                  variantes=[dict(rot="% das importações de fora da UE", unidade="pct1",
+                                  series=[linha("Químicos orgânicos (29)", AZUL, r["29"][1], 1),
+                                          linha("Farmacêuticos (30)", VERMELHO, r["30"][1], 1)]),
+                             dict(rot="em € bilhões", unidade="eur-bi",
+                                  series=[linha("Químicos orgânicos (29)", AZUL, r["29"][0], 1),
+                                          linha("Farmacêuticos (30)", VERMELHO, r["30"][0], 1)])])
+    time.sleep(2)
+
+    # emprego na indústria de transformação (contas nacionais, com ajuste sazonal), 2019 = 100
+    ids, d = jstat(baixar(ESTAT + "namq_10_a10_e?format=JSON&lang=en&geo=EU27_2020&geo=DE&geo=IT&geo=FR&na_item=EMP_DC"
+                          "&unit=THS_PER&nace_r2=C&s_adj=SCA", json_=True))
+    ig, it = ids.index("geo"), ids.index("time")
+    e = {}
+    for k, v in d.items():
+        e.setdefault(k[ig], {})[trim(k[it])] = v
+    ind = {}
+    # a França não publica esse corte com ajuste sazonal e de calendário no Eurostat: entra quem tem
+    print("  emprego industrial (Eurostat): países com dados %s" % sorted(e))
+    conferir("EU27_2020" in e and "DE" in e, "Eurostat: sem emprego industrial da UE ou da Alemanha")
+    for g in [x for x in ("EU27_2020", "DE", "FR", "IT") if x in e]:
+        base = [e[g]["2019-%02d" % m] for m in (3, 6, 9, 12)]
+        ind[g] = {q: 100 * x / (sum(base) / 4) for q, x in e[g].items() if q >= "2000-03"}
+    u = max(ind["EU27_2020"])
+    print("  emprego industrial (Eurostat) %s, 2019 = 100: UE %.0f mil; %s"
+          % (u, e["EU27_2020"][u], ", ".join("%s %.1f" % (g, d[u]) for g, d in ind.items() if u in d)))
+    g_emp = dict(id="ue-emprego-industria", titulo="Emprego na indústria de transformação: União Europeia, Alemanha e Itália",
+                 subtitulo="Índice, média de 2019 = 100, trimestral, com ajuste sazonal, desde 2000; %s: UE %s"
+                           % (rot_tri(u), cf.br(ind["EU27_2020"][u], 1)),
+                 unidade="ind", buracoMax=3, fonte="Eurostat (contas nacionais, emprego por atividade) e FtM",
+                 series=[linha("União Europeia", BRANCO, ind["EU27_2020"], 1)]
+                 + [linha(n, c, ind[g], 1, largura=3) for g, n, c in (("DE", "Alemanha", AZUL), ("FR", "França", VERMELHO),
+                                                                      ("IT", "Itália", VERDE)) if g in ind])
+    return g_com, g_bat, g_quim, g_emp
+
+
 # ---------------------------------------------------------------- montagem
 
 def main():
@@ -1296,33 +1971,38 @@ def main():
     g_bp = graficos_bp(pink, pib, fx)
     g_car = grafico_carros()
     g_va = graficos_va()
-    saldo_cn, g_cn = grafico_china()
+    g_ukimp = graficos_uk_importacao()
+    g_hs87 = grafico_hs87_uk()
+    saldo_cn, g_com, g_tot, g_cn = grafico_china()
+    g_parc = graficos_parceiros_china()
+    g_bpcn = graficos_bp_china()
     g_veic = grafico_veiculos()
     g_fx = grafico_cambio_china(saldo_cn)
-    g_hs87 = grafico_hs87_uk()
+    g_ppc = grafico_ppc_china()
+    g_reer = grafico_cambio_real_china()
+    g_eua = grafico_importacoes_eua()
+    g_ide = graficos_ide()
+    g_abs = graficos_absorcao()
+    g_ue = graficos_ue()
     g_uecar = grafico_ue_carros()
     g_cuci7 = grafico_cuci7(pib_q)
-    g_ide = graficos_ide()
-    secoes = [dict(titulo="Balanço de pagamentos do Reino Unido", texto="", fontes=[], figuras=[], graficos=g_uk),
-              dict(titulo="Balanço de pagamentos do Reino Unido com a China", texto="", fontes=[], figuras=[], graficos=g_bp),
-              dict(titulo="Balança comercial da China por parceiro", texto="", fontes=[], figuras=[], graficos=[g_cn]),
-              dict(titulo="Exportação e importação de veículos da China", texto="", fontes=[], figuras=[], graficos=[g_veic]),
-              dict(titulo="Comércio de veículos entre China e Reino Unido", texto="", fontes=[], figuras=[], graficos=[g_hs87]),
-              dict(titulo="Importação de carros da China pela União Europeia", texto="", fontes=[], figuras=[],
-                   graficos=[g_uecar]),
-              dict(titulo="Saldo comercial de máquinas e veículos da União Europeia e do Reino Unido", texto="", fontes=[],
-                   figuras=[], graficos=[g_cuci7]),
-              dict(titulo="Câmbio da China pelo modelo de conta corrente do FMI", texto="", fontes=[], figuras=[], graficos=[g_fx]),
-              dict(titulo="Investimento direto da China no exterior", texto="", fontes=[], figuras=[], graficos=g_ide),
-              dict(titulo="Os carros mais vendidos no Reino Unido", texto="", fontes=[], figuras=[], graficos=[g_car]),
-              dict(titulo="Contribuição dos setores para o crescimento do valor adicionado", texto="", fontes=[], figuras=[],
-                   graficos=g_va)]
+    secoes = [dict(titulo="Dados do Reino Unido", texto="", fontes=[], figuras=[],
+                   graficos=g_uk + g_bp + [g_car, g_ukimp[0], g_hs87, g_ukimp[1]] + g_va),
+              dict(titulo="Dados da União Europeia", texto="", fontes=[], figuras=[],
+                   graficos=[g_ue[0], g_uecar, g_cuci7, g_ue[1], g_ue[2], g_ue[3]]),
+              dict(titulo="Dados da China", texto="", fontes=[], figuras=[],
+                   graficos=[g_com, g_tot, g_cn] + g_parc + g_bpcn + [g_veic, g_eua, g_ppc, g_fx, g_reer] + g_ide + g_abs)]
+    ids = [g["id"] for s in secoes for g in s["graficos"]]
+    conferir(len(ids) == len(set(ids)), "ids repetidos: %s" % sorted(k for k in ids if ids.count(k) > 1))
     for sec in secoes:
         for g in sec["graficos"]:
+            achatar(g)
             g["apresentarDaqui"] = True
-    doc = dict(assunto="China Shock 2.0: Reino Unido", grupo="Análises Variadas",
-               fonte="ONS, HMRC, SMMT, Sefton e Weale (ESCoE), Alfândega da China (GACC), MOFCOM, Eurostat, OCDE, FMI e FtM",
-               referencia="%d-12" % max(pink["9.2"]["saldo"]), atualizado=datetime.date.today().isoformat(),
+    print("%d gráficos: %s" % (len(ids), ", ".join(ids)))
+    doc = dict(assunto="China Shock 2.0", grupo="Análises Variadas",
+               fonte="ONS, HMRC, SMMT, Sefton e Weale (ESCoE), Alfândega da China (GACC), SAFE, MOFCOM, Eurostat, OCDE, "
+                     "FMI, BIS, Census Bureau, BLS e Federal Reserve via FRED, Banco Mundial e FtM",
+               referencia=max(k for k, _ in g_com["series"][0]["dados"]), atualizado=datetime.date.today().isoformat(),
                formato="artigo", secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
