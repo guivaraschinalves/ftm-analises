@@ -1091,3 +1091,47 @@ body.apres-aberta { overflow: hidden; }
 .inicio-achados a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--accent); }
 .inicio-achados a:hover, .inicio-achados a:focus-visible { color: var(--accent); outline: none; }
 .inicio-mais { list-style: none; margin-left: -18px; }
+
+/* ---------- "Em produção" (só no ftm.app.br, para os adm) ----------
+   As análises ainda não liberadas aos assinantes ganham o âmbar de "obra":
+   selo no grupo, no cartão, no índice e no topo do artigo. A mais recente
+   do grupo vem primeiro, com o cartão em destaque e o selo "Mais recente". */
+:root { --producao: #F5B83D; --producao-wash: rgba(245, 184, 61, .14); --producao-borda: rgba(245, 184, 61, .55); --producao-tinta: #1b1405; }
+:root[data-theme="light"] { --producao: #9a5b00; --producao-wash: rgba(214, 140, 0, .12); --producao-borda: rgba(176, 108, 0, .5); --producao-tinta: #fff; }
+.selo-producao {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.4;
+  color: var(--producao); background: var(--producao-wash); border: 1px solid var(--producao-borda);
+  white-space: nowrap;
+}
+.selo-producao::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.selo-producao.selo-ultimo { color: var(--producao-tinta); background: var(--producao); border-color: var(--producao); }
+.selo-producao.selo-ultimo::before { display: none; }
+.inicio-bloco.em-producao {
+  margin-top: 34px; padding: 4px 18px 18px; border-radius: 14px;
+  border: 1px dashed var(--producao-borda);
+  background: repeating-linear-gradient(-45deg, var(--producao-wash) 0 10px, transparent 10px 22px);
+}
+.inicio-bloco.em-producao .inicio-grupo {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px;
+}
+.inicio-bloco.em-producao .selo-producao { font-size: 12.5px; padding: 4px 11px; }
+.inicio-grupo-nota { font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.inicio-selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.inicio-bloco.em-producao .inicio-cartao { border-color: var(--producao-borda); }
+.inicio-bloco.em-producao .inicio-cartao:hover,
+.inicio-bloco.em-producao .inicio-cartao:focus-visible { border-color: var(--producao); background: var(--producao-wash); }
+.inicio-item.ultimo-feito > .inicio-cartao {
+  border: 2px solid var(--producao); box-shadow: 0 0 0 4px var(--producao-wash), var(--shadow);
+}
+.nav-grupo.em-producao { color: var(--producao); }
+.nav-grupo.em-producao::before { content: "● "; }
+.nav-assunto.em-producao { box-shadow: inset 3px 0 0 var(--producao-borda); }
+.nav-assunto.em-producao .selo-producao { margin-left: auto; font-size: 10px; padding: 2px 7px; }
+.nav-assunto.ultimo-feito { box-shadow: inset 3px 0 0 var(--producao); color: var(--ink); }
+.artigo-producao {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 14px;
+  border-radius: 10px; border: 1px dashed var(--producao-borda); background: var(--producao-wash);
+  font-size: 14px; color: var(--ink);
+}
+.nav-assunto .selo-producao + .nav-conta { margin-left: 8px; }
