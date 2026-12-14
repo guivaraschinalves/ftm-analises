@@ -149,7 +149,7 @@ def _checar_cores(series, contexto, erros, avisos):
         cor = norm_hex(s.get("cor"))
         if not cor:
             continue
-        if cor not in cores_vistas:
+        if cor not in cores_vistas and not s.get("contorno"):   # borda só (reservas): fora dos pares e do ΔE
             cores_vistas.append(cor)
         if cor not in NEUTRAS:
             cromaticas.add(cor)
