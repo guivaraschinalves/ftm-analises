@@ -8,12 +8,17 @@ DE ONDE VEM CADA COISA
 
   - Balanço de pagamentos do Reino Unido com a China: ONS, Pink Book (capítulo
     9, conta corrente por país), créditos, débitos e saldo de bens, serviços,
-    renda primária e secundária, 1999 em diante, £ milhões. A China do Pink
-    Book não inclui Hong Kong. A conta financeira bilateral não é publicada
-    (só o total com o mundo); dela, só sai o investimento direto: ONS, Foreign
-    direct investment involving UK companies (tabelas 2.1 de entrada e saída,
-    fluxo direcional, £ milhões, 2015 em diante; "c" = sigiloso, fica buraco).
-    PIB nominal: ONS, YBHA.
+    renda primária e secundária, 1999 em diante, £ milhões, passados a US$
+    pela média anual da libra (FMI, ER). A China do Pink Book não inclui Hong
+    Kong. A conta financeira bilateral não é publicada (nem pela ONS nem pelo
+    FMI, que só tem posições bilaterais: CDIS e CPIS); o IED com a China, que a
+    ONS publica desde 2015 com anos sigilosos, saiu a pedido em 14/12/2026.
+    PIB nominal: ONS, YBHA (% do PIB com libra sobre libra).
+  - Balanço de pagamentos do Reino Unido (com o mundo): FMI, Balance of
+    Payments (BPM6), trimestral em US$ desde 1970, acumulado em 4 trimestres.
+    O script confere as identidades do BP e compara a conta corrente com a da
+    ONS (HBOP) passada a US$. % do PIB: YBHA trimestral x média da libra no
+    trimestre.
   - Carros mais vendidos: listas fixas (constante CARROS, ver as fontes lá).
   - Contribuição dos setores para o crescimento do valor adicionado (VA):
       * 1991 em diante: ONS, GDP low level aggregates (VA por seção da CNAE do
@@ -38,6 +43,13 @@ DE ONDE VEM CADA COISA
     a alfândega (o IMTS da UE de 2026 erra uns 2,5% em três meses). Resto do mundo =
     total - UE - Reino Unido - EUA. A UE é a de 27 países em toda a série.
     PIB da China em US$: FMI, WEO (a edição sai na tela do script).
+  - Investimento direto da China no exterior: boletim anual do MOFCOM, NBS e
+    SAFE (constantes IDE_*, ver as edições lá). Destinos UE, Reino Unido e
+    EUA desde 2009; países e setores em 2024. O boletim só abre por setor a
+    UE e os EUA, não o Reino Unido. A ONS publica o IDE chinês no Reino Unido
+    por setor, mas com quase todas as células sigilosas e pela contraparte
+    imediata (£2,5 bi de estoque em 2024, contra US$ 30,6 bi do MOFCOM, que
+    olha o destino declarado); por isso não entra.
 """
 import datetime
 import html
@@ -59,15 +71,17 @@ SAIDA = os.path.join(RAIZ, "dados", "china-shock-uk.json")
 
 AZUL, VERMELHO, VERDE = "#4F81BD", "#C0504D", "#9BBB59"
 AZUL_ESCURO, AZUL_CLARO, VINHO = "#1F497D", "#8EB4E3", "#632523"
-CINZA = "#8a8a86"
+AMARELO, CINZA = "#FFFF00", "#8a8a86"
 BRANCO = cf.BRANCO
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
 
 ONS = "https://www.ons.gov.uk"
 PAG_PINK = ONS + "/economy/nationalaccounts/balanceofpayments/datasets/9geographicalbreakdownofthecurrentaccountthepinkbook2016"
 PAG_LLA = ONS + "/economy/grossdomesticproductgdp/datasets/ukgdpolowlevelaggregates"
-PAG_IED = ONS + "/businessindustryandtrade/business/businessinnovation/datasets/foreigndirectinvestmentinvolvingukcompanies%s"
 YBHA = ONS + "/economy/grossdomesticproductgdp/timeseries/ybha/ukea/data"
+HBOP = ONS + "/economy/nationalaccounts/balanceofpayments/timeseries/hbop/pnbp/data"
+FMI_BOP = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/BOP/+/GBR.*.*.*.Q?attributes=dsd&measures=all"
+FMI_ER = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/ER/+/GBR.USD_XDC.PA_RT.A+Q?attributes=dsd&measures=all"
 SW = "https://escoe-website.s3.amazonaws.com/wp-content/uploads/2018/10/20180355/SeftonWealeTables.xlsx"
 IMTS = ("https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IMTS/+/CHN.XG_FOB_USD+MG_CIF_USD.G998+GBR+USA.M"
         "?dimensionAtObservation=TIME_PERIOD&attributes=dsd&measures=all")
@@ -121,6 +135,67 @@ SETORES = [
     ("Outros serviços", "RST", "N"),
 ]
 BASES = (1960, 1980, 2000, 2022)
+
+# Investimento direto da China no exterior (IDE), em 万美元 (US$ 10 mil), do
+# Statistical Bulletin of China's Outward Foreign Direct Investment (MOFCOM,
+# NBS e SAFE). 2009-2015: edição 2017 (tabelas 1, 2 e as da UE); 2016-2024:
+# edição 2024 (set/2025; anexos 1, 2, 7, 8, 19 e 20). Os anos 2016 e 2017, nas
+# duas edições, batem (diferença máxima de 12 na UE). Constante de 14/12/2026:
+# não se atualiza sozinha; acrescentar 2025 quando sair a edição 2025.
+# O boletim conta a UE com o Reino Unido até 2019 ("欧盟2020年及此后数据不包括对英国
+# 投资数据"): aqui UE = total do boletim - Reino Unido até 2019, a mesma UE sem o
+# Reino Unido em toda a série (antes de 2013, sem a Croácia, que ficou de fora
+# dos boletins dessa época). País = primeiro destino declarado, não o final:
+# boa parte passa por Hong Kong, Ilhas Virgens Britânicas e Cayman.
+IDE_ANOS = list(range(2009, 2025))
+IDE_FLUXO = {   # fluxo no ano; "ue_bol" = total da UE no boletim (com o RU até 2019)
+    "ue_bol": [296643, 596309, 756083, 611990, 452350, 978716, 547978, 999426, 1026748, 886638, 1069917, 1009883,
+               785505, 690058, 648264, 588147],
+    "uk": [19217, 33033, 141970, 277473, 141958, 149890, 184816, 148039, 206630, 102664, 110345, 92222, 190355,
+           282306, 166505, 146684],
+    "eua": [90874, 130829, 181142, 404785, 387343, 759613, 802867, 1698081, 642549, 747717, 380668, 601867, 558435,
+            729208, 691293, 663173],
+}
+IDE_ESTOQUE = {  # estoque no fim do ano
+    "ue_bol": [627783, 1250502, 2029079, 3153824, 4009661, 5421040, 6446013, 6983669, 8601480, 9073907, 9391247,
+               8301565, 9589837, 10119249, 10242239, 11685403],
+    "uk": [102828, 135835, 253058, 893427, 1179790, 1280465, 1663246, 1761210, 2031817, 1988323, 1714390, 1764592,
+           1900531, 1934889, 2925890, 3057522],
+    "eua": [333842, 487399, 899303, 1707977, 2189956, 3801097, 4080195, 6057998, 6738100, 7550729, 7779750, 8004771,
+            7717236, 7917190, 8369426, 8995917],
+}
+IDE_TOTAL_2024 = 313993000   # estoque total no fim de 2024 (texto da edição 2024: 31399,3 亿美元)
+# países da UE em 2024 (anexos 7 e 8 da edição 2024): (fluxo, estoque)
+IDE_UE_2024 = {
+    "Holanda": (-195683, 3842228), "Luxemburgo": (259426, 2515362), "Alemanha": (124090, 1801368),
+    "Suécia": (114947, 1751383), "França": (18215, 361493), "Irlanda": (103654, 315537),
+    "Itália": (20370, 267627), "Espanha": (26308, 174255), "Hungria": (56425, 152314), "Polônia": (33657, 102308),
+    "Áustria": (13729, 81259), "Tchéquia": (-2342, 76094), "Eslovênia": (-447, 52057), "Bélgica": (2093, 39416),
+    "Dinamarca": (823, 31944), "Romênia": (6780, 28459), "Finlândia": (1348, 21171), "Croácia": (-633, 18056),
+    "Chipre": (883, 15506), "Bulgária": (969, 12870), "Grécia": (836, 9450), "Portugal": (3556, 8208),
+    "Malta": (-518, 2936), "Lituânia": (-528, 2135), "Letônia": (-48, 1242), "Eslováquia": (213, 564),
+    "Estônia": (21, 161),
+}
+# setores (anexos 19, UE, e 20, EUA, da edição 2024): setor: ((fluxo UE, estoque UE), (fluxo EUA, estoque EUA))
+IDE_SETORES_2024 = {
+    "Indústria de transformação": ((283262, 3977422), (344965, 2688970)),
+    "Finanças": ((423125, 2259345), (103446, 2161928)),
+    "Mineração": ((-49529, 1824754), (31271, 878911)),
+    "Informação e software": ((-158884, 1191137), (12826, 174420)),
+    "Aluguel e serviços às empresas": ((39412, 1101756), (16264, 545817)),
+    "Comércio": ((-36006, 507968), (145555, 923899)),
+    "Pesquisa e serviços técnicos": ((-810, 218016), (101372, 557598)),
+    "Serviços pessoais e reparos": ((9489, 173518), None),
+    "Transporte e armazenagem": ((8059, 119882), (23220, 138552)),
+    "Eletricidade, gás e água": ((4141, 94401), (-1468, 51536)),
+    "Hotéis e restaurantes": ((44087, 62992), (-148, 50462)),
+    "Construção": ((18597, 53507), (3576, 149345)),
+    "Agropecuária e pesca": ((3495, 42161), (-1184, 65529)),
+    "Imobiliário": ((1638, 39284), (-10685, 460476)),
+    "Cultura e lazer": ((-1076, 4758), (-111679, 68351)),
+    "Educação": (None, (-97, 29252)),
+    "Outros": ((-852, 14502), (5941, 50870)),
+}
 
 
 def conferir(ok, msg):
@@ -215,13 +290,175 @@ def pct(v):
     return cf.br(v, 1) + "%"
 
 
+# Barras anuais vão em eixo de categorias (um ano por coluna): no eixo de datas,
+# a primeira e a última coluna saíam cortadas ao meio (pedido de 14/12/2026).
+def cat_serie(nome, cor, d, anos, casas=1, **extra):
+    """Série no eixo de categorias: d = {ano: valor}, anos = a lista das categorias."""
+    return dict(nome=nome, cor=cor, dados=[[str(i), round(d[a], casas) + 0.0] for i, a in enumerate(anos) if a in d],
+                **extra)
+
+
+def cat_barras(nome, cor, d, anos, casas=1, **extra):
+    return cat_serie(nome, cor, d, anos, casas, tipo="barra", **extra)
+
+
+def cat_linha(nome, cor, d, anos, casas=1, **extra):
+    extra.setdefault("largura", 5)
+    extra.setdefault("rotulo", True)
+    return cat_serie(nome, cor, d, anos, casas, **extra)
+
+
+def soma4(d):
+    """Acumulado em 4 trimestres ("aaaa-mm", mês final do trimestre); só com os 4 seguidos."""
+    ks = sorted(d)
+    mes = lambda k: int(k[:4]) * 12 + int(k[5:7])                     # noqa: E731
+    return {ks[i]: sum(d[k] for k in ks[i - 3:i + 1]) for i in range(3, len(ks)) if mes(ks[i]) - mes(ks[i - 3]) == 9}
+
+
+def rot_tri(k):
+    return "%dº tri/%s" % (int(k[5:7]) // 3, k[:4])
+
+
+def sdmx(url):
+    """[({dimensão: código}, {período: valor})] de uma consulta SDMX 3.0 do FMI."""
+    d = baixar(url, json_=True)
+    st = d["data"]["structures"][0]
+    dims = st["dimensions"]["series"]
+    per = [o["value"] for o in st["dimensions"]["observation"][0]["values"]]
+    out = []
+    for k, s in d["data"]["dataSets"][0]["series"].items():
+        cod = {x["id"]: x["values"][int(i)]["id"] for x, i in zip(dims, k.split(":"))}
+        out.append((cod, {per[int(j)]: float(o[0]) for j, o in s.get("observations", {}).items()
+                          if o[0] not in (None, "", "NaN")}))
+    return out
+
+
+def trim(p):
+    """"1970-Q1" -> "1970-03"."""
+    a, q = p.split("-Q")
+    return "%s-%02d" % (a, 3 * int(q))
+
+
 # ---------------------------------------------------------------- BP com a China
 
 def pib_uk():
+    """PIB nominal em £ milhões: ({ano: x}, {"aaaa-mm": x do trimestre})."""
     d = baixar(YBHA, json_=True)
     out = {int(x["year"]): float(x["value"]) for x in d["years"]}
-    print("PIB do Reino Unido (YBHA): %d a %d" % (min(out), max(out)))
+    q = {"%s-%02d" % (x["year"], 3 * int(x["quarter"][1])): float(x["value"]) for x in d["quarters"]}
+    print("PIB do Reino Unido (YBHA): %d a %d; trimestral até %s" % (min(out), max(out), max(q)))
+    return out, q
+
+
+def cambio():
+    """Dólares por libra, média do período (FMI, ER): ({ano: x}, {"aaaa-mm": x do trimestre})."""
+    a, q = {}, {}
+    for cod, obs in sdmx(FMI_ER):
+        anual = list(cod.values())[-1] == "A"
+        for p, v in obs.items():
+            if anual:
+                a[int(p)] = v
+            else:
+                q[trim(p)] = v
+    conferir(a and q, "FMI (ER): falta a libra anual ou trimestral")
+    conferir(all(0.9 < v < 3.0 for d in (a, q) for v in d.values()), "FMI (ER): libra fora de US$ 0,9 a 3,0")
+    pior = max(abs(sum(q["%d-%02d" % (x, m)] for m in (3, 6, 9, 12)) / 4 / a[x] - 1)
+               for x in a if all("%d-%02d" % (x, m) in q for m in (3, 6, 9, 12)))
+    conferir(pior < 0.01, "FMI (ER): média dos trimestres longe da anual (%.2f%%)" % (100 * pior))
+    print("Libra (FMI, ER): anual %d a %d, trimestral até %s; %d: US$ %.4f" % (min(a), max(a), max(q), max(a), a[max(a)]))
+    return a, q
+
+
+def bp_uk():
+    """BP do Reino Unido com o mundo, trimestral, US$ milhões, com os sinais do FtM
+    (conta financeira positiva = entrada de capital; cc + capital + financeira + reservas + erros = 0)."""
+    t = {}
+    for cod, obs in sdmx(FMI_BOP):
+        if cod.get("UNIT") != "USD":
+            continue
+        ch = cod["BOP_ACCOUNTING_ENTRY"] + "|" + cod["INDICATOR"]
+        for p, v in obs.items():
+            t.setdefault(ch, {})[trim(p)] = v / 1e6
+    g = lambda c: t.get(c, {})                                        # noqa: E731
+    v = lambda c, m: g(c).get(m, 0.0)                                 # noqa: E731
+    trims = sorted(g("NETCD_T|CAB"))
+    pior = 0
+    for m in trims:
+        e1 = v("NETCD_T|CAB", m) - sum(v("NETCD_T|" + c, m) for c in ("G", "S", "IN1", "IN2"))
+        e2 = v("NETCD_T|CAB", m) + v("NETCD_T|KAB", m) - v("NNAFANIL_T|FAB", m) + v("NETCD_T|EO", m)
+        e3 = v("NNAFANIL_T|FAB", m) - sum(v(c, m) for c in ("NNAFANIL_T|D_F", "NNAFANIL_T|P_F", "NNAFANIL_T|F_F7",
+                                                            "NNAFANIL_T|O_F", "A_T|R_F"))
+        e4 = v("NNAFANIL_T|D_F", m) - v("A_NFA_T|D_F", m) + v("L_NIL_T|D_F", m)
+        e5 = v("NNAFANIL_T|P_F", m) - v("A_NFA_T|P_F", m) + v("L_NIL_T|P_F", m)
+        pior = max(pior, abs(e1), abs(e2), abs(e3), abs(e4), abs(e5))
+    conferir(pior <= 5, "BP do Reino Unido (FMI) não fecha: US$ %.1f mi" % pior)
+    sel = lambda c, sinal=1: {m: sinal * v(c, m) for m in trims}     # noqa: E731
+    out = dict(cc=sel("NETCD_T|CAB"), bens=sel("NETCD_T|G"), serv=sel("NETCD_T|S"), r1=sel("NETCD_T|IN1"),
+               r2=sel("NETCD_T|IN2"), ck=sel("NETCD_T|KAB"), eo=sel("NETCD_T|EO"), res=sel("A_T|R_F", -1),
+               id_ext=sel("A_NFA_T|D_F", -1), id_pais=sel("L_NIL_T|D_F"), cart_ext=sel("A_NFA_T|P_F", -1),
+               cart_pais=sel("L_NIL_T|P_F"),
+               outros={m: -(v("NNAFANIL_T|O_F", m) + v("NNAFANIL_T|F_F7", m)) for m in trims},
+               cf={m: -(v("NNAFANIL_T|FAB", m) - v("A_T|R_F", m)) for m in trims})
+    for m in trims:
+        conferir(abs(sum(out[c][m] for c in ("cc", "ck", "cf", "res", "eo"))) <= 5, "BP com os sinais do FtM não fecha em %s" % m)
+        conferir(abs(sum(out[c][m] for c in ("id_ext", "id_pais", "cart_ext", "cart_pais", "outros")) - out["cf"][m]) <= 5,
+                 "conta financeira por componente não fecha em %s" % m)
+    print("BP do Reino Unido (FMI): %s a %s; identidades fecham (maior resto US$ %.2f mi)" % (trims[0], trims[-1], pior))
     return out
+
+
+def graficos_bp_uk(pib_q, fx_q):
+    bp = bp_uk()
+    q = {c: soma4(d) for c, d in bp.items()}
+    p4 = soma4({m: pib_q[m] * fx_q[m] for m in pib_q if m in fx_q})
+    # conferência: conta corrente do FMI x ONS (HBOP, £, dessazonalizada) passada a US$, em 4
+    # trimestres (o FMI vem sem ajuste sazonal). Desde 2000 batem (até 0,16% do PIB); antes, o
+    # FMI guarda uma edição antiga da ONS e a diferença chega a 0,7% do PIB (1983)
+    ons = {"%s-%02d" % (x["year"], 3 * int(x["quarter"][1])): float(x["value"]) for x in baixar(HBOP, json_=True)["quarters"]}
+    o4 = soma4({m: ons[m] * fx_q[m] for m in ons if m in fx_q})
+    dif = lambda m: abs(100 * (q["cc"][m] - o4[m]) / p4[m])          # noqa: E731
+    novo = max((dif(m), m) for m in q["cc"] if m in o4 and m in p4 and m >= "2000-12")
+    velho = max((dif(m), m) for m in q["cc"] if m in o4 and m in p4 and m < "2000-12")
+    print("  conta corrente FMI x ONS em 4 tri: desde 2000 até %.2f%% do PIB (%s); antes até %.2f%% (%s)"
+          % (novo[0], novo[1], velho[0], velho[1]))
+    conferir(novo[0] < 0.25, "conta corrente do FMI longe da ONS desde 2000")
+    ini = min(q["cc"])
+
+    def em(d, pib_):
+        return {m: (100 * x / p4[m] if pib_ else x / 1000) for m, x in d.items() if m in p4 and m >= ini}
+    u = max(k for k in q["cc"] if k in p4)
+    ccp, ccb = 100 * q["cc"][u] / p4[u], q["cc"][u] / 1000
+    print("  BP do Reino Unido em 4 tri até %s: CC US$ %.0f bi (%.1f%% do PIB), financeira %.1f%%, erros %.1f%%"
+          % (u, ccb, ccp, 100 * q["cf"][u] / p4[u], 100 * q["eo"][u] / p4[u]))
+    V = (("em US$ bilhões", "usd-bi", False, 1), ("em % do PIB", "%", True, 2))
+    fonte = "FMI (Balance of Payments e ER), ONS (PIB, YBHA) e FtM"
+    contas = [("cc", "Conta corrente", AZUL), ("ck", "Conta capital", AMARELO), ("cf", "Conta financeira", VERDE),
+              ("res", "Reservas internacionais", CINZA), ("eo", "Erros e omissões", VERMELHO)]
+    g_bp = dict(id="uk-bp", titulo="Balanço de pagamentos do Reino Unido",
+                subtitulo="Acumulado em 4 trimestres, desde %d; %s: conta corrente US$ %s bi (%s do PIB)"
+                          % (int(ini[:4]), rot_tri(u), cf.br(ccb, 0), pct(ccp)),
+                barra=3, buracoMax=3, fonte=fonte,
+                variantes=[dict(rot=r, unidade=un, series=[barras(n, c, em(q[k], p), cs, rotulo=k in ("cc", "cf", "eo"),
+                                                                  contorno=k == "res") for k, n, c in contas])
+                           for r, un, p, cs in V])
+    comp = [("bens", "Balança comercial (bens)", AZUL), ("serv", "Serviços", VERMELHO),
+            ("r1", "Renda primária", VERDE), ("r2", "Renda secundária", AZUL_CLARO)]
+    g_cc = dict(id="uk-cc-componentes", titulo="Conta corrente do Reino Unido por componente",
+                subtitulo="Acumulado em 4 trimestres, desde %d; %s: bens %s do PIB, serviços %s"
+                          % (int(ini[:4]), rot_tri(u), pct(100 * q["bens"][u] / p4[u]), pct(100 * q["serv"][u] / p4[u])),
+                barra=3, buracoMax=3, fonte=fonte,
+                variantes=[dict(rot=r, unidade=un, series=[barras(n, c, em(q[k], p), cs) for k, n, c in comp]
+                                + [linha("Saldo em conta corrente", BRANCO, em(q["cc"], p), cs)]) for r, un, p, cs in V])
+    fa = [("id_ext", "IED no exterior", AZUL), ("id_pais", "IED no país", VERMELHO),
+          ("cart_ext", "Carteira no exterior", VERDE), ("cart_pais", "Carteira no país", AZUL_ESCURO),
+          ("outros", "Outros investimentos e derivativos", AZUL_CLARO)]
+    g_fa = dict(id="uk-conta-financeira", titulo="Conta financeira do Reino Unido por componente",
+                subtitulo="Acumulado em 4 trimestres, desde %d, sem as reservas; positivo = entrada de capital; "
+                          "%s: saldo de US$ %s bi" % (int(ini[:4]), rot_tri(u), cf.br(q["cf"][u] / 1000, 0)),
+                barra=3, buracoMax=3, fonte=fonte,
+                variantes=[dict(rot=r, unidade=un, series=[barras(n, c, em(q[k], p), cs) for k, n, c in fa]
+                                + [linha("Saldo da conta financeira", BRANCO, em(q["cf"], p), cs)]) for r, un, p, cs in V])
+    return [g_bp, g_cc, g_fa]
 
 
 def pink_china():
@@ -247,39 +484,30 @@ def pink_china():
     return out
 
 
-def ied_china():
-    out = {}
-    for lado, pag in (("entrada", "2013inwardtables"), ("saida", "outwardtables")):
-        d = xlsx(ons_xlsx(PAG_IED % pag), "2.1")
-        cab = next(r for r in sorted(d) if str(d[r].get("A", "")).startswith("Continent"))
-        anos = {c: int(v[:4]) for c, v in d[cab].items() if re.match(r"\d{4}\n", str(v))}
-        r = [r for r in sorted(d) if r > cab and str(d[r].get("C", "")).strip() == "China"]
-        conferir(len(r) == 1, "IED %s: linha da China" % lado)
-        out[lado] = {a: num(d[r[0]].get(c)) for c, a in anos.items()}
-    sig = [a for a, v in out["entrada"].items() if v is None]
-    print("IED China (ONS): %d a %d, sigiloso em %s" % (min(out["entrada"]), max(out["entrada"]), sig))
-    return out
-
-
-def graficos_bp(pink, pib, ied):
-    anos = sorted(a for a in pink["9.2"]["saldo"] if a in pib)
-    conferir(anos[-1] == max(pink["9.2"]["saldo"]), "falta PIB do último ano do Pink Book")
-    k = lambda a: "%d-12" % a                                         # noqa: E731
+def graficos_bp(pink, pib, fx):
+    anos = sorted(a for a in pink["9.2"]["saldo"] if a in pib and a in fx)
+    conferir(anos[-1] == max(pink["9.2"]["saldo"]), "falta PIB ou libra do último ano do Pink Book")
 
     def em(d, pib_=False):
-        return {k(a): (100 * d[a] / pib[a] if pib_ else d[a] / 1000) for a in anos}
+        # US$ bilhões pela média anual da libra; % do PIB com libra sobre libra
+        return {a: (100 * d[a] / pib[a] if pib_ else d[a] * fx[a] / 1000) for a in anos}
     u = anos[-1]
     cc = pink["9.2"]["saldo"]
+    cats = [str(a) for a in anos]
+    V = (("em US$ bilhões", "usd-bi", False, 1), ("em % do PIB", "%", True, 2))
+    fonte = "ONS (Pink Book, cap. 9; PIB, YBHA), FMI (ER) e FtM"
     comp = [("Balança comercial (bens)", AZUL, "9.4"), ("Serviços", VERMELHO, "9.5"),
             ("Renda primária", VERDE, "9.6"), ("Renda secundária", AZUL_ESCURO, "9.7")]
     variantes = []
-    for rot, un, p, casas in (("em £ bilhões", "gbp-bi", False, 1), ("em % do PIB", "%", True, 2)):
-        variantes.append(dict(rot=rot, unidade=un, series=[barras(n, c, em(pink[s]["saldo"], p), casas) for n, c, s in comp]
-                              + [linha("Saldo em conta corrente", BRANCO, em(cc, p), casas)]))
-    print("  conta corrente com a China %d: £ %.1f bi, %.2f%% do PIB" % (u, cc[u] / 1000, 100 * cc[u] / pib[u]))
+    for rot, un, p, casas in V:
+        variantes.append(dict(rot=rot, unidade=un,
+                              series=[cat_barras(n, c, em(pink[s]["saldo"], p), anos, casas) for n, c, s in comp]
+                              + [cat_linha("Saldo em conta corrente", BRANCO, em(cc, p), anos, casas)]))
+    ccu = cc[u] * fx[u] / 1000
+    print("  conta corrente com a China %d: US$ %.1f bi, %.2f%% do PIB" % (u, ccu, 100 * cc[u] / pib[u]))
     g_cc = dict(id="uk-china-cc", titulo="Conta corrente do Reino Unido com a China por componente",
-                subtitulo="Anual, desde %d; %d: £ %s bi (%s do PIB)" % (anos[0], u, cf.br(cc[u] / 1000, 1), pct(100 * cc[u] / pib[u])),
-                barra=10, buracoMax=12, fonte="ONS (Pink Book, cap. 9; PIB, YBHA) e FtM", variantes=variantes)
+                subtitulo="Anual, desde %d; %d: US$ %s bi (%s do PIB)" % (anos[0], u, cf.br(ccu, 1), pct(100 * cc[u] / pib[u])),
+                categorias=cats, barra=0.8, fonte=fonte, variantes=variantes)
     # fluxos: créditos para cima, débitos para baixo
     renda = lambda lado: {a: pink["9.6"][lado][a] + pink["9.7"][lado][a] for a in anos}     # noqa: E731
     neg = lambda d: {a: -v for a, v in d.items()}                                               # noqa: E731
@@ -290,30 +518,16 @@ def graficos_bp(pink, pib, ied):
     for a in anos:
         conferir(abs(sum(d[a] for _, _, d in fl) - cc[a]) <= 4, "fluxos com a China %d não fecham o saldo" % a)
     variantes = []
-    for rot, un, p, casas in (("em £ bilhões", "gbp-bi", False, 1), ("em % do PIB", "%", True, 2)):
-        variantes.append(dict(rot=rot, unidade=un, series=[barras(n, c, em(d, p), casas) for n, c, d in fl]
-                              + [linha("Saldo em conta corrente", BRANCO, em(cc, p), casas)]))
-    x, m = pink["9.2"]["cred"][u], pink["9.2"]["deb"][u]
-    print("  créditos %d: £ %.1f bi; débitos £ %.1f bi" % (u, x / 1000, m / 1000))
+    for rot, un, p, casas in V:
+        variantes.append(dict(rot=rot, unidade=un, series=[cat_barras(n, c, em(d, p), anos, casas) for n, c, d in fl]
+                              + [cat_linha("Saldo em conta corrente", BRANCO, em(cc, p), anos, casas)]))
+    x, m = pink["9.2"]["cred"][u] * fx[u] / 1000, pink["9.2"]["deb"][u] * fx[u] / 1000
+    print("  créditos %d: US$ %.1f bi; débitos US$ %.1f bi" % (u, x, m))
     g_fl = dict(id="uk-china-fluxos", titulo="Conta corrente do Reino Unido com a China: créditos e débitos",
-                subtitulo="Anual, desde %d; %d: £ %s bi a receber e £ %s bi a pagar"
-                          % (anos[0], u, cf.br(x / 1000, 1), cf.br(m / 1000, 1)),
-                barra=10, buracoMax=12, fonte="ONS (Pink Book, cap. 9; PIB, YBHA) e FtM", variantes=variantes)
-    # investimento direto: entrada positiva, saída negativa
-    ent, sai = ied["entrada"], ied["saida"]
-    a_ied = sorted(ent)
-    liq = {a: ent[a] - sai[a] for a in a_ied if ent[a] is not None and sai[a] is not None}
-    ui = max(liq)
-    print("  IED %d: China no RU £ %.0f mi, RU na China £ %.0f mi" % (ui, ent[ui], sai[ui]))
-    g_ied = dict(id="uk-china-ied", titulo="Investimento direto entre o Reino Unido e a China",
-                 subtitulo="Fluxo anual, £ milhões; positivo = entrada de capital; %s sigiloso"
-                           % ", ".join(str(a) for a in a_ied if ent[a] is None or sai[a] is None),
-                 unidade="gbp-mi", barra=10, buracoMax=12,
-                 fonte="ONS (Foreign direct investment involving UK companies) e FtM",
-                 series=[barras("IED da China no Reino Unido", AZUL, {k(a): v for a, v in ent.items() if v is not None}, 0),
-                         barras("IED do Reino Unido na China", VERMELHO, {k(a): -v for a, v in sai.items() if v is not None}, 0),
-                         linha("Saldo", BRANCO, {k(a): v for a, v in liq.items()}, 0)])
-    return [achatar(g_cc), achatar(g_fl), g_ied]
+                subtitulo="Anual, desde %d; %d: US$ %s bi a receber e US$ %s bi a pagar"
+                          % (anos[0], u, cf.br(x, 1), cf.br(m, 1)),
+                categorias=cats, barra=0.8, fonte=fonte, variantes=variantes)
+    return [g_cc, g_fl]
 
 
 # ---------------------------------------------------------------- carros
@@ -329,9 +543,11 @@ def grafico_carros():
         variantes.append(dict(rot=ROT_CARROS[ano], linhas=linhas))
     n = sum("China" in gr for _, _, gr in CARROS["2026"])
     print("  carros: %d de 10 em 2026 com controlador chinês" % n)
+    # o cartão de tabela não escreve a fonte (só a apresentação): vai também na nota, embaixo
+    fonte = "SMMT (via AROnline, Best Selling Cars Blog e best-selling-cars.com) e FtM"
     return dict(id="uk-carros", tipo="tabela", titulo="Os 10 carros mais vendidos no Reino Unido",
                 subtitulo="Carros novos emplacados; em vermelho, marcas de grupos chineses",
-                fonte="SMMT (via AROnline, Best Selling Cars Blog e best-selling-cars.com) e FtM",
+                fonte=fonte, nota="Fonte: %s." % fonte,
                 colunas=[{"rot": "Posição"}, {"rot": "Modelo"}, {"rot": "País da marca"},
                          {"rot": "Grupo controlador (sede)"}],
                 variantes=variantes)
@@ -402,37 +618,39 @@ def graficos_va():
     fim = max(c)
     ranking, linhas = [], []
     for b in BASES:
-        nivel, acum, tot = 1.0, {n: 0.0 for n, _, _ in SETORES}, {}
-        serie = {n: {"%d-12" % b: 0.0} for n in acum}
-        tot["%d-12" % b] = 0.0
+        nivel, acum, tot = 1.0, {n: 0.0 for n, _, _ in SETORES}, {b: 0.0}
+        serie = {n: {b: 0.0} for n in acum}
         for t in range(b + 1, fim + 1):
             for n in acum:
                 acum[n] += c[t][n] * nivel
-                serie[n]["%d-12" % t] = acum[n]
+                serie[n][t] = acum[n]
             nivel *= 1 + cresc[t] / 100
-            tot["%d-12" % t] = 100 * (nivel - 1)
-        conferir(abs(sum(acum.values()) - tot["%d-12" % fim]) <= 0.2, "contribuições acumuladas desde %d != total" % b)
-        un = "pp" if b >= 2010 else "pp1"
-        casas = 2 if un == "pp" else 1
+            tot[t] = 100 * (nivel - 1)
+        conferir(abs(sum(acum.values()) - tot[fim]) <= 0.2, "contribuições acumuladas desde %d != total" % b)
+        # "pp" (duas casas) é a unidade que o app.js do ftm.app.br já conhece: unidade nova
+        # cai em "%" lá até o app.js ser sincronizado (foi o "%" no lugar de £ em 14/12/2026)
+        casas = 2 if b >= 2010 else 1
         ordem = sorted(acum, key=lambda n: -acum[n])
-        print("  desde %d: VA %+.1f%%; maior %s %+.1f p.p." % (b, tot["%d-12" % fim], ordem[0], acum[ordem[0]]))
-        ranking.append(dict(rot="desde %d" % b, unidade=un,
-                            itens=[["Valor adicionado total", round(tot["%d-12" % fim], casas), BRANCO, True]]
+        print("  desde %d: VA %+.1f%%; maior %s %+.1f p.p." % (b, tot[fim], ordem[0], acum[ordem[0]]))
+        ranking.append(dict(rot="desde %d" % b, unidade="pp",
+                            itens=[["Valor adicionado total", round(tot[fim], casas) + 0.0, BRANCO, True]]
                             + [[n, round(acum[n], casas) + 0.0, AZUL if acum[n] >= 0 else VERMELHO] for n in ordem]))
         top = sorted(acum, key=lambda n: -abs(acum[n]))[:6]
         demais = {k: sum(serie[n][k] for n in acum if n not in top) for k in tot}
         cores = [AZUL, VERMELHO, VERDE, AZUL_ESCURO, AZUL_CLARO, VINHO]
-        linhas.append(dict(rot="desde %d" % b, unidade=un,
-                           series=[barras(n, cor, serie[n], casas) for n, cor in zip(sorted(top, key=lambda n: -acum[n]), cores)]
-                           + [barras("Demais setores", CINZA, demais, casas, contorno=True),
-                              linha("Valor adicionado total", BRANCO, tot, casas)]))
+        anos = list(range(b, fim + 1))
+        linhas.append(dict(rot="desde %d" % b, unidade="pp", categorias=[str(a) for a in anos],
+                           series=[cat_barras(n, cor, serie[n], anos, casas)
+                                   for n, cor in zip(sorted(top, key=lambda n: -acum[n]), cores)]
+                           + [cat_barras("Demais setores", CINZA, demais, anos, casas, contorno=True),
+                              cat_linha("Valor adicionado total", BRANCO, tot, anos, casas)]))
     g_rank = dict(id="uk-va-setores", tipo="ranking", sinal=True,
                   titulo="Contribuição de cada setor para o crescimento real do valor adicionado do Reino Unido",
                   subtitulo="Acumulado até %d, em pontos percentuais do valor adicionado do ano-base" % fim,
                   fonte="ONS (GDP low level aggregates), Sefton e Weale (1995, via ESCoE) e FtM", variantes=ranking)
     g_lin = dict(id="uk-va-setores-tempo", titulo="Crescimento real acumulado do valor adicionado do Reino Unido por setor",
                  subtitulo="Contribuição acumulada de cada setor, em pontos percentuais do valor adicionado do ano-base",
-                 barra=10, buracoMax=12,
+                 barra=0.8,
                  fonte="ONS (GDP low level aggregates), Sefton e Weale (1995, via ESCoE) e FtM", variantes=linhas)
     return [g_rank, g_lin]
 
@@ -564,19 +782,90 @@ def grafico_china():
                 variantes=variantes)
 
 
+# ---------------------------------------------------------------- IDE da China
+
+FONTE_IDE = "MOFCOM, NBS e SAFE (Statistical Bulletin of China's Outward FDI, edições 2017 e 2024) e FtM"
+
+
+def graficos_ide():
+    bi = lambda x: x / 1e5                                             # noqa: E731  (万美元 -> US$ bi)
+    n = len(IDE_ANOS)
+    for d in (IDE_FLUXO, IDE_ESTOQUE):
+        conferir(all(len(v) == n for v in d.values()), "IDE: série com tamanho errado")
+    # UE sem o Reino Unido em toda a série
+    ue = {k: [t - (u if a <= 2019 else 0) for a, t, u in zip(IDE_ANOS, d["ue_bol"], d["uk"])]
+          for k, d in (("fluxo", IDE_FLUXO), ("estoque", IDE_ESTOQUE))}
+    i24 = IDE_ANOS.index(2024)
+    conferir(abs(sum(e for _, e in IDE_UE_2024.values()) - ue["estoque"][i24]) <= 5, "IDE: países da UE != total (estoque)")
+    conferir(abs(sum(f for f, _ in IDE_UE_2024.values()) - ue["fluxo"][i24]) <= 5, "IDE: países da UE != total (fluxo)")
+    for j, (k, tot) in enumerate((("ue", ue), ("eua", {"fluxo": IDE_FLUXO["eua"], "estoque": IDE_ESTOQUE["eua"]}))):
+        for m, nome in enumerate(("fluxo", "estoque")):
+            s = sum(v[j][m] for v in IDE_SETORES_2024.values() if v[j])
+            conferir(abs(s - tot[nome][i24]) <= 5, "IDE: setores (%s, %s) != total: %d x %d" % (k, nome, s, tot[nome][i24]))
+    cats = [str(a) for a in IDE_ANOS]
+    variantes = []
+    for rot, d, u in (("fluxo no ano", IDE_FLUXO, ue["fluxo"]), ("estoque no fim do ano", IDE_ESTOQUE, ue["estoque"])):
+        ser = lambda nome, cor, vals: cat_barras(nome, cor, {a: bi(v) for a, v in zip(IDE_ANOS, vals)}, IDE_ANOS)  # noqa: E731
+        variantes.append(dict(rot=rot, unidade="usd-bi", categorias=cats,
+                              series=[ser("União Europeia", VERMELHO, u), ser("Reino Unido", VERDE, d["uk"]),
+                                      ser("EUA", AZUL, d["eua"])]))
+    e = {"ue": bi(ue["estoque"][i24]), "uk": bi(IDE_ESTOQUE["uk"][i24]), "eua": bi(IDE_ESTOQUE["eua"][i24])}
+    tot = bi(IDE_TOTAL_2024)
+    print("  IDE da China, estoque 2024: UE US$ %.1f bi, RU %.1f, EUA %.1f; %.1f%% do total de US$ %.0f bi"
+          % (e["ue"], e["uk"], e["eua"], 100 * sum(e.values()) / tot, tot))
+    g_dest = dict(id="china-ied-destinos", titulo="Investimento direto da China na União Europeia, no Reino Unido e nos EUA",
+                  subtitulo="Anual, desde %d, em US$ bilhões; UE sem o Reino Unido em toda a série" % IDE_ANOS[0],
+                  barra=0.8, agrupadas=True, fonte=FONTE_IDE, variantes=variantes)
+
+    # por país, 2024
+    paises = [(p, f, s, VERMELHO) for p, (f, s) in IDE_UE_2024.items()]
+    paises += [("Reino Unido", IDE_FLUXO["uk"][i24], IDE_ESTOQUE["uk"][i24], VERDE),
+               ("EUA", IDE_FLUXO["eua"][i24], IDE_ESTOQUE["eua"][i24], AZUL)]
+    rank = []
+    for rot, m, corte in (("estoque no fim de 2024", 2, 50000), ("fluxo em 2024", 1, 10000)):
+        ordem = sorted(paises, key=lambda x: -x[m])
+        grandes = [x for x in ordem if x[3] != VERMELHO or abs(x[m]) >= corte]     # UE: só acima de US$ 0,5 / 0,1 bi
+        resto = [x for x in ordem if x not in grandes]
+        itens = [["União Europeia (total)", round(bi(ue[{2: "estoque", 1: "fluxo"}[m]][i24]), 1) + 0.0, BRANCO, True]]
+        itens += [[x[0], round(bi(x[m]), 1) + 0.0, x[3]] for x in grandes]
+        itens.append(["Demais %d da UE" % len(resto), round(bi(sum(x[m] for x in resto)), 1) + 0.0, CINZA])
+        rank.append(dict(rot=rot, unidade="usd-bi", sinal=m == 1, itens=itens))      # "+" só no fluxo
+    g_pais = dict(id="china-ied-paises", tipo="ranking",
+                  titulo="Investimento direto da China por país de destino: União Europeia, Reino Unido e EUA",
+                  subtitulo="2024, em US$ bilhões; em vermelho, países da UE", fonte=FONTE_IDE, variantes=rank)
+
+    # por setor, 2024
+    setv = []
+    for rot, j, m in (("UE, estoque", 0, 1), ("EUA, estoque", 1, 1), ("UE, fluxo", 0, 0), ("EUA, fluxo", 1, 0)):
+        vals = {s: v[j][m] for s, v in IDE_SETORES_2024.items() if v[j]}
+        ordem = sorted(vals, key=lambda s: (s == "Outros", -vals[s]))
+        itens = [["Total", round(bi(sum(vals.values())), 1) + 0.0, BRANCO, True]]
+        itens += [[s, round(bi(vals[s]), 1) + 0.0, AZUL if vals[s] >= 0 else VERMELHO] for s in ordem]
+        setv.append(dict(rot=rot, unidade="usd-bi", sinal=m == 0, itens=itens))
+    g_set = dict(id="china-ied-setores", tipo="ranking",
+                 titulo="Investimento direto da China na União Europeia e nos EUA por setor",
+                 subtitulo="2024, em US$ bilhões; o boletim chinês não abre o Reino Unido por setor",
+                 fonte=FONTE_IDE, variantes=setv)
+    return [g_dest, g_pais, g_set]
+
+
 # ---------------------------------------------------------------- montagem
 
 def main():
-    pib = pib_uk()
+    pib, pib_q = pib_uk()
     time.sleep(3)
+    fx, fx_q = cambio()
+    g_uk = graficos_bp_uk(pib_q, fx_q)
     pink = pink_china()
-    ied = ied_china()
-    g_bp = graficos_bp(pink, pib, ied)
+    g_bp = graficos_bp(pink, pib, fx)
     g_car = grafico_carros()
     g_va = graficos_va()
     g_cn = grafico_china()
-    secoes = [dict(titulo="Balanço de pagamentos do Reino Unido com a China", texto="", fontes=[], figuras=[], graficos=g_bp),
+    g_ide = graficos_ide()
+    secoes = [dict(titulo="Balanço de pagamentos do Reino Unido", texto="", fontes=[], figuras=[], graficos=g_uk),
+              dict(titulo="Balanço de pagamentos do Reino Unido com a China", texto="", fontes=[], figuras=[], graficos=g_bp),
               dict(titulo="Balança comercial da China por parceiro", texto="", fontes=[], figuras=[], graficos=[g_cn]),
+              dict(titulo="Investimento direto da China no exterior", texto="", fontes=[], figuras=[], graficos=g_ide),
               dict(titulo="Os carros mais vendidos no Reino Unido", texto="", fontes=[], figuras=[], graficos=[g_car]),
               dict(titulo="Contribuição dos setores para o crescimento do valor adicionado", texto="", fontes=[], figuras=[],
                    graficos=g_va)]
@@ -584,7 +873,7 @@ def main():
         for g in sec["graficos"]:
             g["apresentarDaqui"] = True
     doc = dict(assunto="China Shock 2.0: Reino Unido", grupo="Análises Variadas",
-               fonte="ONS, SMMT, Sefton e Weale (ESCoE), Alfândega da China (GACC), OCDE, FMI e FtM",
+               fonte="ONS, SMMT, Sefton e Weale (ESCoE), Alfândega da China (GACC), MOFCOM, OCDE, FMI e FtM",
                referencia="%d-12" % max(pink["9.2"]["saldo"]), atualizado=datetime.date.today().isoformat(),
                formato="artigo", secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
