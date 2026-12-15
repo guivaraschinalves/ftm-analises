@@ -2177,11 +2177,11 @@ def graficos_ue():
 
     # emprego na indústria de transformação (contas nacionais, com ajuste sazonal), 2019 = 100
     ids, d = jstat(baixar(ESTAT + "namq_10_a10_e?format=JSON&lang=en&geo=EU27_2020&geo=DE&geo=IT&geo=FR&na_item=EMP_DC"
-                          "&unit=THS_PER&nace_r2=C&s_adj=SCA", json_=True))
-    ig, it = ids.index("geo"), ids.index("time")
-    e = {}
+                          "&unit=THS_PER&nace_r2=C&nace_r2=TOTAL&s_adj=SCA", json_=True))
+    ig, it, ia = ids.index("geo"), ids.index("time"), ids.index("nace_r2")
+    e, tot = {}, {}
     for k, v in d.items():
-        e.setdefault(k[ig], {})[trim(k[it])] = v
+        (e if k[ia] == "C" else tot).setdefault(k[ig], {})[trim(k[it])] = v
     ind = {}
     # a França não publica esse corte com ajuste sazonal e de calendário no Eurostat: entra quem tem
     print("  emprego industrial (Eurostat): países com dados %s" % sorted(e))
@@ -2189,16 +2189,32 @@ def graficos_ue():
     for g in [x for x in ("EU27_2020", "DE", "FR", "IT") if x in e]:
         base = [e[g]["2019-%02d" % m] for m in (3, 6, 9, 12)]
         ind[g] = {q: 100 * x / (sum(base) / 4) for q, x in e[g].items() if q >= "2000-03"}
+    # fatia da indústria no emprego total do mesmo país, mesmo trimestre e mesmo ajuste
+    fat, mil = {}, {}
+    for g in ind:
+        conferir(g in tot, "Eurostat: sem emprego total de %s" % g)
+        fat[g] = {q: 100 * x / tot[g][q] for q, x in e[g].items() if q >= "2000-03" and tot[g].get(q)}
+        mil[g] = {q: x for q, x in e[g].items() if q >= "2000-03"}
+        conferir(all(0 < x < 50 for x in fat[g].values()), "Eurostat: fatia da indústria fora de 0 a 50%% em %s" % g)
+    # a UE soma os países: a indústria da UE tem de ser maior que a da Alemanha e a da Itália juntas
+    conferir(all(mil["EU27_2020"][q] > sum(mil[g].get(q, 0) for g in ("DE", "IT") if g in mil) for q in mil["EU27_2020"]),
+             "Eurostat: emprego industrial da UE menor que Alemanha + Itália")
     u = max(ind["EU27_2020"])
-    print("  emprego industrial (Eurostat) %s, 2019 = 100: UE %.0f mil; %s"
-          % (u, e["EU27_2020"][u], ", ".join("%s %.1f" % (g, d[u]) for g, d in ind.items() if u in d)))
+    print("  emprego industrial (Eurostat) %s, 2019 = 100: UE %.0f mil (%.1f%% do total); %s"
+          % (u, e["EU27_2020"][u], fat["EU27_2020"][u],
+             ", ".join("%s %.1f, %.0f mil, %.1f%%" % (g, ind[g][u], mil[g][u], fat[g][u]) for g in ind if u in ind[g])))
+    PAISES_EMP = (("DE", "Alemanha", AZUL), ("FR", "França", VERMELHO), ("IT", "Itália", VERDE))
+
+    def series_emp(dd, casas):
+        return ([linha("União Europeia", BRANCO, dd["EU27_2020"], casas)]
+                + [linha(n, c, dd[g], casas, largura=3) for g, n, c in PAISES_EMP if g in dd])
     g_emp = dict(id="ue-emprego-industria", titulo="Emprego na indústria de transformação: União Europeia, Alemanha e Itália",
-                 subtitulo="Índice, média de 2019 = 100, trimestral, com ajuste sazonal, desde 2000; %s: UE %s"
-                           % (rot_tri(u), cf.br(ind["EU27_2020"][u], 1)),
-                 unidade="ind", buracoMax=3, fonte="Eurostat (contas nacionais, emprego por atividade) e FtM",
-                 series=[linha("União Europeia", BRANCO, ind["EU27_2020"], 1)]
-                 + [linha(n, c, ind[g], 1, largura=3) for g, n, c in (("DE", "Alemanha", AZUL), ("FR", "França", VERMELHO),
-                                                                      ("IT", "Itália", VERDE)) if g in ind])
+                 subtitulo="Trimestral, com ajuste sazonal, desde 2000; %s: UE com %s milhões de pessoas, %s do emprego total"
+                           % (rot_tri(u), cf.br(mil["EU27_2020"][u] / 1000, 1), pct(fat["EU27_2020"][u])),
+                 buracoMax=3, fonte="Eurostat (contas nacionais, emprego por atividade) e FtM",
+                 variantes=[dict(rot="em milhares de pessoas", unidade="mil", series=series_emp(mil, 0)),
+                            dict(rot="% do emprego total", unidade="pct1", series=series_emp(fat, 1)),
+                            dict(rot="índice, média de 2019 = 100", unidade="ind", series=series_emp(ind, 1))])
     return g_com, g_bat, g_quim, g_emp
 
 
@@ -2230,14 +2246,40 @@ def main():
     g_uecar = grafico_ue_carros()
     g_cuci7 = grafico_cuci7(pib_q)
     g_pibcn = grafico_pib_china()
-    secoes = [dict(titulo="Dados do Reino Unido", texto="", fontes=[], figuras=[],
-                   graficos=g_uk + g_bp + [g_car, g_ukimp[0], g_ukimp[1], g_hs87, g_ukimp[2]] + g_va),
-              dict(titulo="Dados da União Europeia", texto="", fontes=[], figuras=[],
-                   graficos=[g_ue[0], g_uecar, g_cuci7, g_ue[1], g_ue[2], g_ue[3]]),
-              dict(titulo="Dados da China", texto="", fontes=[], figuras=[],
-                   graficos=[g_pibcn, g_com, g_tot, g_cn, g_sup] + g_parc + g_bpcn + [g_veic, g_eua, g_ppc, g_fx, g_reer] + g_ide + g_abs)]
-    ids = [g["id"] for s in secoes for g in s["graficos"]]
+    todos = (g_uk + g_bp + [g_car, g_ukimp[0], g_ukimp[1], g_hs87, g_ukimp[2]] + g_va
+             + [g_ue[0], g_uecar, g_cuci7, g_ue[1], g_ue[2], g_ue[3]]
+             + [g_pibcn, g_com, g_tot, g_cn, g_sup] + g_parc + g_bpcn + [g_veic, g_eua, g_ppc, g_fx, g_reer] + g_ide + g_abs)
+    ids = [g["id"] for g in todos]
     conferir(len(ids) == len(set(ids)), "ids repetidos: %s" % sorted(k for k in ids if ids.count(k) > 1))
+    por_id = {g["id"]: g for g in todos}
+    # país = divisória ("parte"); dentro dele, uma seção por categoria, na ordem desta lista
+    CATEGORIAS = [
+        ("Reino Unido", [
+            ("Balanço de pagamentos", ["uk-bp", "uk-cc-componentes", "uk-conta-financeira", "uk-china-cc", "uk-china-fluxos"]),
+            ("Carros, veículos e baterias", ["uk-carros", "uk-carros-origem", "uk-carros-china-alemanha",
+                                             "china-uk-veiculos-hs87", "uk-baterias-origem"]),
+            ("Valor adicionado por setor", ["uk-va-setores", "uk-va-setores-tempo"])]),
+        ("União Europeia", [
+            ("Comércio", ["ue-china-comercio", "ue-uk-saldo-cuci7", "ue-carros-china", "ue-baterias-china", "ue-quimicos-china"]),
+            ("Emprego na indústria", ["ue-emprego-industria"])]),
+        ("China", [
+            ("PIB, indústria e consumo", ["china-pib-demanda", "china-industria-consumo", "china-consumo-pib"]),
+            ("Comércio", ["china-comercio-total", "china-saldo-total-eua-ue", "china-balanca-parceiros",
+                          "china-superavit-pib-mundo", "china-saldo-parceiros", "china-variacao-parceiros",
+                          "china-veiculos", "eua-importacoes-china"]),
+            ("Balanço de pagamentos", ["china-bp", "china-bp-saldo", "china-cc-componentes", "china-conta-financeira",
+                                       "china-outros-investimentos", "china-pii"]),
+            ("Câmbio", ["china-ppc-relativa", "china-cambio-setser", "china-cambio-real"]),
+            ("Investimento direto no exterior", ["china-ied-destinos", "china-ied-paises", "china-ied-setores"])]),
+    ]
+    secoes = []
+    for pais, cats in CATEGORIAS:
+        for i, (cat, lista) in enumerate(cats):
+            sec = dict(titulo=cat, texto="", fontes=[], figuras=[], graficos=[por_id.pop(k) for k in lista])
+            if i == 0:
+                sec["parte"] = pais
+            secoes.append(sec)
+    conferir(not por_id, "gráficos sem categoria: %s" % sorted(por_id))
     for sec in secoes:
         for g in sec["graficos"]:
             achatar(g)
