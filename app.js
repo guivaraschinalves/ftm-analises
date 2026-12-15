@@ -2681,10 +2681,19 @@
     L.y0 = y0;
     var pw = L.x1 - L.x0, ph = L.y1 - L.y0;
     var X = function (i) { return L.x0 + (i - d0) / (d1 - d0) * pw; };
-    var Y = function (v) { return L.y1 - (v - esc.min) / (esc.max - esc.min) * ph; };
+    // "eixo": {inverter: true} (e "eixo2": {inverter: true}) põe o menor valor
+    // no alto, como no câmbio em yuans por dólar (alta = yuan mais forte)
+    var invY = !!(g.eixo || {}).inverter, invD = !!(g.eixo2 || {}).inverter;
+    var Y = function (v) {
+      var f = (v - esc.min) / (esc.max - esc.min);
+      return L.y1 - (invY ? 1 - f : f) * ph;
+    };
     var YD = !escDir ? Y : escDir.log
       ? function (v) { return L.y1 - (Math.log10(Math.max(v, 1e-12)) - escDir.lmin) / (escDir.lmax - escDir.lmin) * ph; }
-      : function (v) { return L.y1 - (v - escDir.min) / (escDir.max - escDir.min) * ph; };
+      : function (v) {
+        var f = (v - escDir.min) / (escDir.max - escDir.min);
+        return L.y1 - (invD ? 1 - f : f) * ph;
+      };
     var yDe = function (s) { return s.dir && escDir ? YD : Y; };
     var pxMes = pw / (d1 - d0);
 
@@ -2796,7 +2805,9 @@
       } else if (escDir) {
         // a mesma marca na unidade da direita; com uma série só ali, o número
         // sai na cor dela, que é o que diz a quem a escala pertence
-        var tD = escDir.ticks[esc.ticks.indexOf(t)];
+        // (só um dos eixos invertido: a marca do alto de um é a de baixo do outro)
+        var iT = esc.ticks.indexOf(t);
+        var tD = escDir.ticks[invY !== invD ? escDir.ticks.length - 1 - iT : iT];
         if (tD !== undefined && livre) {
           svg.appendChild(texto(FD.eixo(tD, escDir.passo), Object.assign({}, at, {
             x: L.x1 + 14, "text-anchor": "start",

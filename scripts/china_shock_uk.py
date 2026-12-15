@@ -1984,6 +1984,246 @@ def grafico_cambio_real_china():
                         linha("Tendência", AZUL, tend, 1, largura=4, traco="pontilhado")])
 
 
+# Os dois gráficos de câmbio de Brad Setser (CFR, "What's the Renminbi Got to Do With It?", dez/2026), refeitos
+# com os dados das fontes: o yuan contra o dólar, o euro e a cesta do CFETS, e o proxy de intervenção (Weilandt).
+SAFE_RMB = SAFE + "/AppStructured/hlw/RMBQuery.do"     # paridade central diária (yuans por 100 unidades)
+SAFE_CAMBIO_BANCOS = SAFE + "/en/2023/0215/2048.html"   # Data on Foreign Exchange Settlement and Sales by Banks
+PARIDADE_INI = "2015-10-01"
+CFETS_INDICE = "https://www.chinamoney.com.cn/ags/ms/cm-u-bk-fx/RmbIdxHis?lang=cn&startDate=%s&endDate=%s"
+
+
+def celulas(linha_html):
+    linha_html = re.sub(r"<!--.*?-->", "", linha_html, flags=re.S)       # o SAFE comenta código dentro da célula
+    return [html.unescape(re.sub(r"<[^>]+>", "", c)).replace("\xa0", " ").strip()
+            for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", linha_html, re.S)]
+
+
+_PARIDADE = {}
+
+
+def safe_paridade(ini, moedas=("美元", "欧元")):
+    """Paridade central (SAFE), yuans por unidade: {moeda: {"aaaa-mm-dd": x}}, em janelas de 2 anos."""
+    if (ini, moedas) in _PARIDADE:
+        return _PARIDADE[(ini, moedas)]
+    out = _PARIDADE[(ini, moedas)] = {m: {} for m in moedas}
+    a = datetime.date.fromisoformat(ini)
+    hoje = datetime.date.today()
+    while a <= hoje:
+        b = min(hoje, datetime.date(a.year + 2, a.month, a.day) - datetime.timedelta(days=1))
+        corpo = ("startDate=%s&endDate=%s&queryYN=true" % (a, b)).encode()
+        for i in range(5):
+            try:
+                req = urllib.request.Request(SAFE_RMB, data=corpo, headers=UA)
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    t = r.read().decode("utf-8", "replace")
+                break
+            except Exception as e:                                    # noqa: BLE001
+                ultimo = e
+                time.sleep(10 * (i + 1))
+        else:
+            raise RuntimeError("SAFE paridade: %s" % ultimo)
+        t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
+        linhas = [celulas(x) for x in re.split(r"<tr[\s>]", t)]          # tabelas aninhadas: corta em cada <tr>
+        cab = next((c for c in linhas if c and c[0] == "日期" and all(m in c for m in moedas)), None)
+        conferir(cab, "SAFE paridade: sem cabeçalho com %s em %s a %s" % ("/".join(moedas), a, b))
+        col = {m: cab.index(m) for m in moedas}
+        n = 0
+        for c in linhas:
+            if c and re.fullmatch(r"\d{4}-\d{2}-\d{2}", c[0]):
+                for m in moedas:
+                    v = num(c[col[m]])
+                    if v is not None:
+                        out[m][c[0]] = v / 100
+                n += 1
+        conferir(n > 100 or b == hoje, "SAFE paridade: só %d dias em %s a %s" % (n, a, b))
+        a = b + datetime.timedelta(days=1)
+        time.sleep(2)
+    return out
+
+
+def cfets_cesta(ini):
+    """Índice da cesta do CFETS (chinamoney), 2014 = 100: {"aaaa-mm-dd": x}, consultas de um ano."""
+    out = {}
+    a = datetime.date.fromisoformat(ini)
+    hoje = datetime.date.today()
+    while a <= hoje:
+        b = min(hoje, datetime.date(a.year + 1, a.month, a.day) - datetime.timedelta(days=1))
+        for i in range(6):
+            try:
+                req = urllib.request.Request(CFETS_INDICE % (a, b),
+                                             headers=dict(UA, Referer="https://www.chinamoney.com.cn/chinese/bkrmbidx/"))
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    d = json.loads(r.read())
+                break
+            except Exception as e:                                    # noqa: BLE001 (403 em rajada: esperar)
+                ultimo = e
+                time.sleep(30 * (i + 1))
+        else:
+            raise RuntimeError("CFETS: %s" % ultimo)
+        conferir(d["data"]["startDate"] == str(a), "CFETS: a consulta ignorou as datas (%s)" % d["data"])
+        for x in d["records"]:
+            out[x["showDate"]] = float(x["cfetsIndexRate"])
+        a = b + datetime.timedelta(days=1)
+        time.sleep(5)
+    return out
+
+
+def semanal(d):
+    """Último valor de cada semana (segunda a domingo), na data da sexta: {"aaaa-mm-dd": x}."""
+    out = {}
+    for k in sorted(d):
+        dt = datetime.date.fromisoformat(k)
+        out[str(dt + datetime.timedelta(days=4 - dt.weekday()))] = d[k]
+    return out
+
+
+def grafico_yuan_moedas():
+    ini = "2020-12-21"
+    us = {k: v for k, v in cf.fred("DEXCHUS", mensal=False).items() if k >= ini}     # yuans por dólar
+    eu = cf.fred("DEXUSEU", mensal=False)                                           # dólares por euro
+    cesta = cfets_cesta(ini)
+    par = safe_paridade(PARIDADE_INI)
+    # yuans por euro = yuans por dólar x dólares por euro; conferido contra a paridade central do euro (SAFE)
+    eur = {k: us[k] * eu[k] for k in us if k in eu}
+    # (a paridade sai às 9h15 de Pequim e o H.10 ao meio-dia de Nova York: em dias agitados, como 10/04/2025, a
+    # diferença passa de 3%; a mediana fica perto de 0,4%)
+    difs = sorted(abs(eur[k] / par["欧元"][k] - 1) for k in eur if k in par["欧元"])
+    dif, med = difs[-1], difs[len(difs) // 2]
+    conferir(len(difs) > 500 and med < 0.01 and dif < 0.04,
+             "yuan x euro: FRED e paridade do SAFE diferem %.1f%% (mediana %.2f%%)" % (100 * dif, 100 * med))
+    dif_us = max(abs(us[k] / par["美元"][k] - 1) for k in us if k in par["美元"])
+    conferir(dif_us < 0.03, "yuan x dólar: FRED e paridade do SAFE diferem %.1f%%" % (100 * dif_us))
+    # valor do yuan (dólares ou euros por yuan, e a cesta), semanal, contra a média de 2022
+    vals = {"Dólar": semanal({k: 1 / v for k, v in us.items()}),
+            "Euro": semanal({k: 1 / v for k, v in eur.items()}),
+            "Cesta do CFETS": semanal(cesta)}
+    fim = min(max(v) for v in vals.values())
+    out = {}
+    for n, s in vals.items():
+        base = [v for k, v in s.items() if k[:4] == "2022"]
+        conferir(len(base) >= 50, "%s: só %d semanas em 2022" % (n, len(base)))
+        m = sum(base) / len(base)
+        out[n] = {k: 100 * (v / m - 1) for k, v in s.items() if k <= fim}
+    for n, s in out.items():
+        print("  yuan x %s (semanal, vs. média de 2022): %s: %+.1f%%; mín. %+.1f%%, máx. %+.1f%%"
+              % (n, fim, s[fim], min(s.values()), max(s.values())))
+    print("  conferência: FRED x paridade do SAFE, desvio máximo dólar %.2f%%, euro %.2f%% (mediana %.2f%%)"
+          % (100 * dif_us, 100 * dif, 100 * med))
+    rot = "%s/%s/%s" % (fim[8:], fim[5:7], fim[2:4])
+    return dict(id="china-yuan-moedas", titulo="Yuan contra o dólar, o euro e a cesta do CFETS",
+                subtitulo="Variação semanal em relação à média de 2022; alta = yuan mais forte; %s: dólar %s, euro %s, cesta %s"
+                          % (rot, pct(out["Dólar"][fim]), pct(out["Euro"][fim]), pct(out["Cesta do CFETS"][fim])),
+                unidade="pct1", diario=True, buracoMax=15,
+                fonte="Federal Reserve (H.10, via FRED), CFETS (índice da cesta), Brad Setser (CFR) e FtM",
+                nota="Dólar e euro: yuans por dólar (DEXCHUS) e dólares por euro (DEXUSEU), último dado de cada semana; "
+                     "índice do CFETS publicado às sextas.",
+                series=[linha("Dólar", AZUL, out["Dólar"], 1, largura=3),
+                        linha("Euro", VERMELHO, out["Euro"], 1, largura=3),
+                        linha("Cesta do CFETS", BRANCO, out["Cesta do CFETS"], 1, largura=3, traco="pontilhado")])
+
+
+def safe_liquidacao():
+    """Liquidação e venda de câmbio pelos bancos (SAFE), US$ bi por mês: saldo à vista (próprio + clientes)
+    e saldo dos contratos a termo em aberto."""
+    t = baixar(SAFE_CAMBIO_BANCOS).decode("utf-8", "replace")
+    links = [l for l, r in re.findall(r'<a[^>]+href="(/en/file/[^"]+\.xlsx)"[^>]*>(.*?)</a>', t, re.S)
+             if "Time-series" in re.sub(r"<[^>]+>", "", r)]
+    conferir(len(links) == 1, "SAFE: planilha Time-series de liquidação de câmbio não encontrada")
+    b = baixar(SAFE + links[0])
+
+    def ler(aba, unid):
+        d = xlsx(b, aba)
+        u = " ".join(str(v.get("A", "")) for r, v in d.items() if r <= 4)
+        conferir(unid in u, "SAFE liquidação: unidade inesperada em %s (%r)" % (aba, u))
+        cab = next(r for r in sorted(d) if str(d[r].get("A", "")).strip() == "Item")
+        cols = {}
+        for c, v in d[cab].items():
+            if c in ("A", "B"):
+                continue
+            v = str(v).strip()
+            if re.fullmatch(r"\d{4}", v):
+                cols[c] = v
+            else:
+                conferir(re.fullmatch(r"\d{5}", v), "SAFE liquidação: cabeçalho ilegível %r" % v)
+                dt = datetime.date(1899, 12, 30) + datetime.timedelta(days=int(v))
+                cols[c] = "%d-%02d" % (dt.year, dt.month)
+        # chave (seção em romano, rótulo): "(I) by banks for themselves" se repete em I, II e III; em IV a VII o
+        # rótulo fica na coluna B ("Foreign exchange settlement", "Balance")
+        linhas, sec = {}, ""
+        for r in sorted(d):
+            if r <= cab:
+                continue
+            a, bb = str(d[r].get("A", "")).strip(), str(d[r].get("B", "")).strip()
+            mr = re.match(r"([IVX]+)\.\s", a)
+            if mr:
+                sec = mr.group(1)
+            chave = (sec, bb or a)
+            if chave not in linhas:
+                linhas[chave] = {k: num(d[r].get(c)) / 10 for c, k in cols.items() if num(d[r].get(c)) is not None}
+        return linhas
+
+    m = ler("in USD (Monthly)", "USD 100 million")
+    an = ler("in USD (Annual)", "USD 100 million")
+
+    def pega(L, sec, rot):
+        conferir((sec, rot) in L, "SAFE liquidação: linha %s / %s não encontrada" % (sec, rot))
+        return L[(sec, rot)]
+
+    liq, ven, sal = pega(m, "I", "I. Foreign exchange settlement"), pega(m, "II", "II. Foreign exchange sales"), \
+        pega(m, "III", "III. Balance")
+    proprio, clientes = pega(m, "III", "(I) by banks for themselves"), pega(m, "III", "(II) by banks for customers")
+    t_liq, t_ven, t_sal = pega(m, "VII", "Foreign exchange settlement"), pega(m, "VII", "Foreign exchange sales"), \
+        pega(m, "VII", "Balance")
+    for k in sal:
+        conferir(abs(liq[k] - ven[k] - sal[k]) < 0.05, "SAFE: liquidação - venda != saldo em %s" % k)
+        conferir(abs(proprio[k] + clientes[k] - sal[k]) < 0.05, "SAFE: próprio + clientes != saldo em %s" % k)
+    for k in t_sal:
+        conferir(abs(t_liq[k] - t_ven[k] - t_sal[k]) < 0.05, "SAFE: termo em aberto não fecha em %s" % k)
+    sal_an = pega(an, "III", "III. Balance")
+    anos = [a for a in sal_an if all("%s-%02d" % (a, i) in sal for i in range(1, 13))]
+    dif = max(abs(sum(sal["%s-%02d" % (a, i)] for i in range(1, 13)) - sal_an[a]) for a in anos)
+    conferir(anos and dif < 0.5, "SAFE: soma dos meses x ano difere US$ %.2f bi" % dif)
+    print("  SAFE liquidação: %s a %s; conferências ok (soma dos meses x ano: até US$ %.2f bi em %d anos)"
+          % (min(sal), max(sal), dif, len(anos)))
+    return sal, t_sal
+
+
+def grafico_intervencao_china():
+    ini = "2015-10-01"
+    sal, termo = safe_liquidacao()
+    # proxy de intervenção (Weilandt/Setser): saldo de câmbio dos bancos à vista mais a variação do saldo a termo em aberto
+    ks = sorted(k for k in sal if k in termo)
+    prox = {k: sal[k] + termo[k] - termo[a] for a, k in zip(ks, ks[1:]) if k >= ini[:7]}
+    mercado = {k: v for k, v in cf.fred("DEXCHUS", mensal=False).items() if k >= ini}
+    par = {k: v for k, v in safe_paridade(PARIDADE_INI)["美元"].items() if k >= ini}
+    dif = max(abs(mercado[k] / par[k] - 1) for k in mercado if k in par)
+    conferir(dif < 0.03, "yuan x dólar: FRED e paridade do SAFE diferem %.1f%%" % (100 * dif))
+    # degrau mensal: o valor do mês do primeiro ao último dia, no eixo diário
+    degrau = {}
+    for k, v in prox.items():
+        a, m_ = int(k[:4]), int(k[5:7])
+        ult = (datetime.date(a + m_ // 12, m_ % 12 + 1, 1) - datetime.timedelta(days=1)).day
+        degrau["%s-01" % k] = v
+        degrau["%s-%02d" % (k, ult)] = v
+    u, um, up = max(prox), max(mercado), max(par)
+    print("  proxy de intervenção: %s: US$ %.1f bi (saldo à vista %.1f, variação a termo %+.1f); máx. %.1f em %s"
+          % (u, prox[u], sal[u], prox[u] - sal[u], max(prox.values()), max(prox, key=prox.get)))
+    print("  yuans por dólar: mercado %s %.4f; paridade %s %.4f; desvio máximo %.2f%%" % (um, mercado[um], up, par[up], 100 * dif))
+    return dict(id="china-intervencao", titulo="Proxy de intervenção cambial da China e yuans por dólar",
+                subtitulo="Proxy: saldo de câmbio dos bancos ajustado pelos contratos a termo, em US$ bilhões por mês "
+                          "(eixo da direita); eixo do yuan invertido; %s: %s" % (cf.rot_mes(u), usd(prox[u], 1)),
+                unidade="cny", unidade2="usd-bi", diario=True, buracoMax=12,
+                eixo=dict(zero=False, inverter=True),
+                fonte="SAFE (liquidação e venda de câmbio pelos bancos; paridade central), Federal Reserve (H.10, via FRED), "
+                      "Brad Setser e Michael Weilandt (CFR) e FtM",
+                nota="Proxy: saldo da liquidação menos a venda de câmbio dos bancos (por conta própria e de clientes) "
+                     "mais a variação do saldo dos contratos a termo em aberto. Câmbio de mercado: DEXCHUS.",
+                series=[linha("Câmbio de mercado", BRANCO, mercado, 4, largura=3),
+                        linha("Paridade central", AZUL, par, 4, largura=2, rotulo=False),
+                        linha("Proxy de intervenção (dir.)", VERMELHO, degrau, 1, largura=3, dir=True, unidade="usd-bi",
+                              buracoMax=35)])
+
+
 # Importação de bens dos EUA (Census, base alfandegária, US$ milhões, via FRED): China, México e 7 países do
 # Sudeste Asiático (Vietnã, Tailândia, Malásia, Indonésia, Filipinas, Singapura e Camboja)
 EUA_SUDESTE = ("IMP5520", "IMP5490", "IMP5570", "IMP5600", "IMP5650", "IMP5590", "IMP5550")
@@ -2372,6 +2612,8 @@ def main():
     g_fx = grafico_cambio_china(saldo_cn)
     g_ppc = grafico_ppc_china()
     g_reer = grafico_cambio_real_china()
+    g_ymo = grafico_yuan_moedas()
+    g_int = grafico_intervencao_china()
     g_eua = grafico_importacoes_eua()
     g_ide = graficos_ide()
     g_abs = graficos_absorcao()
@@ -2383,7 +2625,7 @@ def main():
     g_pibcn = grafico_pib_china()
     todos = (g_uk + g_bp + [g_car, g_ukimp[0], g_ukimp[1], g_hs87, g_ukimp[2]] + g_va
              + [g_ue[0], g_uecar, g_cuci7, g_ue[1], g_ue[2], g_ue[3]]
-             + [g_pibcn, g_com, g_tot, g_cn, g_sup] + g_parc + g_bpcn + [g_veic, g_eua, g_ppc, g_fx, g_reer] + g_ide + g_abs + [g_expm] + g_bce)
+             + [g_pibcn, g_com, g_tot, g_cn, g_sup] + g_parc + g_bpcn + [g_veic, g_eua, g_ppc, g_fx, g_reer, g_ymo, g_int] + g_ide + g_abs + [g_expm] + g_bce)
     ids = [g["id"] for g in todos]
     conferir(len(ids) == len(set(ids)), "ids repetidos: %s" % sorted(k for k in ids if ids.count(k) > 1))
     por_id = {g["id"]: g for g in todos}
@@ -2405,7 +2647,8 @@ def main():
                           "china-veiculos", "eua-importacoes-china"]),
             ("Balanço de pagamentos", ["china-bp", "china-bp-saldo", "china-cc-componentes", "china-conta-financeira",
                                        "china-outros-investimentos", "china-pii"]),
-            ("Câmbio", ["china-ppc-relativa", "china-cambio-setser", "china-cambio-real"]),
+            ("Câmbio", ["china-ppc-relativa", "china-cambio-setser", "china-cambio-real", "china-yuan-moedas",
+                        "china-intervencao"]),
             ("Investimento direto no exterior", ["china-ied-destinos", "china-ied-paises", "china-ied-setores"])]),
     ]
     secoes = []
@@ -2424,8 +2667,8 @@ def main():
                 g.setdefault("eixo", {})["folga"] = True   # um passo a mais quando a série encosta no limite
     print("%d gráficos: %s" % (len(ids), ", ".join(ids)))
     doc = dict(assunto="China Shock 2.0", grupo="Análises Variadas",
-               fonte="ONS, HMRC, SMMT, Sefton e Weale (ESCoE), NBS, Alfândega da China (GACC), SAFE, MOFCOM, Eurostat, OCDE, "
-                     "FMI, BIS, Census Bureau, BLS e Federal Reserve via FRED, Banco Mundial, OMC, BCE e FtM",
+               fonte="ONS, HMRC, SMMT, Sefton e Weale (ESCoE), NBS, Alfândega da China (GACC), SAFE, CFETS, MOFCOM, Eurostat, OCDE, "
+                     "FMI, BIS, Census Bureau, BLS e Federal Reserve via FRED, Banco Mundial, OMC, BCE, CFR e FtM",
                referencia=max(k for k, _ in g_com["series"][0]["dados"]), atualizado=datetime.date.today().isoformat(),
                formato="artigo", secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
