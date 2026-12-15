@@ -2256,8 +2256,9 @@ def graficos_ue():
     print("UE x China (Eurostat), 12 meses até %s: exportação € %.0f bi, importação € %.0f bi, saldo € %.0f bi "
           "(€ %.2f bi por dia)" % (u, s["EXP"][u], s["IMP"][u], s["BAL_RT"][u], s["BAL_RT"][u] / 365))
     g_com = dict(id="ue-china-comercio", titulo="Comércio da União Europeia com a China",
-                 subtitulo="Acumulado em 12 meses, em € bilhões, desde %s; China sem Hong Kong; %s: saldo de € %s bi"
-                           % (cf.rot_mes(min(s["BAL_RT"])), cf.rot_mes(u), cf.br(s["BAL_RT"][u], 0)),
+                 subtitulo="Acumulado em 12 meses, em € bilhões, desde %s; China sem Hong Kong; %s: saldo de %s€ %s bi"
+                           % (cf.rot_mes(min(s["BAL_RT"])), cf.rot_mes(u), "-" if s["BAL_RT"][u] < 0 else "",
+                              cf.br(abs(s["BAL_RT"][u]), 0)),
                  unidade="eur-bi", fonte="Eurostat (comércio internacional por CUCI) e FtM",
                  series=[linha("Exportação para a China", AZUL, s["EXP"], 1, largura=3),
                          linha("Importação da China", VERMELHO, s["IMP"], 1, largura=3),
