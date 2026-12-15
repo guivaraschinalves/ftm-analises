@@ -4646,9 +4646,13 @@
         (v.series || g.series || []).forEach(function (x) { if (nomesSer.indexOf(x.nome) < 0) nomesSer.push(x.nome); });
       });
       var grupoSer = html("div", { "class": "periodos", role: "group", "aria-label": "Contas de " + g.titulo });
+      // série com "oculta": true começa desligada (o leitor liga no botão)
       cartao.ocultas = {};
+      (g.variantes || [g]).forEach(function (v) {
+        (v.series || g.series || []).forEach(function (x) { if (x.oculta) cartao.ocultas[x.nome] = true; });
+      });
       nomesSer.forEach(function (n) {
-        var b = html("button", { type: "button", texto: n, "aria-pressed": "true" });
+        var b = html("button", { type: "button", texto: n, "aria-pressed": String(!cartao.ocultas[n]) });
         b.addEventListener("click", function () {
           cartao.anteriores = (graficoDe(cartao).series || []).map(function (x) { return x.nome; });
           cartao.ocultas[n] = !cartao.ocultas[n];

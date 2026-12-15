@@ -2220,6 +2220,12 @@ COMEXT_EUR = ("https://ec.europa.eu/eurostat/api/comext/dissemination/statistics
               "&sinceTimePeriod=2015-01")
 
 
+# emprego industrial: os 6 maiores empregadores da UE com série dessazonalizada; cor fixa por país;
+# os 3 últimos começam desligados (botão no cartão)
+PAISES_EMP = (("DE", "Alemanha", AZUL, True), ("IT", "Itália", VERDE, True), ("ES", "Espanha", VERMELHO, False),
+              ("RO", "Romênia", "#1F497D", False), ("HU", "Hungria", "#8EB4E3", False), ("NL", "Países Baixos", "#632523", False))
+
+
 def graficos_ue():
     # comércio total da UE com a China (sem Hong Kong), € milhões
     ids, d = jstat(baixar(ESTAT + "ext_st_eu27_2020sitc?format=JSON&lang=en&geo=EU27_2020&sitc06=TOTAL&indic_et=TRD_VAL"
@@ -2282,17 +2288,19 @@ def graficos_ue():
     time.sleep(2)
 
     # emprego na indústria de transformação (contas nacionais, com ajuste sazonal), 2019 = 100
-    ids, d = jstat(baixar(ESTAT + "namq_10_a10_e?format=JSON&lang=en&geo=EU27_2020&geo=DE&geo=IT&geo=FR&na_item=EMP_DC"
+    ids, d = jstat(baixar(ESTAT + "namq_10_a10_e?format=JSON&lang=en&geo=EU27_2020" + "".join("&geo=" + p for p, _, _, _ in PAISES_EMP)
+                          + "&na_item=EMP_DC"
                           "&unit=THS_PER&nace_r2=C&nace_r2=TOTAL&s_adj=SCA", json_=True))
     ig, it, ia = ids.index("geo"), ids.index("time"), ids.index("nace_r2")
     e, tot = {}, {}
     for k, v in d.items():
         (e if k[ia] == "C" else tot).setdefault(k[ig], {})[trim(k[it])] = v
     ind = {}
-    # a França não publica esse corte com ajuste sazonal e de calendário no Eurostat: entra quem tem
+    # França, Polônia e Tchéquia não publicam esse corte com ajuste sazonal e de calendário no Eurostat
     print("  emprego industrial (Eurostat): países com dados %s" % sorted(e))
-    conferir("EU27_2020" in e and "DE" in e, "Eurostat: sem emprego industrial da UE ou da Alemanha")
-    for g in [x for x in ("EU27_2020", "DE", "FR", "IT") if x in e]:
+    conferir(all(x in e for x in ["EU27_2020"] + [p for p, _, _, _ in PAISES_EMP]),
+             "Eurostat: falta emprego industrial de %s" % [p for p, _, _, _ in PAISES_EMP if p not in e])
+    for g in ["EU27_2020"] + [p for p, _, _, _ in PAISES_EMP]:
         base = [e[g]["2019-%02d" % m] for m in (3, 6, 9, 12)]
         ind[g] = {q: 100 * x / (sum(base) / 4) for q, x in e[g].items() if q >= "2000-03"}
     # fatia da indústria no emprego total do mesmo país, mesmo trimestre e mesmo ajuste
@@ -2302,19 +2310,20 @@ def graficos_ue():
         fat[g] = {q: 100 * x / tot[g][q] for q, x in e[g].items() if q >= "2000-03" and tot[g].get(q)}
         mil[g] = {q: x for q, x in e[g].items() if q >= "2000-03"}
         conferir(all(0 < x < 50 for x in fat[g].values()), "Eurostat: fatia da indústria fora de 0 a 50%% em %s" % g)
-    # a UE soma os países: a indústria da UE tem de ser maior que a da Alemanha e a da Itália juntas
-    conferir(all(mil["EU27_2020"][q] > sum(mil[g].get(q, 0) for g in ("DE", "IT") if g in mil) for q in mil["EU27_2020"]),
-             "Eurostat: emprego industrial da UE menor que Alemanha + Itália")
     u = max(ind["EU27_2020"])
     print("  emprego industrial (Eurostat) %s, 2019 = 100: UE %.0f mil (%.1f%% do total); %s"
           % (u, e["EU27_2020"][u], fat["EU27_2020"][u],
              ", ".join("%s %.1f, %.0f mil, %.1f%%" % (g, ind[g][u], mil[g][u], fat[g][u]) for g in ind if u in ind[g])))
-    PAISES_EMP = (("DE", "Alemanha", AZUL), ("FR", "França", VERMELHO), ("IT", "Itália", VERDE))
+    # a UE soma os países: a indústria da UE tem de ser maior que a soma dos países do gráfico
+    conferir(all(mil["EU27_2020"][q] > sum(mil[g].get(q, 0) for g, _, _, _ in PAISES_EMP) for q in mil["EU27_2020"]),
+             "Eurostat: emprego industrial da UE menor que a soma dos países")
 
     def series_emp(dd, casas):
         return ([linha("União Europeia", BRANCO, dd["EU27_2020"], casas)]
-                + [linha(n, c, dd[g], casas, largura=3) for g, n, c in PAISES_EMP if g in dd])
-    g_emp = dict(id="ue-emprego-industria", titulo="Emprego na indústria de transformação: União Europeia, Alemanha e Itália",
+                + [linha(n, c, dd[g], casas, largura=3, **({} if vis else {"oculta": True})) for g, n, c, vis in PAISES_EMP])
+    g_emp = dict(id="ue-emprego-industria", titulo="Emprego na indústria de transformação na União Europeia e em países do bloco",
+                 escolherSeries=True,
+                 nota="Só entram países com a série com ajuste sazonal e de calendário no Eurostat; França, Polônia e Tchéquia não têm.",
                  subtitulo="Trimestral, com ajuste sazonal, desde 2000; %s: UE com %s milhões de pessoas, %s do emprego total"
                            % (rot_tri(u), cf.br(mil["EU27_2020"][u] / 1000, 1), pct(fat["EU27_2020"][u])),
                  buracoMax=3, fonte="Eurostat (contas nacionais, emprego por atividade) e FtM",
