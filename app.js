@@ -450,7 +450,7 @@
            valor: function (v) { return nf(1).format(v) + " p.p."; } },
     votos: { eixo: function (v, passo) { return nf(0).format(Math.abs(v)); },
              valor: function (v) { var n = Math.abs(v); return nf(0).format(n) + (n === 1 ? " voto" : " votos"); } },
-    "usd-tri": { eixo: function (v, passo) { return "US$ " + nf(casasDoPasso(passo)).format(v); },
+    "usd-tri": { eixo: function (v, passo) { return v === 0 ? "0" : "US$ " + nf(casasDoPasso(passo)).format(v) + " tri"; },
                  valor: function (v) { return "US$ " + nf(2).format(v) + " tri"; } },
     "usd-bbl": { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
                  valor: function (v) { return "US$ " + nf(2).format(v) + "/barril"; } },
@@ -606,6 +606,14 @@
     var passo = eixo.passo || passoBonito(alto - baixo, 8);
     var min = eixo.min !== undefined ? eixo.min : Math.floor(baixo / passo + 1e-9) * passo;
     var max = eixo.max !== undefined ? eixo.max : Math.ceil(alto / passo - 1e-9) * passo;
+    // "folga": a série que encosta no limite (a menos de 1/5 de passo) ganha
+    // mais um passo, para a linha e o rótulo não ficarem colados na borda
+    if (eixo.folga) {
+      if (eixo.max === undefined && alto > 0 && max - alto < passo * 0.2) max += passo;
+      // embaixo: série negativa, ou eixo que não parte do zero (índice em torno de 90);
+      // um piso positivo nunca desce abaixo de zero por causa da folga
+      if (eixo.min === undefined && (baixo < 0 || min - passo >= 0) && baixo - min < passo * 0.2) min -= passo;
+    }
     var ticks = [];
     for (var k = 0; min + k * passo <= max + passo / 2; k++) ticks.push(+(min + k * passo).toFixed(6));
     return { min: min, max: max, passo: passo, ticks: ticks };
