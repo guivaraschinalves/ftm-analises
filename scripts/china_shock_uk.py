@@ -102,6 +102,7 @@ import datetime
 import html
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -1960,11 +1961,27 @@ def grafico_cambio_real_china():
     r = cf.fred("RBCNBIS")
     u = max(r)
     pico = max(r, key=r.get)
-    print("Câmbio real efetivo do yuan (BIS): %s a %s; %s: %.1f; pico %.1f em %s" % (min(r), u, u, r[u], r[pico], pico))
+    # tendência log-linear por mínimos quadrados na amostra inteira: ln(índice) = a + b x meses
+    ks = sorted(r)
+    xs = list(range(len(ks)))
+    ys = [math.log(r[k]) for k in ks]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+    a = my - b * mx
+    tend = {k: math.exp(a + b * x) for k, x in zip(ks, xs)}
+    anual = 100 * (math.exp(12 * b) - 1)
+    desvio = 100 * (r[u] / tend[u] - 1)
+    conferir(abs(sum(y - (a + b * x) for x, y in zip(xs, ys))) < 1e-6, "câmbio real: resíduos da tendência não somam zero")
+    print("Câmbio real efetivo do yuan (BIS): %s a %s; %s: %.1f; pico %.1f em %s; tendência %+.2f%% ao ano, "
+          "último ponto %+.1f%% da tendência" % (min(r), u, u, r[u], r[pico], pico, anual, desvio))
     return dict(id="china-cambio-real", titulo="Câmbio real efetivo do yuan",
-                subtitulo="Índice amplo do BIS, 2020 = 100, média mensal; alta = yuan mais forte; %s: %s (pico de %s em %s)"
-                          % (cf.rot_mes(u), cf.br(r[u], 1), cf.br(r[pico], 1), cf.rot_mes(pico)),
-                unidade="ind", fonte="BIS via FRED (RBCNBIS)", series=[linha("Câmbio real efetivo", BRANCO, r, 1)])
+                subtitulo="Índice amplo do BIS, 2020 = 100, média mensal; alta = yuan mais forte; %s: %s, %s%% %s da tendência"
+                          % (cf.rot_mes(u), cf.br(r[u], 1), cf.br(abs(desvio), 1), "acima" if desvio >= 0 else "abaixo"),
+                unidade="ind", eixo=dict(zero=False), fonte="BIS via FRED (RBCNBIS) e FtM",
+                nota="Tendência: reta de mínimos quadrados do logaritmo do índice contra o tempo, de %s a %s (%s%% ao ano)."
+                     % (cf.rot_mes(ks[0]), cf.rot_mes(u), cf.br(anual, 1)),
+                series=[linha("Câmbio real efetivo", BRANCO, r, 1),
+                        linha("Tendência", AZUL, tend, 1, largura=4, traco="pontilhado")])
 
 
 # Importação de bens dos EUA (Census, base alfandegária, US$ milhões, via FRED): China, México e 7 países do
