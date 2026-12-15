@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-China Shock 2.0. Gera dados/china-shock-uk.json (rascunho: está nas FONTES do
-app.js, mas não no PUBLICAR do lps-ftm). Só biblioteca padrão. Rodado à mão.
+China Shock 2.0. Gera dados/china-shock-uk.json (no grupo Análise de Cenário; está nas FONTES do
+app.js e no PUBLICAR do lps-ftm). Só biblioteca padrão. Rodado à mão.
 Pedido dele em 14/12/2026: três seções (Reino Unido, União Europeia e China),
 só com gráficos, sem texto.
 
@@ -2666,7 +2666,7 @@ def main():
             if g.get("tipo") != "figura":
                 g.setdefault("eixo", {})["folga"] = True   # um passo a mais quando a série encosta no limite
     print("%d gráficos: %s" % (len(ids), ", ".join(ids)))
-    doc = dict(assunto="China Shock 2.0", grupo="Análises Variadas",
+    doc = dict(assunto="China Shock 2.0", grupo="Análise de Cenário",
                fonte="ONS, HMRC, SMMT, Sefton e Weale (ESCoE), NBS, Alfândega da China (GACC), SAFE, CFETS, MOFCOM, Eurostat, OCDE, "
                      "FMI, BIS, Census Bureau, BLS e Federal Reserve via FRED, Banco Mundial, OMC, BCE, CFR e FtM",
                referencia=max(k for k, _ in g_com["series"][0]["dados"]), atualizado=datetime.date.today().isoformat(),
