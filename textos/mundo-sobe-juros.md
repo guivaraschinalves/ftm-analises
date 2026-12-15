@@ -48,7 +48,7 @@ fonte: econvitals | econvitals.org, investimento em IA feito nos EUA e importado
 
 E por que o Fed subiu de novo e o mercado já precifica mais? Vamos aos dados da economia americana:
 
-- **Atividade e o "vazamento" do investimento:** O PIB americano cresceu acima de 4% anualizados no terceiro trimestre (4,3% na segunda estimativa), puxado pelo consumo e pelo investimento empresarial em tecnologia. Só que tem um detalhe fascinante aqui na Formação Bruta de Capital Fixo: boa parte desse boom de investimento em inteligência artificial está "vazando" para fora dos Estados Unidos via importações de chips e equipamentos. Pelos cálculos do [econvitals](fonte:econvitals), de 1,4 ponto percentual do PIB de investimento adicional com a IA entre 2023 e 2026, 1,1 ponto foi importado e apenas 0,3 ficou produzido nos EUA, tanto que as exportações líquidas tiraram 3,2 pontos do PIB no 3º trimestre.
+- **Atividade e o "vazamento" do investimento:** O PIB americano cresceu acima de 4% anualizados no terceiro trimestre (4,3% na segunda estimativa), e a atividade está forte de qualquer forma, principalmente quando olhamos pelo indicador preferido do Fed: o *real private final sales* (as vendas finais reais a compradores privados domésticos, que juntam consumo das famílias e investimento fixo privado, sem estoques, governo nem comércio exterior), que acelerou para 5,8% anualizados no 3º trimestre (depois de 4,6% no 2º). Mas tem um detalhe fascinante aqui na Formação Bruta de Capital Fixo: boa parte desse boom de investimento em inteligência artificial está "vazando" para fora dos Estados Unidos via importações de chips e equipamentos. Pelos cálculos do [econvitals](fonte:econvitals), de 1,4 ponto percentual do PIB de investimento adicional com a IA entre 2023 e 2026, 1,1 ponto foi importado e apenas 0,3 ficou produzido nos EUA, tanto que as exportações líquidas tiraram 3,2 pontos do PIB no 3º trimestre.
 
 ##
 
@@ -200,7 +200,7 @@ A primeira constatação é que esse ciclo sincronizado de alta de juros é um f
 
 Ontem mesmo, no mesmo dia da decisão do Fed, o [Copom](fonte:copom) encerrou sua última reunião do ano e manteve a taxa Selic em 13,75% ao ano por unanimidade, pela segunda reunião seguida. Depois de cortar 1,25 ponto percentual mais cedo no ano, saindo lá dos 15%, o Banco Central brasileiro teve que puxar o freio de mão e parar em 13,75%.
 
-Por que o Copom parou num patamar ainda tão punitivo para a economia real, com o PIB do terceiro trimestre já retraindo 0,4%, empresas pedindo recuperação judicial e famílias endividadas? Porque a inflação não cedeu o suficiente: o IPCA-15 de novembro ainda roda em 4,64% em 12 meses, acima do teto da meta de 4,5%, e as expectativas futuras seguem desancoradas.
+Por que o Copom parou num patamar ainda tão punitivo para a economia real, com o PIB do terceiro trimestre já retraindo 0,4%, empresas pedindo recuperação judicial e famílias endividadas? Porque a inflação não cedeu o suficiente: o IPCA de novembro ainda roda em 4,82% em 12 meses, acima do teto da meta de 4,5%, e as expectativas futuras seguem desancoradas.
 
 ##
 

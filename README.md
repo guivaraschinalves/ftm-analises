@@ -18,6 +18,7 @@ análise nova **não** entra lá sozinha.
 
 | Grupo | Análise | Dados (`dados/`) | Script (`scripts/`) | Texto (`textos/`) | Assinantes |
 |---|---|---|---|---|---|
+| Análise de Cenário | 10/12/26: O mundo sobe juros | `mundo-sobe-juros.json` | `mundo_sobe_juros.py` | `mundo-sobe-juros.md` | sim |
 | Análise de Cenário | 09/12/26: Decisão do FOMC | `cenario-2026-12-09-fomc.json` | `cenario_fomc_dezembro.py` | (sem texto) | não |
 | Análise de Cenário | Relatório Wealth/FtM de Dezembro | `relatorio-wealth-2026-12.json` | `wealth_dezembro.py` (+ `wealth_dezembro_brasil.py`) | `relatorio-wealth-2026-12.md` e `comentarios/` | sim |
 | Análise de Cenário | Cenário BR e EUA 16/11/26 | `leituras-de-ciclo.json` | `leituras_ciclo.py` (sai junto com `missao_miami.py`) | (o da Missão) | sim |

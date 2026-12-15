@@ -45,7 +45,7 @@ AS FONTES E AS CONTAS
     setor). Conferência: a emissão de 2026 sobre a de 2023 fica perto das
     "quase oito vezes" do texto do relatório.
   - Brasil: SGS do Banco Central (Selic 432, PTAX 1, dívida bruta 13762 e
-    4537), SIDRA do IBGE (IPCA-15, tabela 7062, com o acumulado em 12 meses
+    4537), SIDRA do IBGE (IPCA, tabela 7060, com o acumulado em 12 meses
     refeito da variação mensal) e o chart book do FtM (composição da DPF).
 """
 import csv
@@ -814,10 +814,10 @@ def sidra(url):
     return json.loads(cf.baixar(url))[1:]
 
 
-def grafico_ipca15():
-    base = "https://apisidra.ibge.gov.br/values/t/7062/n1/all/v/%s/p/all/c315/7169"
-    m12 = {l["D3C"][:4] + "-" + l["D3C"][4:]: float(l["V"]) for l in sidra(base % "1120") if l["V"] not in ("...", "-")}
-    mes = {l["D3C"][:4] + "-" + l["D3C"][4:]: float(l["V"]) for l in sidra(base % "355") if l["V"] not in ("...", "-")}
+def grafico_ipca():
+    base = "https://apisidra.ibge.gov.br/values/t/7060/n1/all/v/%s/p/all/c315/7169"
+    m12 = {l["D3C"][:4] + "-" + l["D3C"][4:]: float(l["V"]) for l in sidra(base % "2265") if l["V"] not in ("...", "-")}
+    mes = {l["D3C"][:4] + "-" + l["D3C"][4:]: float(l["V"]) for l in sidra(base % "63") if l["V"] not in ("...", "-")}
     refeito = {}
     for k in mes:
         ks = [cf.mes_mais(k, -i) for i in range(12)]
@@ -829,17 +829,17 @@ def grafico_ipca15():
     comuns = [k for k in refeito if k in m12]
     pior = max(abs(refeito[k] - m12[k]) for k in comuns)
     if pior > 0.02:
-        raise RuntimeError("IPCA-15 em 12 meses refeito difere do publicado em %.3f p.p." % pior)
+        raise RuntimeError("IPCA em 12 meses refeito difere do publicado em %.3f p.p." % pior)
     s = desde(m12, INI_META)
     k, v = ultimo(s)
-    print("  IPCA-15 %s: %.2f%% em 12 meses (refeito confere, maior diferença %.3f)" % (k, v, pior))
-    return dict(id="br-ipca15-12m", titulo="IPCA-15 em 12 meses e a meta de inflação",
+    print("  IPCA %s: %.2f%% em 12 meses (refeito confere, maior diferença %.3f)" % (k, v, pior))
+    return dict(id="br-ipca-12m", titulo="IPCA em 12 meses e a meta de inflação",
                 subtitulo="Variação %% acumulada em 12 meses; meta de %s%%, com intervalo de %s ponto (teto de %s%%)"
                           % (br(META_IPCA, 0), br(TOLERANCIA_IPCA, 1), br(META_IPCA + TOLERANCIA_IPCA, 1)),
-                unidade="%", fonte="IBGE (IPCA-15, tabela 7062) e FtM",
+                unidade="%", fonte="IBGE (IPCA, tabela 7060) e FtM",
                 series=[mm.linha_fixa("Teto da meta", VERMELHO, META_IPCA + TOLERANCIA_IPCA, s),
                         mm.linha_fixa("Meta", CINZA, META_IPCA, s),
-                        serie("IPCA-15", BRANCO, s, 2, largura=3, rotulo=True)])
+                        serie("IPCA", BRANCO, s, 2, largura=3, rotulo=True)])
 
 
 def grafico_divida():
@@ -902,9 +902,9 @@ SECOES = [
     ("", "bis-ia-fx"),
     ("", "bis-rolagem-governos"),
     ("", "fomc-comunicados"),
-    ("", "dolar-amplo"),
+    ("", None),                      # dolar-amplo saiu (pedido do autor, 12/12)
     ("O Brasil na contramão e o verdadeiro problema do Real", "selic-fed-diferencial"),
-    ("", "br-ipca15-12m"),
+    ("", "br-ipca-12m"),
     ("", "pib-familias-trimestral"),
     ("", "br-dolar-2026"),
     ("", "br-divida-duas-metodologias"),
@@ -979,7 +979,7 @@ def main():
     com["padraoAnterior"] = "2026-09-16"
     g["fomc-comunicados"] = com
     print("Dólar e Brasil…")
-    for f in (grafico_dolar_amplo, grafico_ptax, grafico_ipca15, grafico_divida):
+    for f in (grafico_ptax, grafico_ipca, grafico_divida):
         x = f()
         g[x["id"]] = x
     faltam = [i for i in _ids_secoes() if i not in g]
