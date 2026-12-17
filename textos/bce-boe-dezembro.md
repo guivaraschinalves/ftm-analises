@@ -11,13 +11,13 @@
 
 ## O que mudou nos comunicados
 
-No BCE, o comparador abre no comunicado de setembro, a última vez em que ele subiu os juros. Entrou o choque de energia "mais persistente", com efeitos que "ainda estão se desdobrando", e entraram como motores do crescimento a expansão global da IA e o gasto do governo com infraestrutura e defesa. Saiu a "resiliência maior do que a esperada" da economia, que estava em setembro.
+No BCE, o comparador abre na reunião anterior, de 29 de outubro, quando ele manteve os juros. Em outubro, a energia "continuava subindo", com riscos para cima na inflação e para baixo no crescimento, e o choque devia "elevar a inflação e reduzir o crescimento". Em dezembro, o choque ficou "mais persistente", o risco para o crescimento saiu do texto e entraram como motores da economia a expansão global da IA e o gasto do governo com infraestrutura e defesa.
 
-As projeções também mudaram, e a inflação de 2027 passou de 2,5% para 3,1% (a do núcleo, de 2,6% para 2,8%). E entrou uma ressalva nova, a de que os riscos para a inflação continuam para cima, mas "ficaram mais equilibrados".
+E o BCE explica por que subiu agora. A alta vai ajudar a conter a passagem da energia para o resto da inflação, apertando as condições de financiamento e mantendo ancoradas as expectativas de longo prazo. Entraram também as projeções novas (a inflação de 2027 foi a 3,1%, contra 2,5% em setembro) e uma ressalva, a de que os riscos para a inflação continuam para cima, mas "ficaram mais equilibrados".
 
-No Banco da Inglaterra, o comparador abre em setembro, a última manutenção antes da alta de novembro. O placar foi de 6 a 3 para 5 a 4, com mais membros querendo subir. A energia, que em setembro ainda subia, agora "caiu desde a reunião anterior", e a atividade forte virou um risco, porque a resiliência "pode tornar os efeitos sobre os outros preços mais prováveis".
+No Banco da Inglaterra, o comparador abre em 5 de novembro, a reunião da alta. O placar foi de 8 a 1 para subir (o voto vencido queria 0,5 ponto) para 5 a 4 para manter. A energia, que em novembro "continuava subindo", agora "caiu desde a reunião anterior", e a inflação deve chegar a perto de 4% no meio de 2027, e não mais a 5%.
 
-Mas o mais importante está no fim do texto. Entrou a frase de que os dados não justificam "uma segunda alta seguida", mas que uma nova alta "já em fevereiro é possível".
+Em novembro, a atividade mais forte que o esperado reforçava o caso para subir, e agora ela "pode tornar os efeitos sobre os outros preços mais prováveis", embora não esteja claro quanto dela vem de mais oferta. Mas o mais importante está no fim do texto. Entrou a frase de que os dados não justificam "uma segunda alta seguida", mas que uma nova alta "já em fevereiro é possível".
 
 ## O BCE sobe, o Banco da Inglaterra segura
 fonte: bce-pr | BCE, decisão de política monetária (17/12/2026) | https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html
@@ -117,7 +117,7 @@ O gasto militar ainda não sai em dados mensais, mas a produção de armas e mun
 
 Para quem olha pela ótica da escola austríaca, isso tem custo. O gasto público com defesa e obras disputa capital e mão de obra com o setor privado, num momento de energia cara e juros subindo, e o BCE pediu que as ajudas contra o choque de energia sejam "temporárias, focadas e sob medida".
 
-Nas obras, o quadro é desigual. A engenharia civil, que inclui estradas, ferrovias e redes de energia, está 15% acima de 2021 na Zona do Euro e 14% na Alemanha, mas segue abaixo na França e na Espanha, e as obras de infraestrutura britânicas estão perto do nível de 2021.
+Nas obras, a alta é bem menor que nas armas. A engenharia civil, que inclui estradas, ferrovias e redes de energia, está 15% acima de 2021 na Zona do Euro e 14% na Alemanha.
 
 ## O placar de 5 a 4
 

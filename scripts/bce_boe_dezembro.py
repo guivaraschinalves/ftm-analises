@@ -49,7 +49,7 @@ AS FONTES E AS CONTAS
     PIB, acumulados em 4 trimestres (Eurostat gov_10q_ggnfa e namq_10_gdp, conferidos
     com o anual gov_10a_main; Reino Unido: ONS KX5Q, mensal, NNBF e YBHA, conferidos
     com o FMI e o KH7R); produção mensal de armas e munições (Eurostat sts_inpr_m,
-    C254) e de engenharia civil (sts_copr_m, F42; ONS Construction output, MV38),
+    C254) e de engenharia civil (sts_copr_m, F42),
     conferidas contra a variação publicada.
   - Comunicados: decisões de política monetária do BCE (press release) e Monetary
     Policy Summary do Banco da Inglaterra, desde 2025. Conferência: a direção lida
@@ -67,7 +67,6 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 import cenario_fomc as cf                                     # noqa: E402
-import china_shock_uk as csu                                  # noqa: E402
 import migracao_europa as me                                  # noqa: E402
 import missao_miami as mm                                     # noqa: E402
 import mundo_sobe_juros as msj                                # noqa: E402
@@ -93,8 +92,6 @@ BOE_MPS = "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2
 ONS_PSF_TME = ("https://www.ons.gov.uk/generator?format=csv&uri=/economy/governmentpublicsectorandtaxes/"
                "publicsectorfinance/timeseries/kx5q/pusf")
 ONS = "https://www.ons.gov.uk/file?uri="
-CONSTR_XLSX = ONS + ("/businessindustryandtrade/constructionindustry/datasets/outputintheconstructionindustry/current/"
-                     "bulletindataset2.xlsx")
 ONS_MM23 = ONS + "/economy/inflationandpriceindices/datasets/consumerpriceindices/current/mm23.csv"
 ONS_PN2 = ONS + "/economy/grossdomesticproductgdp/datasets/secondestimateofgdp/current/pn2.csv"
 ONS_MGDP = ONS + "/economy/grossdomesticproductgdp/datasets/gdpmonthlyestimateuktimeseriesdataset/current/mgdp.csv"
@@ -797,37 +794,10 @@ def grafico_defesa():
                 series=[mm.linha_fixa("2021", CINZA, 100.0, [k for k, _ in series[0]["dados"]])] + series)
 
 
-def construcao_uk():
-    """Obras de infraestrutura (novas) na Grã-Bretanha, volume, com ajuste sazonal (ONS, Construction output)."""
-    b = cf.baixar(CONSTR_XLSX, headers=cf.NAVEGADOR)
-
-    def coluna(aba, rotulo):
-        a = csu.xlsx(b, aba)
-        cab = next(r for r in sorted(a) if a[r].get("A", "").strip() == "Time period")
-        col = next(c for c, x in a[cab].items() if x.strip() == rotulo)
-        out = {}
-        for r in sorted(a):
-            m = re.fullmatch(r"([A-Z][a-z]{2}) (\d{4})", a[r].get("A", "").strip())
-            if m and col in a[r]:
-                out["%s-%02d" % (m.group(2), MESES_EN[m.group(1).upper()])] = float(a[r][col])
-        return out
-
-    idx, a12p = coluna("Table 1a", "Infrastructure new work"), coluna("Table 3b", "Infrastructure new work")
-    ref = a12(idx)
-    comuns = [k for k in ref if k in a12p]
-    pior = max(abs(ref[k] - a12p[k]) for k in comuns)
-    if len(comuns) < 60 or pior > 0.3:
-        raise RuntimeError("obras de infraestrutura RU: variação refeita difere da publicada em %.2f" % pior)
-    print("  obras de infraestrutura RU %s: %.1f (2024 = 100); 12 meses %.1f%% (confere, %.2f)"
-          % (max(idx), idx[max(idx)], a12p[max(a12p)], pior))
-    return idx
-
-
 def grafico_obras():
-    """Produção da engenharia civil (CNAE 42: estradas, ferrovias, redes), mensal; Reino Unido: obras novas de
-    infraestrutura. Tudo em 2021 = 100."""
-    geos = [("EA20", "Zona do Euro", BRANCO), ("DE", "Alemanha", AZUL), ("FR", "França", VERMELHO),
-            ("ES", "Espanha", AZUL_CL)]
+    """Produção da engenharia civil (CNAE 42: estradas, ferrovias, redes), mensal, 2021 = 100. Só Zona do Euro e
+    Alemanha (pedido dele, 17/12)."""
+    geos = [("EA20", "Zona do Euro", BRANCO), ("DE", "Alemanha", AZUL)]
     filtros = dict(geo=[c for c, _, _ in geos], nace_r2="F42", s_adj="SCA", sinceTimePeriod="2018-11")
     i = eurostat("sts_copr_m", ["geo"], unit="I21", **filtros)
     v = eurostat("sts_copr_m", ["geo"], unit="PCH_PRE", **filtros)
@@ -842,17 +812,11 @@ def grafico_obras():
         print("  engenharia civil %s %s: %.1f (2021 = 100, média de 3 meses); m/m confere (%.2f)"
               % (nome, max(s), s[max(s)], pior))
         series.append(serie(nome, cor, s, 1, rotulo=True, largura=3 if cor == BRANCO else 2))
-    uk = construcao_uk()
-    b21 = sum(uk["2021-%02d" % m] for m in range(1, 13)) / 12
-    s = desde(mm3({k: 100 * x / b21 for k, x in uk.items()}), "2019-01")
-    print("  obras de infraestrutura RU %s: %.1f (2021 = 100, média de 3 meses)" % (max(s), s[max(s)]))
-    series.append(serie("Reino Unido (infraestrutura)", VINHO, s, 1, rotulo=True, largura=2))
     return dict(id="obras-infraestrutura", titulo="Produção de obras de engenharia civil e infraestrutura",
                 subtitulo="Índice, 2021 = 100, média móvel de 3 meses, com ajuste sazonal, desde 2019",
-                unidade="ind", fonte="Eurostat (sts_copr_m) e ONS (Construction output); FtM",
+                unidade="ind", fonte="Eurostat (sts_copr_m)",
                 eixo=dict(zero=False),
-                nota="Engenharia civil: estradas, ferrovias, redes de energia e água. Reino Unido: obras novas de "
-                     "infraestrutura (Grã-Bretanha). A Itália não publica o índice.",
+                nota="Engenharia civil: estradas, ferrovias, redes de energia e água.",
                 series=[mm.linha_fixa("2021", CINZA, 100.0, [k for k, _ in series[0]["dados"]])] + series)
 
 
@@ -944,7 +908,6 @@ ECB = "https://www.ecb.europa.eu"
 BOE = "https://www.bankofengland.co.uk"
 MESES_NOME = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
               "november", "december"]
-DIRECAO = {"alta": "subiu", "corte": "cortou", "manutencao": "manteve"}
 
 
 def _texto(x):
@@ -966,15 +929,12 @@ def _ja_baixados():
 
 
 def _referencia(lista, nome):
-    """O par padrão: o comunicado novo contra o último anterior com a mesma direção (alta, corte ou manutenção)."""
-    atual = lista[-1]
-    for c in reversed(lista[:-1]):
-        if c["direcao"] == atual["direcao"]:
-            print("  %s: %s (%s) contra %s, a última reunião em que também %s" % (
-                nome, atual["data"], atual["direcao"], c["data"], DIRECAO[atual["direcao"]]))
-            return c["data"]
-    print("  %s: nenhuma reunião anterior na mesma direção; padrão é a imediatamente anterior" % nome)
-    return lista[-2]["data"]
+    """O par padrão: o comunicado novo contra o imediatamente anterior (pedido dele, 17/12; antes era o último na
+    mesma direção)."""
+    atual, ant = lista[-1], lista[-2]
+    print("  %s: %s (%s) contra %s (%s), a reunião anterior" % (nome, atual["data"], atual["direcao"], ant["data"],
+                                                               ant["direcao"]))
+    return ant["data"]
 
 
 def _direcao_bce(t):
