@@ -4,7 +4,7 @@
 
 - **Juros:** o BCE subiu os juros em 0,25 ponto, e a taxa de depósito vai a 2,75%. O Banco da Inglaterra manteve a Bank Rate em 4%, por 5 a 4, depois de subir em novembro.
 - **Por quê:** o choque de energia da guerra com o Irã. A inflação está em 3,7% na Zona do Euro, quase metade vinda direto da energia, e em 3,6% no Reino Unido, onde pesam mais os serviços.
-- **Atividade:** o Reino Unido surpreendeu, com o PIB crescendo 0,7% no 3º trimestre e o desemprego caindo. A Zona do Euro cresce pouco e de forma desigual: 0,2% sem a Irlanda.
+- **Atividade:** o Reino Unido surpreendeu, com o PIB crescendo 0,7% no 3º trimestre e o desemprego caindo. A Zona do Euro cresce pouco e de forma desigual (0,2% sem a Irlanda).
 - **IA:** os setores ligados à IA crescem bem acima do resto da economia nos dois, com mais força no Reino Unido.
 - **Governo:** a despesa pública já passa de 50% do PIB na Zona do Euro, e a produção de armas e munições está 81% acima de 2021.
 - **Placar:** os quatro votos vencidos no Banco da Inglaterra queriam subir de novo, e o comunicado diz que uma nova alta já em fevereiro é possível.
@@ -13,100 +13,100 @@
 
 No BCE, o comparador abre no comunicado de setembro, a última vez em que ele subiu os juros. Entrou o choque de energia "mais persistente", com efeitos que "ainda estão se desdobrando", e entraram como motores do crescimento a expansão global da IA e o gasto do governo com infraestrutura e defesa. Saiu a "resiliência maior do que a esperada" da economia, que estava em setembro.
 
-As projeções também mudaram: a inflação de 2027 passou de 2,5% para 3,1%, e a do núcleo, de 2,6% para 2,8%. E entrou uma ressalva nova: os riscos para a inflação continuam para cima, mas "ficaram mais equilibrados".
+As projeções também mudaram, e a inflação de 2027 passou de 2,5% para 3,1% (a do núcleo, de 2,6% para 2,8%). E entrou uma ressalva nova, a de que os riscos para a inflação continuam para cima, mas "ficaram mais equilibrados".
 
-No Banco da Inglaterra, o comparador abre em setembro, a última manutenção antes da alta de novembro. O placar foi de 6 a 3 para 5 a 4, com mais membros querendo subir. A energia, que em setembro ainda subia, agora "caiu desde a reunião anterior", e a atividade forte virou um risco: a resiliência "pode tornar os efeitos sobre os outros preços mais prováveis".
+No Banco da Inglaterra, o comparador abre em setembro, a última manutenção antes da alta de novembro. O placar foi de 6 a 3 para 5 a 4, com mais membros querendo subir. A energia, que em setembro ainda subia, agora "caiu desde a reunião anterior", e a atividade forte virou um risco, porque a resiliência "pode tornar os efeitos sobre os outros preços mais prováveis".
 
-O ponto mais importante é o fim do texto. Entrou a frase de que os dados não justificam "uma segunda alta seguida", mas que uma nova alta "já em fevereiro é possível".
+Mas o mais importante está no fim do texto. Entrou a frase de que os dados não justificam "uma segunda alta seguida", mas que uma nova alta "já em fevereiro é possível".
 
 ## O BCE sobe, o Banco da Inglaterra segura
 fonte: bce-pr | BCE, decisão de política monetária (17/12/2026) | https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html
 fonte: boe-mps | Banco da Inglaterra, Monetary Policy Summary e ata (reunião encerrada em 16/12/2026) | https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026
 
-Os dois grandes bancos centrais da Europa decidiram juros nesta semana, e foram para lados diferentes. O [BCE subiu](fonte:bce-pr) as três taxas em 0,25 ponto: a taxa de depósito, que é a que guia o mercado, vai a 2,75% a partir de 23 de dezembro. É a terceira alta do ano, depois de junho e setembro.
+Os dois grandes bancos centrais da Europa decidiram juros nesta semana, e foram para lados diferentes. O [BCE subiu](fonte:bce-pr) as três taxas em 0,25 ponto, e a taxa de depósito (a que guia o mercado) vai a 2,75% a partir de 23 de dezembro. É a terceira alta do ano, depois de junho e setembro.
 
-O [Banco da Inglaterra manteve](fonte:boe-mps) a Bank Rate em 4%, num placar apertado de 5 a 4. Ele tinha subido os juros em novembro, e os quatro votos vencidos queriam uma nova alta, para 4,25%. O próprio comunicado deixa a porta aberta: uma nova alta "já em fevereiro é possível".
+O [Banco da Inglaterra manteve](fonte:boe-mps) a Bank Rate em 4%, num placar apertado de 5 a 4. Ele tinha subido os juros em novembro, e os quatro votos vencidos queriam uma nova alta, para 4,25%. E o próprio comunicado deixa a porta aberta ao dizer que uma nova alta "já em fevereiro é possível".
 
 ## Por que os juros sobem: o choque de energia
 fonte: bce-is | BCE, declaração de política monetária (17/12/2026) | https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html
 
-O motivo é o mesmo dos dois lados do Canal da Mancha: o choque de energia que começou com a guerra com o Irã, em março. Nas palavras do [BCE](fonte:bce-is), "o choque de energia que começou em março se mostrou mais persistente nos últimos meses". O petróleo chegou a quase dobrar no fim de março e o gás europeu mais que triplicou no fim de outubro.
+O motivo é o mesmo dos dois lados do Canal da Mancha, o choque de energia que começou com a guerra com o Irã, em março. Nas palavras do [BCE](fonte:bce-is), "o choque de energia que começou em março se mostrou mais persistente nos últimos meses". O petróleo chegou a quase dobrar no fim de março e o gás europeu mais que triplicou no fim de outubro.
 
 A boa notícia é que os dois já recuaram. Segundo a [ata do Banco da Inglaterra](fonte:boe-mps), o Brent e o gás no atacado britânico caíram 23% e 18% desde as médias usadas no relatório de novembro. Mesmo assim, os dois seguem bem acima do começo do ano.
 
 ##
 
-Na Zona do Euro, a inflação foi a 3,7% em novembro, e quase metade disso vem direto da energia: 1,6 ponto. A energia subiu 17,9% em 12 meses. Já o núcleo, que tira energia e alimentos, está em 2,4%, perto da meta.
+Na Zona do Euro, a inflação foi a 3,7% em novembro, e quase metade disso (1,6 ponto) vem direto da energia. A energia subiu 17,9% em 12 meses, enquanto o núcleo, que tira energia e alimentos, está em 2,4%, perto da meta.
 
-É isso que preocupa o BCE: a energia ainda não contaminou o resto dos preços, mas pode contaminar. O próprio BCE diz que "os efeitos completos do choque ainda estão se desdobrando": o custo da energia vai passando para a produção das empresas e para os preços de importação.
+E é isso que preocupa o BCE. A energia ainda não contaminou o resto dos preços, mas pode contaminar, e o próprio BCE diz que "os efeitos completos do choque ainda estão se desdobrando", com o custo da energia passando para a produção das empresas e para os preços de importação.
 
 ##
 
-No Reino Unido, a inflação está em 3,6%, mas a composição é outra. Os serviços respondem por 1,9 ponto, quase o dobro da energia (1,0 ponto). Ou seja: a inflação britânica é mais doméstica, mais ligada a salários e à demanda interna, e menos ao petróleo.
+No Reino Unido, a inflação está em 3,6%, mas a composição é outra. Os serviços respondem por 1,9 ponto, quase o dobro da energia (1,0 ponto). Ou seja, a inflação britânica é mais doméstica, mais ligada a salários e à demanda interna, e menos ao petróleo.
 
 Os 3,6% obrigaram o presidente do Banco da Inglaterra a escrever uma carta aberta ao ministro das Finanças, como manda a regra quando a inflação se afasta mais de 1 ponto da meta. Segundo a [ata](fonte:boe-mps), quase 1 ponto do desvio de 1,6 ponto vem direto da energia.
 
 ##
 
-E aqui entra o ponto que mais pesa para as famílias. O petróleo já caiu 23% e o gás 18% desde novembro, mas a conta de luz e gás no Reino Unido ainda vai subir: o teto do regulador, a Ofgem, sobe cerca de 26% para o trimestre de janeiro a março, para 2.166 libras por ano, como registra a [ata](fonte:boe-mps). Por isso a inflação britânica ainda deve chegar a perto de 4% no meio de 2027.
+E aqui entra o ponto que mais pesa para as famílias. O petróleo já caiu 23% e o gás 18% desde novembro, mas a conta de luz e gás no Reino Unido ainda vai subir, porque o teto do regulador (a Ofgem) sobe cerca de 26% para o trimestre de janeiro a março, para 2.166 libras por ano, como registra a [ata](fonte:boe-mps). Por isso a inflação britânica ainda deve chegar a perto de 4% no meio de 2027.
 
-Na Zona do Euro, o movimento já aparece: a eletricidade e o gás subiram 14,2% em 12 meses em novembro, acima dos 11,6% de outubro, enquanto os combustíveis desaceleraram. É o padrão de todo choque de energia: o preço da bomba reage rápido, a conta de luz chega depois.
+Na Zona do Euro, o movimento já aparece. A eletricidade e o gás subiram 14,2% em 12 meses em novembro, acima dos 11,6% de outubro, enquanto os combustíveis desaceleraram. É o padrão de todo choque de energia, em que o preço da bomba reage rápido e a conta de luz chega depois.
 
 ## Metas, inflação e atividade
 
-Os dois bancos têm a mesma meta, 2% de inflação, mas regras um pouco diferentes. O BCE persegue 2% de forma simétrica no médio prazo, medida pelo HICP, o índice harmonizado da Zona do Euro, e ele mesmo define a meta. No Reino Unido, quem fixa a meta é o governo: o ministro das Finanças manda todo ano uma carta, o "remit", com a meta de 2% para o CPI, e o banco tem de se explicar por carta sempre que a inflação passa de 3% ou cai abaixo de 1%.
+Os dois bancos têm a mesma meta, 2% de inflação, mas regras um pouco diferentes. O BCE persegue 2% de forma simétrica no médio prazo, medida pelo HICP (o índice harmonizado da Zona do Euro), e ele mesmo define a meta. No Reino Unido, quem fixa a meta é o governo, numa carta anual do ministro das Finanças (o "remit") com a meta de 2% para o CPI, e o banco tem de se explicar por carta sempre que a inflação passa de 3% ou cai abaixo de 1%.
 
-Os dois estão longe da meta, e quase empatados no índice cheio. A diferença está no núcleo: 2,4% na Zona do Euro e 2,8% no Reino Unido.
+Os dois estão longe da meta, e quase empatados no índice cheio. A diferença está no núcleo, que é de 2,4% na Zona do Euro e de 2,8% no Reino Unido.
 
 ##
 fonte: ons-pib | ONS, primeira estimativa do PIB do 3º trimestre de 2026 | https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/gdpfirstquarterlyestimateuk/julytoseptember2026
 fonte: eurostat-pib | Eurostat, contas nacionais trimestrais (namq_10_gdp) | https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table
 
-A atividade surpreendeu mesmo no Reino Unido. Lá, o [PIB cresceu 0,7%](fonte:ons-pib) no 3º trimestre, e a ata fala em "mais resiliência do que o esperado, em parte por causa do gasto com IA".
+A atividade surpreendeu mesmo foi no Reino Unido. Lá, o [PIB cresceu 0,7%](fonte:ons-pib) no 3º trimestre, e a ata fala em "mais resiliência do que o esperado, em parte por causa do gasto com IA".
 
-O BCE falou em resiliência maior que a esperada em setembro, mas não agora. Na [declaração](fonte:bce-is) de dezembro, a economia deve seguir crescendo "de forma modesta, mas desigual entre os setores": a indústria e os serviços ligados à IA crescem, o gasto do governo com infraestrutura e defesa ajuda, e o turismo enfraquece. A energia cara pesa na confiança e no consumo, e o crédito mais caro freia o investimento em imóveis.
+O BCE até falou em resiliência maior que a esperada em setembro, mas agora não fala mais. Na [declaração](fonte:bce-is) de dezembro, a economia deve seguir crescendo "de forma modesta, mas desigual entre os setores", com a indústria e os serviços ligados à IA crescendo, o gasto do governo com infraestrutura e defesa ajudando e o turismo enfraquecendo. A energia cara pesa na confiança e no consumo, e o crédito mais caro freia o investimento em imóveis.
 
-No [número cheio](fonte:eurostat-pib), o PIB da Zona do Euro cresceu 0,4%, mas ele é inflado pela Irlanda. Sem ela, foram 0,2%, como diz o BCE: a economia "continua crescendo, embora mais devagar".
+No [número cheio](fonte:eurostat-pib), o PIB da Zona do Euro cresceu 0,4%, mas ele é inflado pela Irlanda. Sem ela, foram 0,2%, e a economia "continua crescendo, embora mais devagar", como diz o BCE.
 
 ##
 
-Por país, o Reino Unido lidera, seguido pela Espanha. A Alemanha e a Itália mal saíram do lugar, e a França encolheu: o BCE citou queda de 0,1%, e os dados revisados do Eurostat já mostram 0,2%. A Irlanda cresceu 5,9%, depois de 10,7% no 2º trimestre e queda de 7,7% no 1º, por causa da contabilidade das multinacionais.
+Por país, o Reino Unido lidera, seguido pela Espanha. A Alemanha e a Itália mal saíram do lugar, e a França encolheu (o BCE citou queda de 0,1%, e os dados revisados do Eurostat já mostram 0,2%). A Irlanda cresceu 5,9%, depois de 10,7% no 2º trimestre e queda de 7,7% no 1º, por causa da contabilidade das multinacionais.
 
 ##
 
 O mercado de trabalho confirma a diferença. No Reino Unido, o desemprego caiu para 4,7% nos três meses até outubro, 0,6 ponto abaixo de dezembro de 2025. Na Zona do Euro, subiu de 6,3% antes da guerra, pelas contas do BCE, para 6,6% em outubro.
 
-O curioso é que o BCE subiu os juros com a atividade mais fraca, e o Banco da Inglaterra segurou com a atividade mais forte. A explicação está na inflação: o BCE vê risco de a energia contaminar o resto dos preços, e a maioria do comitê britânico achou que os dados ainda não justificam uma segunda alta seguida.
+O curioso é que o BCE subiu os juros com a atividade mais fraca, e o Banco da Inglaterra segurou com a atividade mais forte. Por quê? O BCE vê risco de a energia contaminar o resto dos preços, e a maioria do comitê britânico achou que os dados ainda não justificam uma segunda alta seguida.
 
 ##
 
-Mas a resiliência britânica não vem do consumo. O consumo das famílias no Reino Unido está só 2,9% acima do fim de 2019, bem atrás do PIB, que está 7,0% acima. A ata é clara: o investimento das empresas foi forte, "em parte pelo gasto com IA e automação", enquanto o consumo seguiu fraco.
+Mas a resiliência britânica não vem do consumo. O consumo das famílias no Reino Unido está só 2,9% acima do fim de 2019, bem atrás do PIB, que está 7,0% acima. A ata deixa claro que o forte foi o investimento das empresas, "em parte pelo gasto com IA e automação", enquanto o consumo seguiu fraco.
 
 Na Zona do Euro, o consumo acompanha melhor o PIB, e foi ele, junto com os estoques, que sustentou o 3º trimestre. O investimento e as exportações caíram.
 
 ## O boom de IA também está lá?
 
-Está, mas com intensidades muito diferentes. Nos dados realizados de valor adicionado, os setores mais ligados à IA crescem bem acima da economia: no Reino Unido, informação e comunicação cresce 6,3% e as atividades profissionais e científicas, 7,9%, contra 2,1% da economia toda.
+Está, mas com intensidades bem diferentes. Nos dados realizados de valor adicionado, os setores mais ligados à IA crescem bem acima da economia. No Reino Unido, informação e comunicação cresce 6,3% e as atividades profissionais e científicas, 7,9%, contra 2,1% da economia toda.
 
-Na Zona do Euro, informação e comunicação cresceu 5,7% em 12 meses no 3º trimestre, contra 1,4% do total. Mas as atividades profissionais cresceram só 1,7%: o boom fica mais concentrado no setor de tecnologia.
-
-##
-
-No Reino Unido, esses dois setores respondem por quase metade do crescimento. Dos 2,1% de alta do valor adicionado nos três meses até outubro, 0,43 ponto veio de informação e comunicação e 0,67 ponto das atividades profissionais e científicas, que incluem consultoria, pesquisa e desenvolvimento e engenharia. A ata cita "forte crescimento nos setores ligados à IA" nos serviços entre empresas.
+Na Zona do Euro, informação e comunicação cresceu 5,7% em 12 meses no 3º trimestre, contra 1,4% do total. Mas as atividades profissionais cresceram só 1,7%, ou seja, lá o boom fica mais concentrado no setor de tecnologia.
 
 ##
 
-No investimento, a diferença aparece de novo. No Reino Unido, o investimento das empresas cresceu 3,0% em 12 meses no 3º trimestre. Na abertura por ativo, que vai até o 2º trimestre, os destaques são máquinas e tecnologia (4,1%) e outros prédios e estruturas (15,3%), onde entram os data centers. Na Zona do Euro, o investimento total cresceu só 0,4%, com alta de 1,5% em software e pesquisa e desenvolvimento e queda de 2,5% no investimento residencial, que sente os juros mais altos.
+No Reino Unido, esses dois setores respondem por quase metade do crescimento. Dos 2,1% de alta do valor adicionado nos três meses até outubro, 0,43 ponto veio de informação e comunicação e 0,67 ponto das atividades profissionais e científicas (que incluem consultoria, pesquisa e desenvolvimento e engenharia). A ata cita "forte crescimento nos setores ligados à IA" nos serviços entre empresas.
 
-Aqui vale o alerta do próprio Banco da Inglaterra: o investimento em IA aumenta a demanda agora e a oferta só depois. Lombardelli resumiu: "o aumento da demanda provavelmente vem antes de a oferta se expandir". Juros baixos demais nessa fase alimentam um boom de investimento que a poupança disponível pode não sustentar.
+##
+
+No investimento, a diferença aparece de novo, e o das empresas no Reino Unido cresceu 3,0% em 12 meses no 3º trimestre. Na abertura por ativo, que vai até o 2º trimestre, os destaques são máquinas e tecnologia (4,1%) e outros prédios e estruturas (15,3%), onde entram os data centers. Na Zona do Euro, o investimento total cresceu só 0,4%, com alta de 1,5% em software e pesquisa e desenvolvimento e queda de 2,5% no investimento residencial, que sente os juros mais altos.
+
+Aqui vale o alerta do próprio Banco da Inglaterra, de que o investimento em IA aumenta a demanda agora e a oferta só depois. Nas palavras de Lombardelli, "o aumento da demanda provavelmente vem antes de a oferta se expandir". E juros baixos demais nessa fase alimentam um boom de investimento que a poupança disponível pode não sustentar.
 
 ## O gasto do governo com defesa e investimento
 
-O BCE citou também o gasto do governo com infraestrutura e defesa como motor do crescimento. O governo já é muito grande na Europa: nos quatro trimestres até junho, a despesa pública passou de 50% do PIB na Alemanha, na Itália e na França, que está em 57,5%. Na Zona do Euro, subiu de 47,0% do PIB no fim de 2019 para 50,1%; no Reino Unido, de 38,8% para 44,4% até setembro.
+O BCE citou também o gasto do governo com infraestrutura e defesa como motor do crescimento, num continente em que o governo já é muito grande. Nos quatro trimestres até junho, a despesa pública passou de 50% do PIB na Alemanha, na Itália e na França, que está em 57,5%. Na Zona do Euro, subiu de 47,0% do PIB no fim de 2019 para 50,1%, e no Reino Unido, de 38,8% para 44,4% até setembro.
 
 ##
 
-O investimento público também cresce. Na Zona do Euro, foi de 3,0% do PIB no fim de 2019 para 3,7%; na Itália, de 2,4% para 4,0%. No Reino Unido, chegou a 3,5% do PIB, e só no 3º trimestre cresceu 13,6%, em volume.
+O investimento público também cresce. Na Zona do Euro, foi de 3,0% do PIB no fim de 2019 para 3,7%, e na Itália, de 2,4% para 4,0%. No Reino Unido, chegou a 3,5% do PIB, e só no 3º trimestre cresceu 13,6%, em volume.
 
 ##
 fonte: sipri | SIPRI, Military Expenditure Database | https://www.sipri.org/databases/milex
@@ -121,9 +121,9 @@ Nas obras, o quadro é desigual. A engenharia civil, que inclui estradas, ferrov
 
 ## O placar de 5 a 4
 
-O placar de 5 a 4 é o mais apertado possível num comitê de nove, mas não é raro no Banco da Inglaterra: foi o placar de 6 das 16 reuniões desde 2025. O diferente agora é a direção: é a primeira vez desde 2025 que os vencidos de um 5 a 4 querem subir os juros, e o comitê está dividido sobre o tamanho do aperto.
+O placar de 5 a 4 é o mais apertado possível num comitê de nove, mas não é raro no Banco da Inglaterra (foi o placar de 6 das 16 reuniões desde 2025). O diferente agora é a direção. É a primeira vez desde 2025 que os vencidos de um 5 a 4 querem subir os juros, e o comitê está dividido sobre o tamanho do aperto.
 
-Os cinco que mantiveram, entre eles o presidente Andrew Bailey, viram poucos sinais de efeitos de segunda rodada e um pico de inflação menor: perto de 4% no meio de 2027, contra cerca de 5% na projeção de novembro.
+Os cinco que mantiveram, entre eles o presidente Andrew Bailey, viram poucos sinais de efeitos de segunda rodada e um pico de inflação menor, perto de 4% no meio de 2027, contra cerca de 5% na projeção de novembro.
 
 Os quatro que queriam subir acham que os juros não estão restritivos o bastante. Pill chamou a manutenção de "uma oportunidade perdida", e Greene disse que a desinflação "parou antes mesmo da guerra com o Irã". Do outro lado, Taylor disse que a alta de novembro foi "um seguro pontual" e que "seguro não é de graça".
 
