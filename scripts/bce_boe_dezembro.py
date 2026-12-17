@@ -4,8 +4,8 @@ Monta dados/bce-boe-dezembro.json, a análise "17/12/26 - O BCE sobe juros, o
 Banco da Inglaterra segura" (pedido dele em 17/12/2026): as decisões de
 dezembro do BCE (alta de 0,25, depósito a 2,75%) e do Banco da Inglaterra
 (manutenção em 4% por 5 a 4), o choque de energia, metas e atividade, o boom
-de IA nos dados realizados, o gasto do governo com defesa e investimento, o
-placar do MPC e o crédito. A última seção fica reservada para o Banco do Japão
+de IA nos dados realizados, o gasto do governo com defesa e investimento e o
+placar do MPC, com comparadores dos comunicados no topo. A última seção fica reservada para o Banco do Japão
 (entra no dia seguinte). Fica em rascunho (fora do PUBLICAR do lps-ftm) até ele
 liberar.
 
@@ -51,11 +51,13 @@ AS FONTES E AS CONTAS
     com o FMI e o KH7R); produção mensal de armas e munições (Eurostat sts_inpr_m,
     C254) e de engenharia civil (sts_copr_m, F42; ONS Construction output, MV38),
     conferidas contra a variação publicada.
-  - Crédito: BCE (Bank Lending Survey, BSI e MIR) e Banco da Inglaterra (Credit
-    Conditions Survey, anexo de 2026 T3; IADB).
+  - Comunicados: decisões de política monetária do BCE (press release) e Monetary
+    Policy Summary do Banco da Inglaterra, desde 2025. Conferência: a direção lida
+    no texto (alta, corte, manutenção) bate com o título/decisão de cada página.
 """
 import csv
 import datetime
+import html as html_mod
 import io
 import json
 import os
@@ -88,9 +90,6 @@ BCE_PR = "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c
 BCE_IS = ("https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2026/html/"
           "ecb.is261217~6ec8abb070.en.html")
 BOE_MPS = "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026"
-BOE_CCS = "https://www.bankofengland.co.uk/credit-conditions-survey/2026/2026-q3"
-BOE_CCS_XLSX = "https://www.bankofengland.co.uk/-/media/boe/files/credit-conditions-survey/2026/ccs-2026-q3-annex.xlsx"
-BCE_BLS = "https://www.ecb.europa.eu/stats/ecb_surveys/bank_lending_survey/html/index.en.html"
 ONS_PSF_TME = ("https://www.ons.gov.uk/generator?format=csv&uri=/economy/governmentpublicsectorandtaxes/"
                "publicsectorfinance/timeseries/kx5q/pusf")
 ONS = "https://www.ons.gov.uk/file?uri="
@@ -939,115 +938,144 @@ def tabela_votos():
                 colunas=[{"rot": "Membro"}, {"rot": "Voto"}, {"rot": "Argumento"}], linhas=linhas)
 
 
-# ================================================================ 7. crédito
+# ================================================================ 0. comunicados
 
-def _col(c):
-    n = 0
-    for ch in c:
-        n = n * 26 + ord(ch) - 64
-    return n
-
-
-def ccs():
-    a = {}
-    b = cf.baixar(BOE_CCS_XLSX, headers=cf.NAVEGADOR)
-    out = {}
-    for aba, linhas in (("Secured annex ", {18: "garantido"}), ("Unsecured annex", {19: "sem_garantia"}),
-                        ("Corporate annex", {18: "empresas", 47: "pequenas"})):
-        a = csu.xlsx(b, aba)
-        if "Positive balances" not in a[11 if aba != "Corporate annex" else 12].get("A", ""):
-            raise RuntimeError("CCS %s: aviso de sinal não achado" % aba)
-        cols = sorted((c for c in a[17] if _col(c) >= 3), key=_col)
-        ano, per = None, {}
-        for c in cols:
-            if a[16].get(c):
-                ano = int(float(a[16][c]))
-            q = re.fullmatch(r"Q([1-4])", a[17][c].strip())
-            if ano and q:
-                per[c] = "%d-%02d" % (ano, 3 * int(q.group(1)))
-        for r, nome in linhas.items():
-            if a[r].get("B", "").strip() != "Past three months" or "availability" not in a[r].get("A", ""):
-                raise RuntimeError("CCS %s linha %d não é a de disponibilidade: %r" % (aba, r, a[r]))
-            out[nome] = {per[c]: float(v) for c, v in a[r].items() if c in per and re.fullmatch(r"-?[\d.]+(E-?\d+)?", v.strip())}
-    return out
+ECB = "https://www.ecb.europa.eu"
+BOE = "https://www.bankofengland.co.uk"
+MESES_NOME = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+              "november", "december"]
+DIRECAO = {"alta": "subiu", "corte": "cortou", "manutencao": "manteve"}
 
 
-def grafico_credito_padroes():
-    # BLS: % líquido de bancos que apertaram (positivo = aperto). Aqui com o sinal trocado, para ler
-    # como no CCS do Banco da Inglaterra: positivo = crédito mais fácil.
-    bls = [("BLS/Q.U2.ALL.O.E.Z.B3.ST.S.WFNET", "Empresas", BRANCO),
-           ("BLS/Q.U2.ALL.Z.H.H.B3.ST.S.WFNET", "Financiamento imobiliário", AZUL),
-           ("BLS/Q.U2.ALL.Z.H.C.B3.ST.S.WFNET", "Crédito ao consumo", VERMELHO)]
-    v_ea = []
-    for chave, n, cor in bls:
-        s = {k: -v for k, v in bce(chave, "2018").items() if k >= INI}
-        print("  BLS %s %s: %.1f (sinal trocado: + = afrouxamento)" % (n, max(s), s[max(s)]))
-        v_ea.append(serie(n, cor, s, 1, rotulo=True, largura=3 if cor == BRANCO else 2))
-    c = ccs()
-    uk = [("empresas", "Empresas", BRANCO), ("garantido", "Financiamento imobiliário", AZUL),
-          ("sem_garantia", "Crédito ao consumo", VERMELHO), ("pequenas", "Pequenas empresas", AZUL_CL)]
-    v_uk = []
-    for k, n, cor in uk:
-        s = desde(c[k], INI)
-        print("  CCS %s %s: %.1f" % (n, max(s), s[max(s)]))
-        v_uk.append(serie(n, cor, s, 1, rotulo=True, largura=3 if cor == BRANCO else 2))
-    return dict(id="credito-padroes", titulo="Condições de crédito dos bancos", unidade="n",
-                subtitulo="Saldo de bancos, trimestral, desde 2019; positivo = crédito mais fácil", series=v_ea,
-                fonte="BCE (Bank Lending Survey) e FtM", link=BCE_BLS, rotuloLink="Ver no BCE",
-                variantes=[dict(rot="Zona do Euro", series=v_ea, fonte="BCE (Bank Lending Survey) e FtM",
-                                nota="O BCE data cada rodada pelo trimestre da pesquisa: o 4º trimestre de 2026 é a "
-                                     "pesquisa de outubro, sobre os 3 meses anteriores.",
-                                subtitulo="% líquido de bancos que afrouxaram os critérios de concessão nos últimos 3 "
-                                          "meses (afrouxaram menos apertaram), trimestral, desde 2019",
-                                varianteNoSubtitulo=False, link=BCE_BLS, rotuloLink="Ver no BCE"),
-                           dict(rot="Reino Unido", series=v_uk,
-                                fonte="Banco da Inglaterra (Credit Conditions Survey, anexo de 2026 T3)",
-                                subtitulo="Saldo de bancos que aumentaram a oferta de crédito nos últimos 3 meses "
-                                          "(aumentaram menos reduziram), trimestral, desde 2019",
-                                varianteNoSubtitulo=False, link=BOE_CCS, rotuloLink="Ver no Banco da Inglaterra")])
+def _texto(x):
+    return re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", "", x))).strip()
 
 
-def grafico_credito_juros():
-    hip = desde(bce("MIR/M.U2.B.A2C.AM.R.A.2250.EUR.N", "2018-01"), INI)
-    emp = desde(bce("MIR/M.U2.B.A2I.AM.R.A.2240.EUR.N", "2018-01"), INI)
-    uk = desde(boe_mensal("IUMBV34"), INI)
-    for n, s in (("ZE hipoteca", hip), ("ZE empresas", emp), ("RU hipoteca 2 anos 75%", uk)):
-        print("  juros %s %s: %.2f%% (mín. desde 2024: %.2f)" % (n, max(s), s[max(s)],
-                                                                 min(v for k, v in s.items() if k >= "2024-01")))
-    return dict(id="credito-juros", titulo="Juros do crédito imobiliário e das empresas",
-                subtitulo="% ao ano, mensal, desde 2019; Zona do Euro = custo médio dos empréstimos novos; Reino "
-                          "Unido = taxa cotada da hipoteca fixa de 2 anos, 75% do valor do imóvel",
-                unidade="%", fonte="BCE (MIR) e Banco da Inglaterra (IUMBV34)",
-                series=[serie("Zona do Euro: empresas", AZUL_CL, emp, 2, rotulo=True, largura=2),
-                        serie("Zona do Euro: financiamento imobiliário", AZUL, hip, 2, rotulo=True, largura=3),
-                        serie("Reino Unido: financiamento imobiliário", VERMELHO, uk, 2, rotulo=True, largura=3)])
+def _ja_baixados(gid):
+    """Comunicado não muda depois de publicado: reaproveita os que já estão no JSON anterior."""
+    try:
+        with open(SAIDA, encoding="utf-8") as f:
+            for sec in json.load(f)["secoes"]:
+                for g_ in sec["graficos"]:
+                    if g_.get("id") == gid:
+                        return {c["data"]: c for c in g_["comunicados"]}
+    except (OSError, ValueError, KeyError):
+        pass
+    return {}
 
 
-def grafico_credito_crescimento():
-    emp = desde(bce("BSI/M.U2.Y.U.A20T.A.I.U2.2240.Z01.A", "2018-01"), INI)
-    fam = desde(bce("BSI/M.U2.Y.U.A20T.A.I.U2.2250.Z01.A", "2018-01"), INI)
-    v_ea = [serie("Empresas", BRANCO, emp, 1, rotulo=True, largura=3),
-            serie("Famílias", AZUL, fam, 1, rotulo=True, largura=2)]
-    hip = desde(a12(boe_mensal("LPMB3TA")), INI)
-    con = desde(a12(boe_mensal("LPMBI2O")), INI)
-    for n, s in (("ZE empresas", emp), ("ZE famílias", fam), ("RU imobiliário", hip), ("RU consumo", con)):
-        print("  crédito %s %s: %.1f%%" % (n, max(s), s[max(s)]))
-    v_uk = [serie("Crédito imobiliário", AZUL, hip, 1, rotulo=True, largura=2),
-            serie("Crédito ao consumo", VERMELHO, con, 1, rotulo=True, largura=2)]
-    return dict(id="credito-crescimento", titulo="Crescimento do crédito bancário", unidade="%",
-                subtitulo="% em 12 meses, mensal, desde 2019", series=v_ea, fonte="BCE (BSI)",
-                variantes=[dict(rot="Zona do Euro", series=v_ea, fonte="BCE (BSI)",
-                                subtitulo="Empréstimos dos bancos, % em 12 meses (ajustada por vendas e securitização), "
-                                          "mensal, desde 2019", varianteNoSubtitulo=False),
-                           dict(rot="Reino Unido", series=v_uk, fonte="Banco da Inglaterra (IADB) e FtM",
-                                subtitulo="Estoque de crédito às famílias, variação % em 12 meses, mensal, desde 2019",
-                                nota="Variação do estoque calculada pela FtM; não desconta baixas e reclassificações.",
-                                varianteNoSubtitulo=False)])
+def _referencia(lista, nome):
+    """O par padrão: o comunicado novo contra o último anterior com a mesma direção (alta, corte ou manutenção)."""
+    atual = lista[-1]
+    for c in reversed(lista[:-1]):
+        if c["direcao"] == atual["direcao"]:
+            print("  %s: %s (%s) contra %s, a última reunião em que também %s" % (
+                nome, atual["data"], atual["direcao"], c["data"], DIRECAO[atual["direcao"]]))
+            return c["data"]
+    print("  %s: nenhuma reunião anterior na mesma direção; padrão é a imediatamente anterior" % nome)
+    return lista[-2]["data"]
+
+
+def _direcao_bce(t):
+    m = re.search(r"decided to (raise|lower|reduce|cut|keep)", t)
+    return m and {"raise": "alta", "keep": "manutencao"}.get(m.group(1), "corte")
+
+
+def comunicados_bce():
+    """Decisões de política monetária do BCE desde 2025 (o press release de cada reunião). Conferência: a direção
+    do 1º parágrafo bate com a do parágrafo das taxas ("will be increased", "decreased", "remain unchanged")."""
+    ja = _ja_baixados("bce-comunicados")
+    urls = []
+    for ano in (2025, 2026):
+        pag = cf.baixar(ECB + "/press/govcdec/mopo/%d/html/index_include.en.html" % ano,
+                        headers=cf.NAVEGADOR).decode("utf-8", "replace")
+        urls += set(re.findall(r"(ecb\.mp\d{6}~[0-9a-f]+\.en\.html)", pag))
+    out = []
+    for u in sorted(urls):
+        d = re.match(r"ecb\.mp(\d{2})(\d{2})(\d{2})", u)
+        iso = "20%s-%s-%s" % d.groups()
+        if iso in ja:
+            out.append(ja[iso])
+            continue
+        url = ECB + "/press/pr/date/20%s/html/%s" % (d.group(1), u)
+        pag = cf.baixar(url, headers=cf.NAVEGADOR).decode("utf-8", "replace")
+        ps = [_texto(x) for x in re.findall(r"<p[^>]*>(.*?)</p>", pag[pag.find("<main"):], re.S)]
+        ini = next(i for i, x in enumerate(ps) if re.fullmatch(r"\d{1,2} [A-Z][a-z]+ 20\d\d", x))
+        fim = next(i for i, x in enumerate(ps) if x.startswith(("The President of the ECB will", "Disclaimer")))
+        par = [x for x in ps[ini + 1:fim] if x and x != "***"]
+        dir1 = _direcao_bce(par[0])
+        taxas = next((x for x in par if "deposit facility" in x and "will" in x), "")
+        dir2 = ("alta" if "will be increased" in taxas else "corte" if "will be decreased" in taxas
+                else "manutencao" if "remain unchanged" in taxas else None)
+        if not dir1 or dir1 != dir2:
+            raise RuntimeError("BCE %s: direção do 1º parágrafo (%s) difere da das taxas (%s)" % (iso, dir1, dir2))
+        out.append(dict(data=iso, url=url, paragrafos=par, direcao=dir1))
+    if len(out) < 14 or out[-1]["data"] != "2026-12-17" or out[-1]["direcao"] != "alta":
+        raise RuntimeError("BCE: lista de comunicados incompleta (%d, último %s)" % (len(out), out[-1]["data"]))
+    print("  BCE: %d comunicados, de %s a %s" % (len(out), out[0]["data"], out[-1]["data"]))
+    return dict(id="bce-comunicados", tipo="comunicados", titulo="Comparador dos comunicados do BCE",
+                subtitulo="Escolha dois comunicados: o que saiu do texto aparece riscado em vermelho, o que entrou, "
+                          "em verde",
+                fonte="BCE (decisões de política monetária)", site="BCE", comunicados=out,
+                padraoAnterior=_referencia(out, "BCE"))
+
+
+def comunicados_boe():
+    """Monetary Policy Summary do Banco da Inglaterra desde 2025 (a parte de cima da página de cada reunião, antes
+    da ata). Conferência: a direção do título da página ("reduced", "maintained", "increased") bate com a do voto
+    no 1º parágrafo."""
+    ja = _ja_baixados("boe-comunicados")
+    out = []
+    for ano in (2025, 2026):
+        for mes in MESES_NOME:
+            url = BOE + "/monetary-policy-summary-and-minutes/%d/%s-%d" % (ano, mes, ano)
+            antigo = [c for c in ja.values() if c["url"] == url]
+            if antigo:
+                out.append(antigo[0])
+                continue
+            try:
+                pag = cf.baixar(url, headers=cf.NAVEGADOR, tentativas=2).decode("utf-8", "replace")
+            except RuntimeError:
+                continue                                  # mês sem reunião
+            tit = _texto(re.search(r"<title>(.*?)</title>", pag, re.S).group(1))
+            m = re.search(r"Bank Rate (reduced|maintained|increased)", tit, re.I)
+            if not m:
+                continue
+            dir1 = {"reduced": "corte", "maintained": "manutencao", "increased": "alta"}[m.group(1).lower()]
+            pub = re.search(r"Published on\s*(\d{1,2}) (\w+) (20\d\d)", pag)
+            iso = "%s-%02d-%02d" % (pub.group(3), MESES_NOME.index(pub.group(2).lower()) + 1, int(pub.group(1)))
+            i = pag.find("Monetary Policy Summary, ")
+            j = pag.find("<h2", i + 10)
+            par = [_texto(x) for x in re.findall(r"<p[^>]*>(.*?)</p>", pag[i:j], re.S)]
+            par = [x for x in par if x]
+            voto = next(x for x in par if "voted" in x)
+            v = re.search(r"voted [^.]*?to (reduce|maintain|increase)", voto)
+            dir2 = v and {"reduce": "corte", "maintain": "manutencao", "increase": "alta"}[v.group(1)]
+            if dir1 != dir2:
+                raise RuntimeError("BoE %s: título (%s) difere do voto (%s)" % (iso, dir1, dir2))
+            out.append(dict(data=iso, url=url, paragrafos=par, direcao=dir1))
+    out.sort(key=lambda c: c["data"])
+    if len(out) < 14 or out[-1]["data"] != "2026-12-17" or out[-1]["direcao"] != "manutencao":
+        raise RuntimeError("BoE: lista de comunicados incompleta (%d, último %s)" % (len(out), out[-1]["data"]))
+    if not any("5-4" in x or "5–4" in x for x in out[-1]["paragrafos"]):
+        raise RuntimeError("BoE: o comunicado de dezembro não traz o placar de 5 a 4")
+    print("  BoE: %d comunicados, de %s a %s" % (len(out), out[0]["data"], out[-1]["data"]))
+    cinco = [c["data"] for c in out if re.search(r"majority of 5[-–]4", c["paragrafos"][0] + " " +
+                                                  next(x for x in c["paragrafos"] if "voted" in x))]
+    print("  BoE: placar de 5 a 4 em %d das %d reuniões desde 2025: %s" % (len(cinco), len(out), ", ".join(cinco)))
+    return dict(id="boe-comunicados", tipo="comunicados", titulo="Comparador dos comunicados do Banco da Inglaterra",
+                subtitulo="Escolha dois comunicados: o que saiu do texto aparece riscado em vermelho, o que entrou, "
+                          "em verde",
+                fonte="Banco da Inglaterra (Monetary Policy Summary)", site="Banco da Inglaterra", comunicados=out,
+                padraoAnterior=_referencia(out, "BoE"))
 
 
 # ================================================================ seções
 
 SECOES = [
+    ("Resumo", None),
+    ("O que mudou nos comunicados", "bce-comunicados"),
+    ("", "boe-comunicados"),
     ("O BCE sobe, o Banco da Inglaterra segura", "juros-bce-boe"),
     ("Por que os juros sobem: o choque de energia", "energia-brent-ttf"),
     ("", "hicp-contribuicoes"),
@@ -1066,9 +1094,6 @@ SECOES = [
     ("", "defesa-producao"),
     ("", "obras-infraestrutura"),
     ("O placar de 5 a 4", "boe-votos"),
-    ("O mercado de crédito", "credito-padroes"),
-    ("", "credito-juros"),
-    ("", "credito-crescimento"),
     ("Japão", None),
 ]
 
@@ -1112,7 +1137,7 @@ def main():
               ("IA", (grafico_ia_setores, grafico_uk_contribuicao_setores, grafico_investimento_ativos)),
               ("Governo", (grafico_gasto_governo, grafico_investimento_publico, grafico_defesa, grafico_obras)),
               ("Placar", (tabela_votos,)),
-              ("Crédito", (grafico_credito_padroes, grafico_credito_juros, grafico_credito_crescimento))]
+              ("Comunicados", (comunicados_bce, comunicados_boe))]
     for nome, fs in passos:
         print(nome + "…")
         for f in fs:

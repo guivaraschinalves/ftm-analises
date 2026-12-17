@@ -1,5 +1,26 @@
 # 17/12/26 - O BCE sobe juros, o Banco da Inglaterra segura
 
+## Resumo
+
+- **Juros:** o BCE subiu os juros em 0,25 ponto, e a taxa de depósito vai a 2,75%. O Banco da Inglaterra manteve a Bank Rate em 4%, por 5 a 4, depois de subir em novembro.
+- **Por quê:** o choque de energia da guerra com o Irã. A inflação está em 3,7% na Zona do Euro, quase metade vinda direto da energia, e em 3,6% no Reino Unido, onde pesam mais os serviços.
+- **Atividade:** o Reino Unido surpreendeu, com o PIB crescendo 0,7% no 3º trimestre e o desemprego caindo. A Zona do Euro cresce pouco e de forma desigual: 0,2% sem a Irlanda.
+- **IA:** os setores ligados à IA crescem bem acima do resto da economia nos dois, com mais força no Reino Unido.
+- **Governo:** a despesa pública já passa de 50% do PIB na Zona do Euro, e a produção de armas e munições está 81% acima de 2021.
+- **Placar:** os quatro votos vencidos no Banco da Inglaterra queriam subir de novo, e o comunicado diz que uma nova alta já em fevereiro é possível.
+
+## O que mudou nos comunicados
+
+No BCE, o comparador abre no comunicado de setembro, a última vez em que ele subiu os juros. Entrou o choque de energia "mais persistente", com efeitos que "ainda estão se desdobrando", e entraram como motores do crescimento a expansão global da IA e o gasto do governo com infraestrutura e defesa. Saiu a "resiliência maior do que a esperada" da economia, que estava em setembro.
+
+As projeções também mudaram: a inflação de 2027 passou de 2,5% para 3,1%, e a do núcleo, de 2,6% para 2,8%. E entrou uma ressalva nova: os riscos para a inflação continuam para cima, mas "ficaram mais equilibrados".
+
+##
+
+No Banco da Inglaterra, o comparador abre em setembro, a última manutenção antes da alta de novembro. O placar foi de 6 a 3 para 5 a 4, com mais membros querendo subir. A energia, que em setembro ainda subia, agora "caiu desde a reunião anterior", e a atividade forte virou um risco: a resiliência "pode tornar os efeitos sobre os outros preços mais prováveis".
+
+O ponto mais importante é o fim do texto. Entrou a frase de que os dados não justificam "uma segunda alta seguida", mas que uma nova alta "já em fevereiro é possível".
+
 ## O BCE sobe, o Banco da Inglaterra segura
 fonte: bce-pr | BCE, decisão de política monetária (17/12/2026) | https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html
 fonte: boe-mps | Banco da Inglaterra, Monetary Policy Summary e ata (reunião encerrada em 16/12/2026) | https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026
@@ -43,9 +64,11 @@ Os dois estão longe da meta, e quase empatados no índice cheio. A diferença e
 fonte: ons-pib | ONS, primeira estimativa do PIB do 3º trimestre de 2026 | https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/gdpfirstquarterlyestimateuk/julytoseptember2026
 fonte: eurostat-pib | Eurostat, contas nacionais trimestrais (namq_10_gdp) | https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table
 
-Os dois bancos disseram que a atividade surpreendeu, mas isso vale muito mais para o Reino Unido. Lá, o [PIB cresceu 0,7%](fonte:ons-pib) no 3º trimestre, e a ata fala em "mais resiliência do que o esperado, em parte por causa do gasto com IA".
+A atividade surpreendeu mesmo no Reino Unido. Lá, o [PIB cresceu 0,7%](fonte:ons-pib) no 3º trimestre, e a ata fala em "mais resiliência do que o esperado, em parte por causa do gasto com IA".
 
-Na Zona do Euro, o [número cheio](fonte:eurostat-pib) foi 0,4%, mas ele é inflado pela Irlanda. Sem ela, o crescimento foi de 0,2%, como diz o BCE: a economia "continua crescendo, embora mais devagar".
+O BCE falou em resiliência maior que a esperada em setembro, mas não agora. Na [declaração](fonte:bce-is) de dezembro, a economia deve seguir crescendo "de forma modesta, mas desigual entre os setores": a indústria e os serviços ligados à IA crescem, o gasto do governo com infraestrutura e defesa ajuda, e o turismo enfraquece. A energia cara pesa na confiança e no consumo, e o crédito mais caro freia o investimento em imóveis.
+
+No [número cheio](fonte:eurostat-pib), o PIB da Zona do Euro cresceu 0,4%, mas ele é inflado pela Irlanda. Sem ela, foram 0,2%, como diz o BCE: a economia "continua crescendo, embora mais devagar".
 
 ##
 
@@ -100,25 +123,11 @@ Nas obras, o quadro é desigual. A engenharia civil, que inclui estradas, ferrov
 
 ## O placar de 5 a 4
 
-O placar de 5 a 4 é raro e mostra um comitê dividido sobre o tamanho do aperto. Os cinco que mantiveram, entre eles o presidente Andrew Bailey, viram poucos sinais de efeitos de segunda rodada e um pico de inflação menor: perto de 4% no meio de 2027, contra cerca de 5% na projeção de novembro.
+O placar de 5 a 4 é o mais apertado possível num comitê de nove, mas não é raro no Banco da Inglaterra: foi o placar de 6 das 16 reuniões desde 2025. O diferente agora é a direção: é a primeira vez desde 2025 que os vencidos de um 5 a 4 querem subir os juros, e o comitê está dividido sobre o tamanho do aperto.
+
+Os cinco que mantiveram, entre eles o presidente Andrew Bailey, viram poucos sinais de efeitos de segunda rodada e um pico de inflação menor: perto de 4% no meio de 2027, contra cerca de 5% na projeção de novembro.
 
 Os quatro que queriam subir acham que os juros não estão restritivos o bastante. Pill chamou a manutenção de "uma oportunidade perdida", e Greene disse que a desinflação "parou antes mesmo da guerra com o Irã". Do outro lado, Taylor disse que a alta de novembro foi "um seguro pontual" e que "seguro não é de graça".
-
-## O mercado de crédito
-fonte: bls | BCE, Bank Lending Survey | https://www.ecb.europa.eu/stats/ecb_surveys/bank_lending_survey/html/index.en.html
-fonte: ccs | Banco da Inglaterra, Credit Conditions Survey (3º trimestre de 2026) | https://www.bankofengland.co.uk/credit-conditions-survey/2026/2026-q3
-
-Nos Estados Unidos, começamos a ver sinais de aperto no crédito. Na Europa, os bancos também estão mais duros, mas sem uma quebra. Na [pesquisa do BCE](fonte:bls) de outubro, os bancos apertaram o crédito às empresas e ao consumo; no Reino Unido, a [pesquisa do Banco da Inglaterra](fonte:ccs) mostra menos oferta de crédito imobiliário, ao consumo e às pequenas empresas.
-
-##
-
-O custo do crédito subiu. O financiamento imobiliário na Zona do Euro foi a 3,7% ao ano em outubro, e o crédito às empresas, a 3,9%. No Reino Unido, a hipoteca fixa de dois anos chegou a 5,3%, e a ata diz que os juros das hipotecas subiram entre 1,2 e 1,3 ponto desde fevereiro.
-
-##
-
-Mesmo assim, o volume de crédito segue crescendo. Na Zona do Euro, o crédito às empresas cresce 4,5% em 12 meses e às famílias, 3,1%. No Reino Unido, o crédito imobiliário cresce 3,2% e o crédito ao consumo, 7,4%: a ata diz que o crescimento do crédito "segue resiliente apesar do aumento do custo".
-
-Ou seja: há aperto nas condições, mas ainda não um credit crunch. O ponto de atenção é o crédito ao consumo e às pequenas empresas, onde os bancos mais fecharam a torneira.
 
 ## Japão
 
