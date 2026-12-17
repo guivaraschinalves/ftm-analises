@@ -56,7 +56,8 @@ PARES = [("defasagem-combustiveis.md", "defasagem-combustiveis.json"),
          ("missao-global-miami.md", "missao-global-miami.json"),
          ("migracao-europa.md", "migracao-europa.json"),
          ("relatorio-wealth-2026-12.md", "relatorio-wealth-2026-12.json"),
-         ("mundo-sobe-juros.md", "mundo-sobe-juros.json")]
+         ("mundo-sobe-juros.md", "mundo-sobe-juros.json"),
+         ("bce-boe-dezembro.md", "bce-boe-dezembro.json")]
 
 
 def aplicar(nome_texto, nome_json):
