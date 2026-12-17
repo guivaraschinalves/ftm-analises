@@ -113,6 +113,9 @@ def simular(g, e):
 
 def bloco_grafico(g):
     t = g.get("tipo")
+    if t == "comunicados" and g.get("variantes"):
+        # um cartão com um comparador por banco central: um bloco por variante
+        return "\n\n".join(f"**{v['rot']}**\n\n" + bloco_grafico(dict(v, tipo=t)) for v in g["variantes"])
     if t == "comunicados":
         c = g["comunicados"][-1]
         ant = g["comunicados"][-2]["data"] if len(g["comunicados"]) > 1 else None

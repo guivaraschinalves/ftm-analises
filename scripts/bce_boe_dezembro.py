@@ -951,17 +951,18 @@ def _texto(x):
     return re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", "", x))).strip()
 
 
-def _ja_baixados(gid):
-    """Comunicado não muda depois de publicado: reaproveita os que já estão no JSON anterior."""
+def _ja_baixados():
+    """Comunicado não muda depois de publicado: reaproveita os que já estão no JSON anterior, pelo link."""
+    out = {}
     try:
         with open(SAIDA, encoding="utf-8") as f:
             for sec in json.load(f)["secoes"]:
                 for g_ in sec["graficos"]:
-                    if g_.get("id") == gid:
-                        return {c["data"]: c for c in g_["comunicados"]}
+                    for v in [g_] + g_.get("variantes", []):
+                        out.update({c["url"]: c for c in v.get("comunicados", [])})
     except (OSError, ValueError, KeyError):
         pass
-    return {}
+    return out
 
 
 def _referencia(lista, nome):
@@ -984,7 +985,7 @@ def _direcao_bce(t):
 def comunicados_bce():
     """Decisões de política monetária do BCE desde 2025 (o press release de cada reunião). Conferência: a direção
     do 1º parágrafo bate com a do parágrafo das taxas ("will be increased", "decreased", "remain unchanged")."""
-    ja = _ja_baixados("bce-comunicados")
+    ja = _ja_baixados()
     urls = []
     for ano in (2025, 2026):
         pag = cf.baixar(ECB + "/press/govcdec/mopo/%d/html/index_include.en.html" % ano,
@@ -994,10 +995,10 @@ def comunicados_bce():
     for u in sorted(urls):
         d = re.match(r"ecb\.mp(\d{2})(\d{2})(\d{2})", u)
         iso = "20%s-%s-%s" % d.groups()
-        if iso in ja:
-            out.append(ja[iso])
-            continue
         url = ECB + "/press/pr/date/20%s/html/%s" % (d.group(1), u)
+        if url in ja:
+            out.append(ja[url])
+            continue
         pag = cf.baixar(url, headers=cf.NAVEGADOR).decode("utf-8", "replace")
         ps = [_texto(x) for x in re.findall(r"<p[^>]*>(.*?)</p>", pag[pag.find("<main"):], re.S)]
         ini = next(i for i, x in enumerate(ps) if re.fullmatch(r"\d{1,2} [A-Z][a-z]+ 20\d\d", x))
@@ -1013,10 +1014,7 @@ def comunicados_bce():
     if len(out) < 14 or out[-1]["data"] != "2026-12-17" or out[-1]["direcao"] != "alta":
         raise RuntimeError("BCE: lista de comunicados incompleta (%d, último %s)" % (len(out), out[-1]["data"]))
     print("  BCE: %d comunicados, de %s a %s" % (len(out), out[0]["data"], out[-1]["data"]))
-    return dict(id="bce-comunicados", tipo="comunicados", titulo="Comparador dos comunicados do BCE",
-                subtitulo="Escolha dois comunicados: o que saiu do texto aparece riscado em vermelho, o que entrou, "
-                          "em verde",
-                fonte="BCE (decisões de política monetária)", site="BCE", comunicados=out,
+    return dict(rot="BCE", fonte="BCE (decisões de política monetária)", site="BCE", comunicados=out,
                 padraoAnterior=_referencia(out, "BCE"))
 
 
@@ -1024,14 +1022,13 @@ def comunicados_boe():
     """Monetary Policy Summary do Banco da Inglaterra desde 2025 (a parte de cima da página de cada reunião, antes
     da ata). Conferência: a direção do título da página ("reduced", "maintained", "increased") bate com a do voto
     no 1º parágrafo."""
-    ja = _ja_baixados("boe-comunicados")
+    ja = _ja_baixados()
     out = []
     for ano in (2025, 2026):
         for mes in MESES_NOME:
             url = BOE + "/monetary-policy-summary-and-minutes/%d/%s-%d" % (ano, mes, ano)
-            antigo = [c for c in ja.values() if c["url"] == url]
-            if antigo:
-                out.append(antigo[0])
+            if url in ja:
+                out.append(ja[url])
                 continue
             try:
                 pag = cf.baixar(url, headers=cf.NAVEGADOR, tentativas=2).decode("utf-8", "replace")
@@ -1063,19 +1060,23 @@ def comunicados_boe():
     cinco = [c["data"] for c in out if re.search(r"majority of 5[-–]4", c["paragrafos"][0] + " " +
                                                   next(x for x in c["paragrafos"] if "voted" in x))]
     print("  BoE: placar de 5 a 4 em %d das %d reuniões desde 2025: %s" % (len(cinco), len(out), ", ".join(cinco)))
-    return dict(id="boe-comunicados", tipo="comunicados", titulo="Comparador dos comunicados do Banco da Inglaterra",
+    return dict(rot="Banco da Inglaterra", fonte="Banco da Inglaterra (Monetary Policy Summary)",
+                site="Banco da Inglaterra", comunicados=out, padraoAnterior=_referencia(out, "BoE"))
+
+
+def grafico_comunicados():
+    """Os dois comparadores num cartão só (um slide na apresentação), com um botão por banco central."""
+    return dict(id="comunicados-bce-boe", tipo="comunicados",
+                titulo="Comparador dos comunicados do BCE e do Banco da Inglaterra",
                 subtitulo="Escolha dois comunicados: o que saiu do texto aparece riscado em vermelho, o que entrou, "
-                          "em verde",
-                fonte="Banco da Inglaterra (Monetary Policy Summary)", site="Banco da Inglaterra", comunicados=out,
-                padraoAnterior=_referencia(out, "BoE"))
+                          "em verde", variantes=[comunicados_bce(), comunicados_boe()])
 
 
 # ================================================================ seções
 
 SECOES = [
     ("Resumo", None),
-    ("O que mudou nos comunicados", "bce-comunicados"),
-    ("", "boe-comunicados"),
+    ("O que mudou nos comunicados", "comunicados-bce-boe"),
     ("O BCE sobe, o Banco da Inglaterra segura", "juros-bce-boe"),
     ("Por que os juros sobem: o choque de energia", "energia-brent-ttf"),
     ("", "hicp-contribuicoes"),
@@ -1107,12 +1108,12 @@ def _ids_secoes():
 
 
 def engrossar(grafico):
-    """Linhas grossas, como no Gasto público: 5 na série principal (largura 3 no script), 4 nas demais; as linhas
+    """Linhas grossas (pedido dele, 17/12): 7 na série principal (largura 3 no script), 6 nas demais; as linhas
     de referência (tracejadas) ficam como estão."""
     for s in grafico.get("series", []) + [s for v in grafico.get("variantes", []) for s in v.get("series", [])]:
         if s.get("tipo") in ("barra", "faixa", "pontos") or s.get("traco"):
             continue
-        s["largura"] = 5 if (s.get("largura") or 2) >= 3 else 4
+        s["largura"] = 7 if (s.get("largura") or 2) >= 3 else 6
 
 
 def ligar_trimestrais(grafico):
@@ -1137,7 +1138,7 @@ def main():
               ("IA", (grafico_ia_setores, grafico_uk_contribuicao_setores, grafico_investimento_ativos)),
               ("Governo", (grafico_gasto_governo, grafico_investimento_publico, grafico_defesa, grafico_obras)),
               ("Placar", (tabela_votos,)),
-              ("Comunicados", (comunicados_bce, comunicados_boe))]
+              ("Comunicados", (grafico_comunicados,))]
     for nome, fs in passos:
         print(nome + "…")
         for f in fs:

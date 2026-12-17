@@ -5266,8 +5266,11 @@
     if (!forcar && cartao.chave === chave) return;
     cartao.chave = chave;
     if (graficoDe(cartao).tipo === "comunicados") {
-      // montado uma vez: as escolhas do leitor ficam no próprio DOM
+      // montado uma vez: as escolhas do leitor ficam no próprio DOM; com
+      // variantes (um banco central por botão), remonta ao trocar de banco
       cartao.frame.style.aspectRatio = "";
+      if (cartao.frame.firstChild && cartao.comparadorDe !== (cartao.variante || 0)) cartao.frame.innerHTML = "";
+      cartao.comparadorDe = cartao.variante || 0;
       if (!cartao.frame.firstChild) cartao.frame.appendChild(montarComparador(graficoDe(cartao)));
       return;
     }

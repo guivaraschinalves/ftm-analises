@@ -15,8 +15,6 @@ No BCE, o comparador abre no comunicado de setembro, a última vez em que ele su
 
 As projeções também mudaram: a inflação de 2027 passou de 2,5% para 3,1%, e a do núcleo, de 2,6% para 2,8%. E entrou uma ressalva nova: os riscos para a inflação continuam para cima, mas "ficaram mais equilibrados".
 
-##
-
 No Banco da Inglaterra, o comparador abre em setembro, a última manutenção antes da alta de novembro. O placar foi de 6 a 3 para 5 a 4, com mais membros querendo subir. A energia, que em setembro ainda subia, agora "caiu desde a reunião anterior", e a atividade forte virou um risco: a resiliência "pode tornar os efeitos sobre os outros preços mais prováveis".
 
 O ponto mais importante é o fim do texto. Entrou a frase de que os dados não justificam "uma segunda alta seguida", mas que uma nova alta "já em fevereiro é possível".
