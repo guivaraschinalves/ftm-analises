@@ -45,9 +45,12 @@ AS FONTES E AS CONTAS
   - IA nos dados realizados: valor adicionado por setor (Eurostat namq_10_a10;
     ONS MGDP, mensal, com as contribuições publicadas EDNK/EDNN/EDMY) e
     investimento por ativo (Eurostat namq_10_an6; ONS CXNV e PN2).
-  - Governo: Eurostat (gov_10a_main, despesa total em % do PIB), conferido
-    contra o FMI (Fiscal Monitor, que também dá o Reino Unido, até 2024); SIPRI (gasto militar em % do PIB);
-    Eurostat (gov_10a_main, investimento público, P51G, em % do PIB).
+  - Governo, nos dados mais recentes: despesa total e investimento (P51G) em % do
+    PIB, acumulados em 4 trimestres (Eurostat gov_10q_ggnfa e namq_10_gdp, conferidos
+    com o anual gov_10a_main; Reino Unido: ONS KX5Q, mensal, NNBF e YBHA, conferidos
+    com o FMI e o KH7R); produção mensal de armas e munições (Eurostat sts_inpr_m,
+    C254) e de engenharia civil (sts_copr_m, F42; ONS Construction output, MV38),
+    conferidas contra a variação publicada.
   - Crédito: BCE (Bank Lending Survey, BSI e MIR) e Banco da Inglaterra (Credit
     Conditions Survey, anexo de 2026 T3; IADB).
 """
@@ -88,8 +91,11 @@ BOE_MPS = "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2
 BOE_CCS = "https://www.bankofengland.co.uk/credit-conditions-survey/2026/2026-q3"
 BOE_CCS_XLSX = "https://www.bankofengland.co.uk/-/media/boe/files/credit-conditions-survey/2026/ccs-2026-q3-annex.xlsx"
 BCE_BLS = "https://www.ecb.europa.eu/stats/ecb_surveys/bank_lending_survey/html/index.en.html"
-SIPRI_XLSX = "https://www.sipri.org/sites/default/files/SIPRI-Milex-data-1949-2025.xlsx"
+ONS_PSF_TME = ("https://www.ons.gov.uk/generator?format=csv&uri=/economy/governmentpublicsectorandtaxes/"
+               "publicsectorfinance/timeseries/kx5q/pusf")
 ONS = "https://www.ons.gov.uk/file?uri="
+CONSTR_XLSX = ONS + ("/businessindustryandtrade/constructionindustry/datasets/outputintheconstructionindustry/current/"
+                     "bulletindataset2.xlsx")
 ONS_MM23 = ONS + "/economy/inflationandpriceindices/datasets/consumerpriceindices/current/mm23.csv"
 ONS_PN2 = ONS + "/economy/grossdomesticproductgdp/datasets/secondestimateofgdp/current/pn2.csv"
 ONS_MGDP = ONS + "/economy/grossdomesticproductgdp/datasets/gdpmonthlyestimateuktimeseriesdataset/current/mgdp.csv"
@@ -685,89 +691,204 @@ PAISES_GOV = [("EA20", None, "Zona do Euro", BRANCO), ("DE", "DEU", "Alemanha", 
               ("FR", "FRA", "França", VERMELHO), ("IT", "ITA", "Itália", VERDE), ("ES", "ESP", "Espanha", AZUL_CL)]
 
 
+def soma4(s):
+    """Soma móvel de 4 trimestres (chaves de fim de trimestre 'AAAA-MM')."""
+    out = {}
+    for k in s:
+        ks = [cf.mes_mais(k, -3 * i) for i in range(4)]
+        if all(x in s for x in ks):
+            out[k] = sum(s[x] for x in ks)
+    return out
+
+
+def trimestres_de_meses(s):
+    """Soma dos 3 meses de cada trimestre completo, na chave do último mês."""
+    out = {}
+    for k in s:
+        if len(k) == 7 and int(k[5:]) % 3 == 0:
+            ks = [cf.mes_mais(k, -i) for i in range(3)]
+            if all(x in s for x in ks):
+                out[k] = sum(s[x] for x in ks)
+    return out
+
+
+def mm3(s):
+    """Média móvel de 3 meses."""
+    out = {}
+    for k in s:
+        ks = [cf.mes_mais(k, -i) for i in range(3)]
+        if len(k) == 7 and all(x in s for x in ks):
+            out[k] = sum(s[x] for x in ks) / 3
+    return out
+
+
+def gov_trimestral(item):
+    """{país: {trimestre: % do PIB, acumulado em 4 trimestres}} do Eurostat (gov_10q_ggnfa e namq_10_gdp, sem
+    ajuste, em euros), conferido com o anual (gov_10a_main) no 4º trimestre de cada ano desde 2015."""
+    geos = [c for c, _, _, _ in PAISES_GOV]
+    g = eurostat("gov_10q_ggnfa", ["geo"], geo=geos, unit="MIO_EUR", sector="S13", s_adj="NSA", na_item=item,
+                 sinceTimePeriod="2014-Q1")
+    y = eurostat("namq_10_gdp", ["geo"], geo=geos, unit="CP_MEUR", s_adj="NSA", na_item="B1GQ",
+                 sinceTimePeriod="2014-Q1")
+    a = eurostat("gov_10a_main", ["geo"], geo=geos, unit="PC_GDP", sector="S13", na_item=item, sinceTimePeriod="2015")
+    out = {}
+    for c, _, nome, _ in PAISES_GOV:
+        gs, ys = soma4(g[c]), soma4(y[c])
+        out[c] = {k: 100 * gs[k] / ys[k] for k in gs if k in ys and k >= "2015-03"}
+        comuns = [ano for ano in a[c] if ano + "-12" in out[c]]
+        pior = max(abs(out[c][ano + "-12"] - a[c][ano]) for ano in comuns)
+        if len(comuns) < 8 or pior > 0.35:
+            raise RuntimeError("%s %s: trimestral acumulado difere do anual em %.2f p.p." % (item, nome, pior))
+        k = max(out[c])
+        print("  %s %s: %s %.1f%% do PIB (4T19 %.1f%%; anual confere em %d anos, maior diferença %.2f)"
+              % (item, nome, k, out[c][k], out[c]["2019-12"], len(comuns), pior))
+    return out
+
+
 def grafico_gasto_governo():
-    """Eurostat (até o ano passado) para a Zona do Euro e os países, conferido com o FMI (Fiscal Monitor,
-    pelo DataMapper, até 2024); o Reino Unido, fora do Eurostat, vem do FMI."""
-    fmi = mm.imf_mapper("exp")
-    es = eurostat("gov_10a_main", ["geo"], geo=[c for c, _, _, _ in PAISES_GOV], unit="PC_GDP", sector="S13",
-                  na_item="TE", sinceTimePeriod="2000")
-    series = []
-    for c, iso, nome, cor in PAISES_GOV:
-        s = es[c]
-        if iso:
-            # desde 2010: em 2000 o Eurostat lança a venda das licenças de celular como despesa negativa
-            comuns = [a for a in s if int(a) in fmi[iso] and a >= "2010"]
-            pior = max(abs(s[a] - fmi[iso][int(a)]) for a in comuns)
-            if len(comuns) < 10 or pior > 2.0:
-                raise RuntimeError("gasto do governo %s: Eurostat difere do FMI em %.1f p.p." % (nome, pior))
-            print("  gasto do governo %s 2019 %.1f%%, %s %.1f%% (FMI confere em %d anos, maior diferença %.1f)"
-                  % (nome, s["2019"], max(s), s[max(s)], len(comuns), pior))
-        else:
-            print("  gasto do governo %s 2019 %.1f%%, %s %.1f%%" % (nome, s["2019"], max(s), s[max(s)]))
-        series.append(serie(nome, cor, {k + "-12": v for k, v in s.items()}, 1, rotulo=True,
-                            largura=3 if cor == BRANCO else 2))
-    uk = {"%d-12" % a: v for a, v in fmi["GBR"].items() if a >= 2000}
-    print("  gasto do governo Reino Unido (FMI) 2019 %.1f%%, %s %.1f%%" % (uk["2019-12"], max(uk), uk[max(uk)]))
-    series.append(serie("Reino Unido (até 2024)", VINHO, uk, 1, rotulo=True, largura=2))
-    return dict(id="gasto-governo-pib", titulo="Despesa total do governo geral",
-                subtitulo="%% do PIB, anual, de 2000 a %s; Reino Unido até 2024" % max(es["EA20"]),
+    """Despesa total acumulada em 4 trimestres, % do PIB. Zona do Euro e países: Eurostat (conferido com o anual);
+    Reino Unido: despesa total do setor público (ONS, mensal, somada por trimestre) sobre o PIB nominal."""
+    es = gov_trimestral("TE")
+    series = [serie(nome, cor, es[c], 1, rotulo=True, largura=3 if cor == BRANCO else 2)
+              for c, _, nome, cor in PAISES_GOV]
+    tme = {k: v for k, v in ons(ONS_PSF_TME)["KX5Q"].items() if len(k) == 7}
+    pib_uk = {k: v for k, v in ons(ONS_PN2)["YBHA"].items() if len(k) == 7}
+    t4, y4 = soma4(trimestres_de_meses(tme)), soma4(pib_uk)
+    uk = {k: 100 * t4[k] / y4[k] for k in t4 if k in y4 and k >= "2015-03"}
+    fmi = mm.imf_mapper("exp")["GBR"]
+    pior = max(abs(uk["%d-12" % a] - fmi[a]) for a in range(2015, 2025) if "%d-12" % a in uk and a in fmi)
+    if pior > 3.0:
+        raise RuntimeError("Reino Unido: despesa do setor público difere do FMI (governo geral) em %.1f p.p." % pior)
+    k = max(uk)
+    print("  despesa RU (KX5Q/YBHA): %s %.1f%% do PIB, 4T19 %.1f%%; último mês da despesa %s (FMI, governo geral, "
+          "confere até %.1f p.p.)" % (k, uk[k], uk["2019-12"], max(tme), pior))
+    series.append(serie("Reino Unido", VINHO, uk, 1, rotulo=True, largura=2))
+    return dict(id="gasto-governo-pib", titulo="Despesa total do governo",
+                subtitulo="%% do PIB, acumulada em 4 trimestres, desde 2015; até o %s" % tri_rot(max(es["EA20"])),
                 unidade="pct1", periodoPadrao="tudo",
-                fonte="Eurostat (gov_10a_main), conferido com o FMI (Fiscal Monitor); Reino Unido: FMI",
+                fonte="Eurostat (gov_10q_ggnfa e namq_10_gdp) e ONS (finanças públicas e PIB); FtM",
+                nota="Reino Unido: despesa total do setor público, que inclui as estatais, até o %s." % tri_rot(k),
                 series=series)
 
 
 def grafico_defesa():
-    b = cf.baixar(SIPRI_XLSX, headers=cf.NAVEGADOR)
-    a = csu.xlsx(b, "Share of GDP")
-    cab = next(r for r in sorted(a) if a[r].get("A", "").strip() == "Country")
-    anos = {}
-    for col, v in a[cab].items():
-        try:
-            anos[col] = int(float(v))
-        except ValueError:
-            pass
-    paises = [("Poland", "Polônia", VINHO), ("United Kingdom", "Reino Unido", BRANCO), ("France", "França", VERMELHO),
-              ("Germany", "Alemanha", AZUL), ("Spain", "Espanha", AZUL_CL), ("Italy", "Itália", VERDE)]
+    """Produção de armas e munições (CNAE 25.4), mensal, Eurostat. Conferência: a variação mensal refeita do índice
+    contra a publicada."""
+    geos = [("EA20", "Zona do Euro", BRANCO), ("DE", "Alemanha", AZUL), ("FR", "França", VERMELHO),
+            ("IT", "Itália", VERDE)]
+    filtros = dict(geo=[c for c, _, _ in geos], nace_r2="C254", s_adj="SCA", sinceTimePeriod="2019-01")
+    i = eurostat("sts_inpr_m", ["geo"], unit="I21", **filtros)
+    v = eurostat("sts_inpr_m", ["geo"], unit="PCH_PRE", **filtros)
     series = []
-    for en, nome, cor in paises:
-        r = next(r for r in sorted(a) if r > cab and a[r].get("A", "").strip() == en)
-        s = {}
-        for col, ano in anos.items():
-            if ano >= 2014:
-                try:
-                    s["%d-12" % ano] = 100 * float(a[r][col])
-                except (KeyError, ValueError):
-                    pass
-        if not s or max(s) < "2025-12" or not all(0.3 < v < 8 for v in s.values()):
-            raise RuntimeError("SIPRI %s: série estranha %r" % (en, s))
-        print("  defesa %s: 2014 %.2f%%, 2022 %.2f%%, 2025 %.2f%%" % (nome, s["2014-12"], s["2022-12"], s["2025-12"]))
-        series.append(serie(nome, cor, s, 2, rotulo=True, largura=3 if cor == BRANCO else 2))
-    return dict(id="defesa-pib", titulo="Gasto militar dos países europeus",
-                subtitulo="% do PIB, anual, de 2014 a 2025; meta da Otan de 2% até 2024, de 3,5% (mais 1,5% de "
-                          "gastos ligados à defesa) até 2035",
-                unidade="pct1", periodoPadrao="tudo", fonte="SIPRI (Military Expenditure Database)",
-                link="https://www.sipri.org/databases/milex", rotuloLink="Ver no SIPRI",
-                series=[mm.linha_fixa("2%", CINZA, 2.0, [k for k, _ in series[0]["dados"]])] + series)
+    for c, nome, cor in geos:
+        ref = {k: 100 * (x / i[c][cf.mes_mais(k, -1)] - 1) for k, x in i[c].items() if cf.mes_mais(k, -1) in i[c]}
+        comuns = [k for k in ref if k in v[c]]
+        pior = max(abs(ref[k] - v[c][k]) for k in comuns)
+        if len(comuns) < 60 or pior > 0.6:
+            raise RuntimeError("armas e munições %s: variação refeita difere da publicada em %.2f" % (nome, pior))
+        s = mm3(i[c])
+        k = max(s)
+        print("  armas e munições %s %s: %.1f (2021 = 100, média de 3 meses); 2019 %.1f; m/m confere (%.2f)"
+              % (nome, k, s[k], sum(i[c]["2019-%02d" % m] for m in range(1, 13)) / 12, pior))
+        series.append(serie(nome, cor, s, 1, rotulo=True, largura=3 if cor == BRANCO else 2))
+    return dict(id="defesa-producao", titulo="Produção de armas e munições",
+                subtitulo="Índice, 2021 = 100, média móvel de 3 meses, com ajuste sazonal, desde 2019",
+                unidade="ind", fonte="Eurostat (sts_inpr_m)",
+                nota="Reino Unido e Espanha não publicam o índice mensal desse setor.",
+                series=[mm.linha_fixa("2021", CINZA, 100.0, [k for k, _ in series[0]["dados"]])] + series)
+
+
+def construcao_uk():
+    """Obras de infraestrutura (novas) na Grã-Bretanha, volume, com ajuste sazonal (ONS, Construction output)."""
+    b = cf.baixar(CONSTR_XLSX, headers=cf.NAVEGADOR)
+
+    def coluna(aba, rotulo):
+        a = csu.xlsx(b, aba)
+        cab = next(r for r in sorted(a) if a[r].get("A", "").strip() == "Time period")
+        col = next(c for c, x in a[cab].items() if x.strip() == rotulo)
+        out = {}
+        for r in sorted(a):
+            m = re.fullmatch(r"([A-Z][a-z]{2}) (\d{4})", a[r].get("A", "").strip())
+            if m and col in a[r]:
+                out["%s-%02d" % (m.group(2), MESES_EN[m.group(1).upper()])] = float(a[r][col])
+        return out
+
+    idx, a12p = coluna("Table 1a", "Infrastructure new work"), coluna("Table 3b", "Infrastructure new work")
+    ref = a12(idx)
+    comuns = [k for k in ref if k in a12p]
+    pior = max(abs(ref[k] - a12p[k]) for k in comuns)
+    if len(comuns) < 60 or pior > 0.3:
+        raise RuntimeError("obras de infraestrutura RU: variação refeita difere da publicada em %.2f" % pior)
+    print("  obras de infraestrutura RU %s: %.1f (2024 = 100); 12 meses %.1f%% (confere, %.2f)"
+          % (max(idx), idx[max(idx)], a12p[max(a12p)], pior))
+    return idx
+
+
+def grafico_obras():
+    """Produção da engenharia civil (CNAE 42: estradas, ferrovias, redes), mensal; Reino Unido: obras novas de
+    infraestrutura. Tudo em 2021 = 100."""
+    geos = [("EA20", "Zona do Euro", BRANCO), ("DE", "Alemanha", AZUL), ("FR", "França", VERMELHO),
+            ("ES", "Espanha", AZUL_CL)]
+    filtros = dict(geo=[c for c, _, _ in geos], nace_r2="F42", s_adj="SCA", sinceTimePeriod="2018-11")
+    i = eurostat("sts_copr_m", ["geo"], unit="I21", **filtros)
+    v = eurostat("sts_copr_m", ["geo"], unit="PCH_PRE", **filtros)
+    series = []
+    for c, nome, cor in geos:
+        ref = {k: 100 * (x / i[c][cf.mes_mais(k, -1)] - 1) for k, x in i[c].items() if cf.mes_mais(k, -1) in i[c]}
+        comuns = [k for k in ref if k in v[c]]
+        pior = max(abs(ref[k] - v[c][k]) for k in comuns)
+        if len(comuns) < 60 or pior > 0.6:
+            raise RuntimeError("engenharia civil %s: variação refeita difere da publicada em %.2f" % (nome, pior))
+        s = desde(mm3(i[c]), "2019-01")
+        print("  engenharia civil %s %s: %.1f (2021 = 100, média de 3 meses); m/m confere (%.2f)"
+              % (nome, max(s), s[max(s)], pior))
+        series.append(serie(nome, cor, s, 1, rotulo=True, largura=3 if cor == BRANCO else 2))
+    uk = construcao_uk()
+    b21 = sum(uk["2021-%02d" % m] for m in range(1, 13)) / 12
+    s = desde(mm3({k: 100 * x / b21 for k, x in uk.items()}), "2019-01")
+    print("  obras de infraestrutura RU %s: %.1f (2021 = 100, média de 3 meses)" % (max(s), s[max(s)]))
+    series.append(serie("Reino Unido (infraestrutura)", VINHO, s, 1, rotulo=True, largura=2))
+    return dict(id="obras-infraestrutura", titulo="Produção de obras de engenharia civil e infraestrutura",
+                subtitulo="Índice, 2021 = 100, média móvel de 3 meses, com ajuste sazonal, desde 2019",
+                unidade="ind", fonte="Eurostat (sts_copr_m) e ONS (Construction output); FtM",
+                eixo=dict(zero=False),
+                nota="Engenharia civil: estradas, ferrovias, redes de energia e água. Reino Unido: obras novas de "
+                     "infraestrutura (Grã-Bretanha). A Itália não publica o índice.",
+                series=[mm.linha_fixa("2021", CINZA, 100.0, [k for k, _ in series[0]["dados"]])] + series)
 
 
 def grafico_investimento_publico():
-    geos = [("EA20", "Zona do Euro", BRANCO), ("DE", "Alemanha", AZUL), ("FR", "França", VERMELHO),
-            ("IT", "Itália", VERDE), ("ES", "Espanha", AZUL_CL)]
-    g = eurostat("gov_10a_main", ["geo"], geo=[c for c, _, _ in geos], unit="PC_GDP", sector="S13", na_item="P51G",
-                 sinceTimePeriod="2010")
-    series = []
-    for c, n, cor in geos:
-        s = g[c]
-        print("  investimento público %s: 2019 %.1f%%, %s %.1f%%" % (n, s["2019"], max(s), s[max(s)]))
-        series.append(serie(n, cor, {k + "-12": v for k, v in s.items()}, 1, rotulo=True,
-                            largura=3 if cor == BRANCO else 2))
-    uk = ons(ONS_PN2)["DLWF"]
-    k = max(k for k in uk if len(k) == 7)
-    print("  investimento do governo RU (DLWF, volume) %s: %+.1f%% no trimestre, %+.1f%% em 12 meses"
-          % (k, 100 * (uk[k] / uk[cf.mes_mais(k, -3)] - 1), 100 * (uk[k] / uk[cf.mes_mais(k, -12)] - 1)))
-    return dict(id="investimento-publico", titulo="Investimento do governo geral na Zona do Euro",
-                subtitulo="Formação bruta de capital fixo do governo, %% do PIB, anual, de 2010 a %s" % max(g["EA20"]),
-                unidade="pct1", periodoPadrao="tudo", fonte="Eurostat (gov_10a_main)", series=series)
+    """Investimento do governo (formação bruta de capital fixo) acumulado em 4 trimestres, % do PIB."""
+    es = gov_trimestral("P51G")
+    series = [serie(nome, cor, es[c], 1, rotulo=True, largura=3 if cor == BRANCO else 2)
+              for c, _, nome, cor in PAISES_GOV]
+    cx, pn2 = ons(ONS_CXNV), ons(ONS_PN2)
+    inv = {k: v for k, v in cx["NNBF"].items() if len(k) == 7}
+    y = {k: v for k, v in pn2["YBHA"].items() if len(k) == 7}
+    i4, y4 = soma4(inv), soma4(y)
+    uk = {k: 100 * i4[k] / y4[k] for k in i4 if k in y4 and k >= "2015-03"}
+    # conferência: a ONS amarra a série dessazonalizada ao total do ano. O crescimento do ano-calendário
+    # do NNBF (sem ajuste) tem de bater com o de um índice encadeado pela variação trimestral publicada (KH7P).
+    qq = {k: v for k, v in pn2["KH7P"].items() if len(k) == 7}
+    idx, x = {}, 100.0
+    for q in sorted(qq):
+        x *= 1 + qq[q] / 100
+        idx[q] = x
+    ra, rs = a12(i4), a12(soma4(idx))
+    comuns = [k for k in rs if k in ra and k.endswith("-12") and k >= "2015-12"]
+    pior = max(abs(ra[k] - rs[k]) for k in comuns)
+    if len(comuns) < 8 or pior > 0.5:
+        raise RuntimeError("investimento do governo RU: crescimento anual difere do KH7P em %.2f" % pior)
+    k = max(uk)
+    print("  investimento do governo RU (NNBF/YBHA) %s: %.1f%% do PIB, 4T19 %.1f%%; KH7P confere em %d anos (%.2f)"
+          % (k, uk[k], uk["2019-12"], len(comuns), pior))
+    series.append(serie("Reino Unido", VINHO, uk, 1, rotulo=True, largura=2))
+    return dict(id="investimento-publico", titulo="Investimento do governo",
+                subtitulo="Formação bruta de capital fixo do governo, %% do PIB, acumulada em 4 trimestres, desde "
+                          "2015; até o %s" % tri_rot(max(es["EA20"])),
+                unidade="pct1", periodoPadrao="tudo",
+                fonte="Eurostat (gov_10q_ggnfa e namq_10_gdp) e ONS (contas nacionais); FtM",
+                nota="Reino Unido até o %s." % tri_rot(k), series=series)
 
 
 # ================================================================ 6. o placar
@@ -941,8 +1062,9 @@ SECOES = [
     ("", "uk-pib-contribuicao-setores"),
     ("", "investimento-ativos"),
     ("O gasto do governo com defesa e investimento", "gasto-governo-pib"),
-    ("", "defesa-pib"),
     ("", "investimento-publico"),
+    ("", "defesa-producao"),
+    ("", "obras-infraestrutura"),
     ("O placar de 5 a 4", "boe-votos"),
     ("O mercado de crédito", "credito-padroes"),
     ("", "credito-juros"),
@@ -957,6 +1079,15 @@ def _ids_secao(i):
 
 def _ids_secoes():
     return [x for _, i in SECOES for x in _ids_secao(i)]
+
+
+def engrossar(grafico):
+    """Linhas grossas, como no Gasto público: 5 na série principal (largura 3 no script), 4 nas demais; as linhas
+    de referência (tracejadas) ficam como estão."""
+    for s in grafico.get("series", []) + [s for v in grafico.get("variantes", []) for s in v.get("series", [])]:
+        if s.get("tipo") in ("barra", "faixa", "pontos") or s.get("traco"):
+            continue
+        s["largura"] = 5 if (s.get("largura") or 2) >= 3 else 4
 
 
 def ligar_trimestrais(grafico):
@@ -979,7 +1110,7 @@ def main():
               ("Metas e atividade", (grafico_inflacao_meta, grafico_pib_trimestral, grafico_pib_paises,
                                      grafico_desemprego, grafico_consumo_pib)),
               ("IA", (grafico_ia_setores, grafico_uk_contribuicao_setores, grafico_investimento_ativos)),
-              ("Governo", (grafico_gasto_governo, grafico_defesa, grafico_investimento_publico)),
+              ("Governo", (grafico_gasto_governo, grafico_investimento_publico, grafico_defesa, grafico_obras)),
               ("Placar", (tabela_votos,)),
               ("Crédito", (grafico_credito_padroes, grafico_credito_juros, grafico_credito_crescimento))]
     for nome, fs in passos:
@@ -992,10 +1123,11 @@ def main():
         raise SystemExit("gráficos que ninguém gerou: %s" % ", ".join(faltam))
     for x in g.values():
         ligar_trimestrais(x)
+        engrossar(x)
     secoes = [dict(titulo=t, texto="", fontes=[], figuras=[], graficos=[g[x] for x in _ids_secao(i)])
               for t, i in SECOES]
     doc = dict(atualizado=HOJE, referencia=HOJE, formato="artigo", grupo=GRUPO, assunto=ASSUNTO,
-               fonte="BCE, Banco da Inglaterra, BIS, Eurostat, ONS, FMI, SIPRI, EIA e Yahoo Finance",
+               fonte="BCE, Banco da Inglaterra, BIS, Eurostat, ONS, FMI, EIA e Yahoo Finance",
                secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)

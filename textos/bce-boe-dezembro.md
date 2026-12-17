@@ -81,18 +81,22 @@ Aqui vale o alerta do próprio Banco da Inglaterra: o investimento em IA aumenta
 
 ## O gasto do governo com defesa e investimento
 
-O BCE citou também o gasto do governo com infraestrutura e defesa como motor do crescimento. O governo já é muito grande na Europa: a despesa pública passa de 50% do PIB na Alemanha, na Itália e na França, que está em 57%. Na Zona do Euro, subiu de 47,0% do PIB em 2019 para 49,8% em 2025.
+O BCE citou também o gasto do governo com infraestrutura e defesa como motor do crescimento. O governo já é muito grande na Europa: nos quatro trimestres até junho, a despesa pública passou de 50% do PIB na Alemanha, na Itália e na França, que está em 57,5%. Na Zona do Euro, subiu de 47,0% do PIB no fim de 2019 para 50,1%; no Reino Unido, de 38,8% para 44,4% até setembro.
+
+##
+
+O investimento público também cresce. Na Zona do Euro, foi de 3,0% do PIB no fim de 2019 para 3,7%; na Itália, de 2,4% para 4,0%. No Reino Unido, chegou a 3,5% do PIB, e só no 3º trimestre cresceu 13,6%, em volume.
 
 ##
 fonte: sipri | SIPRI, Military Expenditure Database | https://www.sipri.org/databases/milex
 
-O gasto militar é o que mais muda. Segundo o [SIPRI](fonte:sipri), a Alemanha dobrou o gasto, de 1,1% do PIB em 2014 para 2,3% em 2025, e a Polônia já está em 4,5%. A Espanha passou de 1,3% para 2,1%, e o Reino Unido está em 2,35%.
+O gasto militar ainda não sai em dados mensais, mas a produção de armas e munições sai, e mostra a virada. Até outubro, a produção na Zona do Euro estava 81% acima da média de 2021, e na Alemanha, 2,5 vezes maior. Segundo o [SIPRI](fonte:sipri), a Alemanha dobrou o gasto militar, de 1,1% do PIB em 2014 para 2,3% em 2025, e o Reino Unido está em 2,35%.
 
 ##
 
-O investimento público também cresce. Na Zona do Euro, foi de 3,0% do PIB em 2019 para 3,7% em 2025; na Itália, de 2,4% para 3,9%. No Reino Unido, o investimento do governo cresceu 13,6% no 3º trimestre e 19,6% em 12 meses, em volume.
-
 Para quem olha pela ótica da escola austríaca, isso tem custo. O gasto público com defesa e obras disputa capital e mão de obra com o setor privado, num momento de energia cara e juros subindo, e o BCE pediu que as ajudas contra o choque de energia sejam "temporárias, focadas e sob medida".
+
+Nas obras, o quadro é desigual. A engenharia civil, que inclui estradas, ferrovias e redes de energia, está 15% acima de 2021 na Zona do Euro e 14% na Alemanha, mas segue abaixo na França e na Espanha, e as obras de infraestrutura britânicas estão perto do nível de 2021.
 
 ## O placar de 5 a 4
 
