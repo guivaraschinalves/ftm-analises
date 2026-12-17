@@ -554,6 +554,92 @@ def grafico_desemprego():
                         serie("Reino Unido", VERMELHO, uk, 1, largura=3, rotulo=True)])
 
 
+ONS_TS = "https://www.ons.gov.uk/employmentandlabourmarket/%s/timeseries/%s/lms/data"
+
+
+def ons_ts(caminho, cdid):
+    """Série mensal da ONS pela API de timeseries: 'AAAA MMM' ou 'AAAA MMM-MMM' (média de 3 meses, no mês
+    final) -> 'AAAA-MM'."""
+    j = json.loads(cf.baixar(ONS_TS % (caminho, cdid), headers=cf.NAVEGADOR))
+    out = {}
+    for x in j["months"]:
+        if not x["value"]:
+            continue
+        m = re.fullmatch(r"(\d{4}) ([A-Z]{3})(?:-([A-Z]{3}))?", x["label"])
+        if not m:
+            continue
+        a, m1 = int(m.group(1)), MESES_EN[m.group(2)]
+        m3 = MESES_EN[m.group(3)] if m.group(3) else m1
+        out["%d-%02d" % (a + (1 if m3 < m1 else 0), m3)] = float(x["value"])
+    if not out:
+        raise RuntimeError("ONS %s sem dados" % cdid)
+    return out
+
+
+def grafico_contratacoes():
+    """Pouca contratação, pouca demissão (pedido dele, 17/12: o 'no hire, no fire' dos EUA também na Europa?).
+    Zona do Euro: fluxos da pesquisa de força de trabalho (lfsi_long_q, EA21; o EA20 não tem a série).
+    Reino Unido: taxa de vagas abertas (N4JE) e de demissões (BEIR). EUA: contratações e demissões do JOLTS."""
+    d = eurostat("lfsi_long_q", ["unit", "wstatus"], geo="EA21", s_adj="SA", sex="T", sinceTimePeriod="2021-Q1")
+    achou, perdeu = d[("PC_UNE", "UNE_EMP")], d[("PC_EMP", "EMP_UNE")]
+    # conferência: as taxas publicadas contra os fluxos em milhares sobre o estoque de origem
+    for taxa, fluxo, origem in ((achou, "UNE_EMP", "UNE"), (perdeu, "EMP_UNE", "EMP")):
+        for k, v in taxa.items():
+            tot = sum(d[("THS_PER", origem + "_" + w)][k] for w in ("EMP", "UNE", "INAC"))
+            if abs(100 * d[("THS_PER", fluxo)][k] / tot - v) > 0.1:
+                raise RuntimeError("lfsi_long_q %s %s: %.2f publicado, %.2f refeito" % (fluxo, k, v,
+                                                                                    100 * d[("THS_PER", fluxo)][k] / tot))
+    print("  ZE: acharam emprego %s %.1f%% (mín. %.1f, máx. %.1f); perderam %.1f%%" % (
+        max(achou), achou[max(achou)], min(achou.values()), max(achou.values()), perdeu[max(perdeu)]))
+
+    # a taxa de vagas (N4JE) é mensal: entra na média de 3 meses, como as demissões
+    vagas = desde(mm3(ons_ts("peoplenotinwork/unemployment", "n4je")), INI)
+    vagas_ant = ons_ts("peopleinwork/employmentandemployeetypes", "ap2z")
+    # conferência: contra a taxa antiga, por 100 empregos e já em média de 3 meses (AP2Z), onde as duas existem
+    # (a maior distância desde 2001 é de 0,23 ponto, na pandemia)
+    comum = [k for k in vagas if k in vagas_ant]
+    if len(comum) < 24 or max(abs(vagas[k] - vagas_ant[k]) for k in comum) > 0.3:
+        raise RuntimeError("N4JE e AP2Z divergem")
+    dem = desde(ons_ts("peoplenotinwork/redundancies", "beir"), INI)
+    dem_n = ons_ts("peoplenotinwork/redundancies", "beao")
+    # conferência: nível / taxa por mil = empregados (milhares), que no Reino Unido ficam entre 25 e 32 milhões
+    for k in dem:
+        emp = dem_n[k] * 1000 / dem[k]
+        if not 25000 < emp < 32000:
+            raise RuntimeError("BEAO/BEIR %s: %.0f mil empregados" % (k, emp))
+    print("  RU: vagas %s %.1f%% (2019 %.1f%%); demissões %s %.1f por mil (2019 %.1f)" % (
+        max(vagas), vagas[max(vagas)], sum(vagas[k] for k in vagas if k[:4] == "2019") / 12, max(dem), dem[max(dem)],
+        sum(dem[k] for k in dem if k[:4] == "2019") / 12))
+
+    contr, layoff = desde(fred("JTSHIR"), INI), desde(fred("JTSLDR"), INI)
+    # conferência: contratações em milhares sobre o emprego (payroll) do mesmo mês
+    nivel, payroll = fred("JTSHIL"), fred("PAYEMS")
+    pior = max(abs(100 * nivel[k] / payroll[k] - contr[k]) for k in contr if k in nivel and k in payroll)
+    if pior > 0.15:
+        raise RuntimeError("JOLTS: taxa de contratação difere da refeita em %.2f" % pior)
+    print("  EUA: contratações %s %.1f%%; demissões %.1f%%" % (max(contr), contr[max(contr)], layoff[max(layoff)]))
+
+    v_ea = [serie("Desempregados que acharam emprego no trimestre", BRANCO, achou, 1, largura=3, rotulo=True),
+            serie("Empregados que perderam o emprego (dir.)", VERMELHO, perdeu, 1, largura=2, rotulo=True, dir=True,
+                  unidade="%")]
+    v_uk = [serie("Vagas abertas, % dos empregos", BRANCO, vagas, 1, largura=3, rotulo=True),
+            serie("Demissões por mil empregados (dir.)", VERMELHO, dem, 1, largura=2, rotulo=True, dir=True,
+                  unidade="pts")]
+    v_us = [serie("Contratações no mês", BRANCO, contr, 1, largura=3, rotulo=True),
+            serie("Demissões no mês (dir.)", VERMELHO, layoff, 1, largura=2, rotulo=True, dir=True, unidade="%")]
+    # o subtítulo muda com o país (cada um mede de um jeito): vai inteiro em cada variante
+    return dict(id="contratacoes-demissoes", titulo="Contratações e demissões", unidade="%",
+                eixo=dict(zero=False), periodoPadrao="tudo", series=v_ea, varianteNoSubtitulo=False,
+                subtitulo="Com ajuste sazonal; demissões no eixo da direita", fonte="Eurostat (lfsi_long_q)",
+                variantes=[dict(rot="Zona do Euro", series=v_ea, fonte="Eurostat (lfsi_long_q)",
+                                eixo2=dict(min=0, max=4),
+                                subtitulo="Zona do Euro · % dos desempregados e dos empregados, trimestral, desde 2021"),
+                           dict(rot="Reino Unido", series=v_uk, fonte="ONS (N4JE e BEIR)", unidade2="pts",
+                                subtitulo="Reino Unido · média de 3 meses, desde 2019"),
+                           dict(rot="EUA", series=v_us, fonte="BLS (JOLTS)",
+                                subtitulo="EUA · % do emprego, mensal, desde 2019")])
+
+
 def grafico_consumo_pib():
     p = pib()
     g, uk = p["es"], p["uk"]
@@ -1046,6 +1132,7 @@ SECOES = [
     ("", "pib-ea-uk"),
     ("", "pib-paises-3tri"),
     ("", "desemprego-ea-uk"),
+    ("", "contratacoes-demissoes"),
     ("", "consumo-pib"),
     ("O boom de IA também está lá?", "ia-setores"),
     ("", "uk-pib-contribuicao-setores"),
@@ -1094,7 +1181,7 @@ def main():
               ("Energia e inflação", (grafico_energia, grafico_hicp_contribuicoes, grafico_cpi_uk_contribuicoes,
                                       grafico_energia_familias)),
               ("Metas e atividade", (grafico_inflacao_meta, grafico_pib_trimestral, grafico_pib_paises,
-                                     grafico_desemprego, grafico_consumo_pib)),
+                                     grafico_desemprego, grafico_contratacoes, grafico_consumo_pib)),
               ("IA", (grafico_ia_setores, grafico_uk_contribuicao_setores, grafico_investimento_ativos)),
               ("Governo", (grafico_gasto_governo, grafico_investimento_publico, grafico_defesa, grafico_obras)),
               ("Placar", (tabela_votos,)),
