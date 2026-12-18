@@ -994,6 +994,8 @@ body.apres-aberta { overflow: hidden; }
 .apres-l-fonte { position: absolute; right: 15px; bottom: 8px; margin: 0; font-size: 16px; color: var(--ink-2); }
 .apres-foto img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transition: filter .6s ease; }
 .apres-foto img.desfocada { filter: blur(14px) brightness(.55); }
+/* imagem do texto (slide de apresentação): inteira, sem cortar, com a fonte embaixo */
+.apres-imagem img { position: absolute; left: 20px; top: 16px; width: 1880px; height: 1024px; object-fit: contain; }
 .apres-passos { position: absolute; inset: 0; }
 .apres-caixa { position: absolute; top: 90px; width: 720px; transform: translateX(-50%); padding: 26px 34px 14px;
   background: rgba(6, 22, 48, .78); border: 1px solid rgba(255, 255, 255, .18); border-radius: 22px;

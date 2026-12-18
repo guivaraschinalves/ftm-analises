@@ -4011,14 +4011,25 @@
       var h = no.querySelector(".artigo-secao-titulo");
       if (h) secao = h.textContent.trim();
       var textos = [].filter.call(no.children, function (x) { return x.classList.contains("artigo-texto"); });
-      [].forEach.call(no.querySelectorAll(".card"), function (raiz) {
+      var onde = [parte, secao].filter(Boolean).join(" · ");
+      [].forEach.call(no.querySelectorAll(".card, figure.figura"), function (raiz) {
+        // imagem do texto ("figura:" no .md, como os slides do RPM): uma lâmina
+        // só dela, na ordem da página; vídeo não entra
+        if (raiz.tagName === "FIGURE") {
+          var im = raiz.querySelector(":scope > img");
+          if (!im) return;
+          var fonte = raiz.querySelector(".figura-fonte");
+          lista.push({ tipo: "imagem", src: im.getAttribute("src"), alt: im.getAttribute("alt") || "",
+                       fonte: fonte ? fonte.textContent.trim() : "", onde: onde, textos: textos });
+          return;
+        }
         var c = cartaoDe(raiz);
         if (!c) return;
         // "slideJunto": cartões seguidos com a mesma marca dividem um slide (em grade)
         var junto = c.grafico.slideJunto, ult = lista[lista.length - 1];
         if (junto && ult && ult.tipo === "grafico" && ult.junto === junto) { ult.cartoes.push(c); return; }
         lista.push({ tipo: "grafico", cartao: c, cartoes: [c], junto: junto || null,
-                     onde: [parte, secao].filter(Boolean).join(" · "), textos: textos });
+                     onde: onde, textos: textos });
       });
     });
     return lista;
@@ -4227,6 +4238,13 @@
       lamina("apres-parte").appendChild(html("span", { texto: s.titulo }));
       return;
     }
+    if (s.tipo === "imagem") {
+      // a imagem inteira na lâmina (sem cortar), e a fonte embaixo
+      var li = lamina("apres-imagem");
+      li.appendChild(html("img", { src: s.src, alt: s.alt }));
+      if (s.fonte) li.appendChild(html("p", { "class": "apres-l-fonte", texto: "Fonte: " + s.fonte }));
+      return;
+    }
     if (s.cartoes && s.cartoes.length > 1) {
       // slide com vários gráficos: grade de 2 colunas; com 3, o terceiro ocupa
       // a coluna da direita inteira, desenhado em pé
@@ -4351,7 +4369,7 @@
     var s = apres.slides[i];
     pintarSlide(animar !== false);
     apres.contador.textContent = (i + 1) + " / " + n;
-    apres.onde.textContent = s.tipo === "grafico" ? s.onde : s.tipo === "parte" ? s.titulo : "";
+    apres.onde.textContent = s.tipo === "grafico" || s.tipo === "imagem" ? s.onde : s.tipo === "parte" ? s.titulo : "";
     apres.progresso.style.width = (n > 1 ? i / (n - 1) * 100 : 100) + "%";
     apres.setaAnt.disabled = i === 0;
     apres.setaProx.disabled = i === n - 1;
