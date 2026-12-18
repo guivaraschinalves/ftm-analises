@@ -66,7 +66,7 @@ fonte: comex | Ministério do Desenvolvimento, Indústria, Comércio e Serviços
 ##
 
 - **Déficit maior:** a renda primária ficou negativa em US$ 79,2 bilhões de janeiro a novembro, ante US$ 71,2 bilhões em 2025.
-- **Lucros e dividendos:** a despesa com lucros e dividendos subiu 17%, de US$ 72,0 bilhões para US$ 84,3 bilhões. Pesaram lucros maiores e o real mais forte (dólar médio de R$ 5,60 para R$ 5,19), que aumenta o valor em dólares do lucro feito em reais.
+- **Lucros e dividendos:** a despesa com lucros e dividendos subiu 17%, de US$ 72,0 bilhões para US$ 84,3 bilhões.
 - **Novembro:** o real enfraqueceu (dólar médio de R$ 5,66) e estrangeiros tiraram US$ 2,7 bilhões em ações e fundos.
 
 ##
