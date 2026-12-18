@@ -54,5 +54,10 @@ fonte: bce-is | BCE, declaração de política monetária (17/12/2026) | https:/
 - O [Banco do Japão](fonte:boj) diz que a economia deve se apoiar nas "várias medidas do governo" e na demanda global por IA (o investimento público, porém, segue "mais ou menos estável").
 
 ## O iene
+fonte: tb3 | Federal Reserve, título do Tesouro americano de 3 meses (H.15, via FRED DTB3) | https://fred.stlouisfed.org/series/DTB3
 
-Os juros de 3 meses no Japão saíram de 0,07% em 2019 para 1,93% agora, mas o iene enfraqueceu, de 108 para 162 ienes por dólar (com o eixo do iene invertido, as linhas andam em sentidos opostos). Os juros subiram, mas seguem abaixo da inflação, e o iene fraco encarece a importação, um dos motivos que o banco cita para a inflação ao produtor.
+Em 2026, os juros de 3 meses no Japão subiram de 1,07% para 1,93%, e o iene enfraqueceu junto, de 156 para 162 ienes por dólar. Parece estranho (juros mais altos costumam fortalecer a moeda), mas aqui entra o carry trade, que é tomar emprestado em iene, onde o juro é baixo, e aplicar em dólar, onde é mais alto.
+
+- O título de 3 meses dos [EUA](fonte:tb3) subiu de 3,57% para 4,28% no ano, porque o Fed também subiu juros.
+- A diferença entre os dois quase não mudou (de 2,5 para 2,35 pontos), então a operação segue rendendo, e quem a faz continua vendendo iene.
+- É crédito barato em iene financiando ativos no resto do mundo. Por isso o desmonte costuma ser brusco quando o Japão aperta de verdade, como em agosto de 2024.

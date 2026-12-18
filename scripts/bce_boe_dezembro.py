@@ -350,12 +350,13 @@ def tibor_3m():
                                                                                           max(t)))
     print("  TIBOR 3m: %d dias até %s (%.3f%%); fim de mês x OCDE desde 2025 em %d meses, pior %s (%.4f pp)"
           % (len(t), max(t), t[max(t)], len(comuns), pior, dif))
+    tibor_3m.ultimo = t
     return t
 
 
 def grafico_iene_juros():
-    """TIBOR de 3 meses e ienes por dólar (Yahoo, fechamento), diários. Conferência: o dólar-iene do Yahoo contra o
-    do Fed (H.10) nos dias em comum."""
+    """TIBOR de 3 meses e ienes por dólar (Yahoo, fechamento), diários, em 2026. Conferência: o dólar-iene do Yahoo
+    contra o do Fed (H.10) nos dias em comum, desde 2024."""
     j3 = {k: v for k, v in tibor_3m().items() if k >= INI}
     dia = fred("DEXJPUS", False)
     yh = wd.yahoo("JPY=X", "2019-01-01")
@@ -376,25 +377,26 @@ def grafico_iene_juros():
                            % (len(comuns), 100 * med, 100 * pior_mes, max(yh)))
     print("  dólar-iene Yahoo x Fed: %d dias, mediana %.2f%%, pior dia %.1f%%, pior média mensal %.2f%%"
           % (len(comuns), 100 * med, 100 * difs[-1], 100 * pior_mes))
-    fx = {k: v for k, v in yh.items() if k >= INI}
-    ks = [k for k in j3 if k in fx]
-    import statistics
-    for ini in (INI, "2022-01"):
-        kk = [k for k in ks if k >= ini]
-        print("  correlação TIBOR 3m x ienes por dólar desde %s: %.2f (%d dias)"
-              % (ini, statistics.correlation([j3[k] for k in kk], [fx[k] for k in kk]), len(kk)))
-    for k in (ks[0], max(ks)):
-        print("  %s: TIBOR 3m %.3f%%, %.2f ienes por dólar" % (k, j3[k], fx[k]))
-    k = max(fx)
-    print("  dólar-iene no Yahoo em %s: %.2f (máximo desde 2019: %.2f em %s)"
-          % (k, fx[k], max(fx.values()), max(fx, key=fx.get)))
+    # Só 2026 (pedido dele, 18/12), no formato do gráfico que ele mandou: iene sem inverter, os dois subindo juntos
+    ini = "2026-01-01"
+    j3 = {k: v for k, v in j3.items() if k >= ini}
+    fx = {k: v for k, v in yh.items() if k >= ini}
+    # o carry trade do texto: diferença entre o título de 3 meses dos EUA (H.15) e a TIBOR de 3 meses
+    tb = fred("DTB3", False)
+    if max(tb) < "2026-12-10":
+        raise RuntimeError("DTB3 parado em %s" % max(tb))
+    for d in ("2025-12-31", "2026-07-28", max(fx)):
+        kj, kf, kt = (max(x for x in s if x <= d) for s in (tibor_3m.ultimo, yh, tb))
+        print("  %s: TIBOR 3m %.2f%% (%s), título de 3 meses dos EUA %.2f%% (%s), diferença %.2f ponto; %.2f ienes "
+              "por dólar (%s)" % (d, tibor_3m.ultimo[kj], kj, tb[kt], kt, tb[kt] - tibor_3m.ultimo[kj], yh[kf], kf))
+    print("  iene em 2026: mais forte %.2f em %s, mais fraco %.2f em %s"
+          % (min(fx.values()), min(fx, key=fx.get), max(fx.values()), max(fx, key=fx.get)))
     return dict(id="iene-juros-3m", titulo="Juros de 3 meses e iene no Japão", unidade="%",
-                subtitulo="Diário, desde 2019; ienes por dólar no eixo da direita, invertido (para cima, iene mais "
-                          "forte)",
+                subtitulo="Diário, em 2026; ienes por dólar no eixo da direita",
                 diario=True, buracoMax=12, periodoPadrao="tudo",
                 fonte="JBA TIBOR Administration (TIBOR de 3 meses) e Yahoo Finance; conferidos com a OCDE e o "
                       "Federal Reserve (H.10)",
-                eixo2=dict(inverter=True), unidade2="ind",
+                unidade2="ind",
                 series=[serie("Juros de 3 meses (TIBOR)", BRANCO, j3, 2, largura=3, rotulo=True),
                         dict(serie("Ienes por dólar (dir.)", VERMELHO, fx, 1, largura=2, rotulo=True, dir=True),
                              unidade="ind")])
