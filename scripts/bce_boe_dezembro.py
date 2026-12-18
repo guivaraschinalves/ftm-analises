@@ -5,9 +5,10 @@ Banco da Inglaterra segura" (pedido dele em 17/12/2026): as decisões de
 dezembro do BCE (alta de 0,25, depósito a 2,75%) e do Banco da Inglaterra
 (manutenção em 4% por 5 a 4), o choque de energia, metas e atividade, o boom
 de IA nos dados realizados, o gasto do governo com defesa e investimento e o
-placar do MPC, com comparadores dos comunicados no topo. A última seção fica reservada para o Banco do Japão
-(entra no dia seguinte). Fica em rascunho (fora do PUBLICAR do lps-ftm) até ele
-liberar.
+placar do MPC, com comparadores dos comunicados no topo. No fim, o Banco do
+Japão (alta para 1,5% em 18/12/2026): juros dos quatro bancos centrais, IPC dos
+países, inflação no Japão, iene e juros de 3 meses e juro real. Fica em
+rascunho (fora do PUBLICAR do lps-ftm) até ele liberar.
 
 Uso:
     python3 scripts/bce_boe_dezembro.py
@@ -51,9 +52,12 @@ AS FONTES E AS CONTAS
     com o FMI e o KH7R); produção mensal de armas e munições (Eurostat sts_inpr_m,
     C254) e de engenharia civil (sts_copr_m, F42),
     conferidas contra a variação publicada.
-  - Comunicados: decisões de política monetária do BCE (press release) e Monetary
-    Policy Summary do Banco da Inglaterra, desde 2025. Conferência: a direção lida
-    no texto (alta, corte, manutenção) bate com o título/decisão de cada página.
+  - Japão: CPI do Statistics Bureau (e-Stat, conferido com a OCDE), PPI e
+    comunicados do Banco do Japão (API e site), juros de 3 meses da OCDE (FRED),
+    dólar-iene do Fed (H.10) conferido com o Yahoo; juros de política do BIS.
+  - Comunicados: decisões de política monetária do BCE (press release), Monetary
+    Policy Summary do Banco da Inglaterra e comunicados do Banco do Japão, desde
+    2025. Conferência: a direção lida no texto (alta, corte, manutenção) bate com o título/decisão de cada página.
 """
 import csv
 import datetime
@@ -100,7 +104,8 @@ ONS_MGSX = "https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/une
 
 # Decisão anunciada que o BIS (WS_CBPOL) ainda não trouxe: (vigência, taxa, link).
 # Trocar a cada decisão nova; quando o BIS alcançar a data, a entrada passa a ser só conferida.
-BC_ANUNCIADAS = {"XM": ("2026-12-23", 2.75, BCE_PR)}
+BC_ANUNCIADAS = {"XM": ("2026-12-23", 2.75, BCE_PR),
+                 "JP": ("2026-12-21", 1.5, "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf")}
 INI = "2019-01"
 
 # O BCE na declaração de 17/12/2026: "Adjusting for the volatility of Irish GDP, growth slowed to
@@ -988,6 +993,252 @@ def tabela_votos():
                 colunas=[{"rot": "Membro"}, {"rot": "Voto"}, {"rot": "Argumento"}], linhas=linhas)
 
 
+# ================================================================ 6. Japão
+
+BOJ = "https://www.boj.or.jp"
+BOJ_DEZ = BOJ + "/en/mopo/mpmdeci/mpr_2026/k261218a.pdf"
+# CPI do Japão (MIC/Statistics Bureau), série longa mensal, base 2020, no e-Stat. O arquivo é trocado a cada
+# divulgação; a conferência abaixo exige o mês esperado.
+ESTAT_CPI = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032103842&fileKind=1"
+BOJ_API = "https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=%s&code=%s&startDate=%s"
+# Decisões de juros de dezembro de 2026 (dia do anúncio), para a conta dos quatro bancos centrais
+DECISOES_DEZ = {"US": "2026-12-09", "XM": "2026-12-17", "JP": "2026-12-18"}
+
+
+def a12m(s):
+    return {k: v for k, v in a12(s).items() if len(k) == 7}
+
+
+_CPI_JP = {}
+
+
+def cpi_jp():
+    """{código: {mês: índice}}: 0001 = geral, 0161 = sem alimentos frescos (o "core" do BoJ), 0178 = sem alimentos
+    frescos e energia. Conferências: média de 2020 = 100 e a variação em 12 meses do geral bate com a da OCDE
+    (FRED JPNCPIALLMINMEI, que vai até 2021)."""
+    if not _CPI_JP:
+        linhas = list(csv.reader(io.StringIO(cf.baixar(ESTAT_CPI, headers=cf.NAVEGADOR).decode("shift_jis",
+                                                                                             "replace"))))
+        cods = next(l for l in linhas[:5] if l and "0161" in l)
+        col = {c: cods.index(c) for c in ("0001", "0161", "0178")}
+        for l in linhas:
+            if l and re.fullmatch(r"\d{6}", l[0]):
+                for c, i in col.items():
+                    if l[i].strip():
+                        _CPI_JP.setdefault(c, {})["%s-%s" % (l[0][:4], l[0][4:])] = float(l[i])
+        for c, s in _CPI_JP.items():
+            media = sum(v for k, v in s.items() if k[:4] == "2020") / 12
+            if abs(media - 100) > 0.05:
+                raise RuntimeError("CPI do Japão %s: média de 2020 = %.2f" % (c, media))
+        oc = a12m(fred("JPNCPIALLMINMEI"))
+        nos = a12m(_CPI_JP["0001"])
+        comuns = [k for k in oc if k in nos and k >= "2019-01"]
+        pior = max(abs(oc[k] - nos[k]) for k in comuns)
+        if len(comuns) < 24 or pior > 0.15:
+            raise RuntimeError("CPI do Japão x OCDE: %d meses, maior diferença %.2f" % (len(comuns), pior))
+        print("  CPI do Japão: até %s; confere com a OCDE em %d meses (maior diferença %.2f)"
+              % (max(_CPI_JP["0001"]), len(comuns), pior))
+        if max(_CPI_JP["0001"]) < "2026-11":
+            raise RuntimeError("CPI do Japão sem novembro de 2026: trocar o arquivo do e-Stat")
+    return _CPI_JP
+
+
+def boj_api(db, codigo, ini="201801"):
+    d = json.loads(cf.baixar(BOJ_API % (db, codigo, ini), headers=cf.NAVEGADOR))
+    v = d["RESULTSET"][0]["VALUES"]
+    out = {}
+    for a, b in zip(v["SURVEY_DATES"], v["VALUES"]):
+        if b is not None:
+            a = str(a)
+            out["%s-%s" % (a[:4], a[4:6]) if len(a) == 6 else "%s-%s-%s" % (a[:4], a[4:6], a[6:])] = float(b)
+    if not out:
+        raise RuntimeError("BoJ %s %s sem dados" % (db, codigo))
+    return out
+
+
+def grafico_japao_inflacao():
+    c = cpi_jp()
+    cg = boj_api("PR01", "PRCG20_2200000000")           # índice de preços ao produtor, todos os bens
+    media = sum(v for k, v in cg.items() if k[:4] == "2020") / 12
+    if abs(media - 100) > 0.05:
+        raise RuntimeError("PPI do Japão: média de 2020 = %.2f" % media)
+    ss = [("Produtor (PPI)", VERMELHO, a12m(cg), 2), ("Consumidor (geral)", AZUL, a12m(c["0001"]), 2),
+          ("Consumidor sem alimentos frescos", BRANCO, a12m(c["0161"]), 3),
+          ("Consumidor sem alimentos frescos e energia", VERDE, a12m(c["0178"]), 2)]
+    ss = [(n, cor, desde(s, INI), l) for n, cor, s, l in ss]
+    for n, _, s, _ in ss:
+        ks = sorted(s)
+        print("  Japão %s %s: %.1f%% (%s: %.1f%%; 12 meses antes: %.1f%%)" % (n, ks[-1], s[ks[-1]], ks[-2],
+                                                                            s[ks[-2]], s[ks[-13]]))
+    return dict(id="japao-inflacao", titulo="Inflação ao consumidor e ao produtor no Japão",
+                subtitulo="% em 12 meses, desde 2019; meta de 2%", unidade="%",
+                fonte="Statistics Bureau do Japão (CPI) e Banco do Japão (PPI); FtM",
+                series=[mm.linha_fixa("Meta de 2%", CINZA, 2.0, ss[0][2])] +
+                       [serie(n, cor, s, 1, rotulo=True, largura=l) for n, cor, s, l in ss])
+
+
+def grafico_iene_juros():
+    """Juro de 3 meses (OCDE, interbancário, média do mês) e ienes por dólar (média mensal do Fed, H.10).
+    Conferência: o dólar-iene do Fed contra o do Yahoo (fechamento) nos dias em comum."""
+    j3 = desde(fred("IR3TIB01JPM156N"), INI)
+    dia = fred("DEXJPUS", False)
+    yh = wd.yahoo("JPY=X", "2019-01-01")
+    comuns = [k for k in dia if k in yh and k >= "2024-01-01"]
+    # O Fed anota o meio-dia de Nova York e o Yahoo, o fechamento no horário da Ásia: em dia agitado a diferença
+    # passa de 2%. A conferência olha a mediana dos dias (até 0,3%) e a média do mês, que é o que vai ao gráfico
+    # (até 0,5%).
+    difs = sorted(abs(dia[k] / yh[k] - 1) for k in comuns)
+    med = difs[len(difs) // 2]
+    mf, my = {}, {}
+    for k in comuns:
+        mf.setdefault(k[:7], []).append(dia[k])
+        my.setdefault(k[:7], []).append(yh[k])
+    pior_mes = max(abs(sum(mf[m]) / len(mf[m]) / (sum(my[m]) / len(my[m])) - 1) for m in mf)
+    if len(comuns) < 300 or med > 0.003 or pior_mes > 0.005:
+        raise RuntimeError("dólar-iene: Fed x Yahoo, %d dias, mediana %.2f%%, pior mês %.2f%%"
+                           % (len(comuns), 100 * med, 100 * pior_mes))
+    print("  dólar-iene Fed x Yahoo: %d dias, mediana %.2f%%, pior dia %.1f%%, pior média mensal %.2f%%"
+          % (len(comuns), 100 * med, 100 * difs[-1], 100 * pior_mes))
+    meses = {}
+    for k, v in dia.items():
+        meses.setdefault(k[:7], []).append(v)
+    fx = {m: sum(v) / len(v) for m, v in meses.items() if m >= INI and m <= max(j3)}
+    ks = [k for k in j3 if k in fx]
+    import statistics
+    for ini in (INI, "2022-01"):
+        kk = [k for k in ks if k >= ini]
+        print("  correlação juro 3m x ienes por dólar desde %s: %.2f (%d meses)"
+              % (ini, statistics.correlation([j3[k] for k in kk], [fx[k] for k in kk]), len(kk)))
+    for k in (INI, "2021-01", "2024-07", max(ks)):
+        print("  %s: juro 3m %.2f%%, %.1f ienes por dólar" % (k, j3[k], fx[k]))
+    k = max(yh)
+    print("  dólar-iene no Yahoo em %s: %.2f (máximo desde 2019: %.2f em %s)"
+          % (k, yh[k], max(v for d, v in yh.items() if d >= INI), max((d for d in yh if d >= INI), key=yh.get)))
+    return dict(id="iene-juros-3m", titulo="Juros de 3 meses e iene no Japão", unidade="%",
+                subtitulo="Média mensal, desde 2019; ienes por dólar no eixo da direita, invertido (para cima, iene "
+                          "mais forte)",
+                fonte="OCDE (juros de curto prazo) e Federal Reserve (H.10); conferido com o Yahoo Finance",
+                eixo2=dict(inverter=True), unidade2="pts",
+                series=[serie("Juros de 3 meses", BRANCO, j3, 2, largura=3, rotulo=True),
+                        serie("Ienes por dólar (dir.)", VERMELHO, fx, 1, largura=2, rotulo=True, dir=True)])
+
+
+def _juros_quatro():
+    bis = msj.bis_cbpol(["US", "XM", "GB", "JP"])
+    dfr = {k: v for k, v in bce("FM/D.U2.EUR.4F.KR.DFR.LEV", "2019-01-01").items() if k <= HOJE}
+    s = {"US": completar("US", bis["US"]), "XM": completar("XM", dfr), "GB": completar("GB", bis["GB"]),
+         "JP": completar("JP", bis["JP"])}
+    return s
+
+
+def conferir_quatro_altas():
+    """Desde o euro (1999), qual foi a menor janela em que Fed, BCE, Banco da Inglaterra e Banco do Japão subiram
+    juros? Datas de vigência do BIS. Só imprime e confere que dezembro de 2026 teve três dos quatro."""
+    url = ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.US+XM+GB+JP?startPeriod=1999-01-01"
+           "&format=csv")
+    s = {}
+    for l in csv.DictReader(io.StringIO(cf.baixar(url).decode("utf-8-sig"))):
+        v = l["OBS_VALUE"].strip()
+        if v and v.lower() != "nan":
+            s.setdefault(l["REF_AREA"], {})[l["TIME_PERIOD"]] = float(v)
+    for c in s:
+        s[c] = completar(c, s[c])
+    altas = {}
+    for c, d in s.items():
+        ks = sorted(d)
+        altas[c] = [datetime.date.fromisoformat(b) for a, b in zip(ks, ks[1:]) if d[b] > d[a] + 1e-9]
+    janelas = []
+    for c0 in altas:
+        for d0 in altas[c0]:
+            prox = [min((d for d in altas[c] if d >= d0), default=None) for c in altas]
+            if None not in prox:
+                janelas.append(((max(prox) - d0).days, d0.isoformat(), max(prox).isoformat()))
+    janelas.sort()
+    print("  quatro altas: menores janelas desde 1999 (vigência) %s" % janelas[:3])
+    dez = sorted(c for c in altas if any(d.isoformat()[:7] == "2026-12" for d in altas[c]))
+    print("  dezembro de 2026: subiram %s; Banco da Inglaterra, última alta em %s" % (dez, altas["GB"][-1]))
+    if dez != ["JP", "US", "XM"] or janelas[0][1][:4] != "2006":
+        raise RuntimeError("quatro altas: conta mudou (%s, %s)" % (dez, janelas[0]))
+    d = sorted(DECISOES_DEZ.values())
+    print("  anúncios de dezembro: de %s a %s (%d dias)" % (d[0], d[-1], (datetime.date.fromisoformat(d[-1]) -
+                                                                       datetime.date.fromisoformat(d[0])).days))
+
+
+def grafico_juros_quatro():
+    s = _juros_quatro()
+    conferir_quatro_altas()
+    nomes = [("US", "Fed (meio da faixa)", AZUL), ("XM", "BCE (depósito)", VERDE),
+             ("GB", "Banco da Inglaterra", VERMELHO), ("JP", "Banco do Japão", BRANCO)]
+    for c, n, _ in nomes:
+        ks = sorted(s[c])
+        print("  %s %s: %.3f%%" % (n, ks[-1], s[c][ks[-1]]))
+    return dict(id="juros-quatro-bcs", titulo="Taxa de juros do Fed, do BCE, do Banco da Inglaterra e do Banco do "
+                                               "Japão",
+                subtitulo="% ao ano, diário, desde 2019; altas do BCE e do Banco do Japão a partir da vigência "
+                          "(23/12 e 21/12)",
+                unidade="%", diario=True, buracoMax=4000, periodoPadrao="tudo",
+                fonte="BIS (WS_CBPOL), BCE e Banco do Japão", link=BOJ_DEZ, rotuloLink="Ver o comunicado do Banco do "
+                                                                                       "Japão",
+                series=[serie(n, cor, cf.degraus(s[c]), 3, largura=3 if c == "JP" else 2, rotulo=True)
+                        for c, n, cor in nomes])
+
+
+def grafico_juro_real():
+    """Juro real ex post: taxa de política no fim do mês menos a inflação cheia em 12 meses do mesmo mês."""
+    s = _juros_quatro()
+    infl = {"US": a12m(fred("CPIAUCSL")), "XM": hicp()["taxa"]["TOTAL"],
+            "GB": {k: v for k, v in cpi_uk()["D7G7"].items() if len(k) == 7}, "JP": a12m(cpi_jp()["0001"])}
+    nomes = [("US", "EUA", AZUL), ("XM", "Zona do Euro", VERDE), ("GB", "Reino Unido", VERMELHO),
+             ("JP", "Japão", BRANCO)]
+    out = {}
+    for c, n, _ in nomes:
+        fim = {}
+        for k, v in sorted(s[c].items()):
+            fim[k[:7]] = v
+        out[c] = {m: fim[m] - infl[c][m] for m in infl[c] if m in fim and m >= INI}
+        m = max(out[c])
+        print("  juro real %s %s: %.2f (juro %.2f, inflação %.1f)" % (n, m, out[c][m], fim[m], infl[c][m]))
+    return dict(id="juro-real", titulo="Juro real nos EUA, na Zona do Euro, no Reino Unido e no Japão",
+                subtitulo="Taxa de juros do banco central no fim do mês menos a inflação em 12 meses, p.p., desde 2019",
+                unidade="%", fonte="BIS, BCE, BLS, Eurostat, ONS e Statistics Bureau do Japão; FtM",
+                series=[mm.linha_fixa("Zero", CINZA, 0.0, out["JP"])] +
+                       [serie(n, cor, out[c], 2, largura=3 if c == "JP" else 2, rotulo=True) for c, n, cor in nomes])
+
+
+def grafico_ipc_paises():
+    """IPC em 12 meses (pedido dele, 18/12): EUA (CPI-U), Zona do Euro e Alemanha, França e Itália (HICP, o índice
+    harmonizado, para comparar os países), Reino Unido (CPI) e Japão (CPI geral). Conferência: a Zona do Euro
+    desta consulta bate com a do HICP usado no resto da análise."""
+    p = eurostat("prc_hicp_minr", ["geo"], geo=["EA", "DE", "FR", "IT"], unit="RCH_A", coicop18="TOTAL",
+                 sinceTimePeriod="2018-01")
+    tot = hicp()["taxa"]["TOTAL"]
+    dif = [k for k in tot if k in p["EA"] and abs(tot[k] - p["EA"][k]) > 1e-9]
+    if dif:
+        raise RuntimeError("HICP da Zona do Euro: duas consultas diferem em %s" % dif[:5])
+    ss = {"EUA": (a12m(fred("CPIAUCSL")), AZUL), "Zona do Euro": (p["EA"], BRANCO),
+          "Alemanha": (p["DE"], AMARELO), "França": (p["FR"], AZUL_CL), "Itália": (p["IT"], VERDE),
+          "Reino Unido": ({k: v for k, v in cpi_uk()["D7G7"].items() if len(k) == 7}, VERMELHO),
+          "Japão": (a12m(cpi_jp()["0001"]), VINHO)}
+    sr = {}
+    for n, (s, cor) in ss.items():
+        s = desde(s, INI)
+        k = max(s)
+        um = cf.mes_mais(k, -12)
+        print("  IPC %s %s: %.1f%% (12 meses antes: %.1f%%)" % (n, k, s[k], s.get(um, float("nan"))))
+        sr[n] = serie(n, cor, s, 1, largura=3 if n == "Zona do Euro" else 2, rotulo=True)
+    meta = mm.linha_fixa("Meta de 2%", CINZA, 2.0, desde(p["EA"], INI))
+    todos = [meta] + [sr[n] for n in ss]
+    grandes = [meta] + [sr[n] for n in ("EUA", "Zona do Euro", "Reino Unido", "Japão")]
+    euro = [meta] + [sr[n] for n in ("Zona do Euro", "Alemanha", "França", "Itália")]
+    return dict(id="ipc-paises", titulo="Inflação ao consumidor nos EUA, na Zona do Euro, no Reino Unido e no Japão",
+                subtitulo="% em 12 meses, desde 2019; Zona do Euro, Alemanha, França e Itália pelo HICP",
+                unidade="%", periodoPadrao="tudo",
+                fonte="BLS, Eurostat (HICP), ONS e Statistics Bureau do Japão; FtM", series=todos,
+                variantes=[dict(rot="Todos", series=todos),
+                           dict(rot="EUA, Zona do Euro, Reino Unido e Japão", series=grandes),
+                           dict(rot="Zona do Euro e países", series=euro)])
+
+
 # ================================================================ 0. comunicados
 
 ECB = "https://www.ecb.europa.eu"
@@ -1110,12 +1361,80 @@ def comunicados_boe():
                 site="Banco da Inglaterra", comunicados=out, padraoAnterior=_referencia(out, "BoE"))
 
 
+BOJ_TITULOS = ("Statement on Monetary Policy", "Change in the Guideline for Money Market Operations")
+
+
+def _paragrafos_boj_html(pag):
+    i = pag.find("[START] CONTENT_2")
+    j = pag.find("(Reference)", i)
+    corpo = re.sub(r"<!--.*?-->", "", pag[i:j], flags=re.S)
+    corpo = re.sub(r"</?(li|p|div|ol|ul|h\d|br|table|tr|td)\b[^>]*>", "\n¶\n", corpo)
+    return [x for x in (_texto(p) for p in corpo.split("¶")) if x]
+
+
+def comunicados_boj():
+    """Comunicados do Banco do Japão desde 2025. Os de 2025 e o começo de 2026 saem em HTML; os de abril de 2026
+    em diante, só em PDF: o texto desses fica em insumos/bce-boe-dezembro/boj/kAAMMDDa.txt (um parágrafo por linha,
+    tirado do PDF oficial com extrair_pdf.py, que usa pypdf; o comunicado não muda depois de publicado).
+    Direção: pela taxa do call rate no texto contra a do comunicado anterior. Conferências: título "Change in the
+    Guideline" se e só se a taxa mudou; a taxa bate com a do BIS uma semana depois do anúncio."""
+    bis = completar("JP", msj.bis_cbpol(["JP"])["JP"])
+    ja = _ja_baixados()
+    itens = {}
+    for ano in (2025, 2026):
+        pag = cf.baixar(BOJ + "/en/mopo/mpmdeci/state_%d/index.htm" % ano, headers=cf.NAVEGADOR).decode("utf-8",
+                                                                                                       "replace")
+        for href, tit in re.findall(r'href="(/en/mopo/mpmdeci/(?:state|mpr)_\d{4}/k\d{6}a\.(?:htm|pdf))">([^<]*)',
+                                    pag):
+            tit = re.sub(r"\s*\[PDF[^\]]*\]\s*$", "", html_mod.unescape(tit).replace("\xa0", " ")).strip()
+            if tit in BOJ_TITULOS:
+                itens[href] = tit
+    out, taxa_ant = [], None
+    for href, tit in sorted(itens.items(), key=lambda x: re.search(r"k(\d{6})a", x[0]).group(1)):
+        cod = re.search(r"k(\d{6})a", href).group(1)
+        iso = "20%s-%s-%s" % (cod[:2], cod[2:4], cod[4:])
+        url = BOJ + href
+        if url in ja:
+            c = ja[url]
+        else:
+            if href.endswith(".htm"):
+                par = _paragrafos_boj_html(cf.baixar(url, headers=cf.NAVEGADOR).decode("utf-8", "replace"))
+            else:
+                arq = os.path.join(INSUMOS, "boj", "k%sa.txt" % cod)
+                if not os.path.exists(arq):
+                    raise RuntimeError("BoJ %s: falta %s (rodar insumos/bce-boe-dezembro/boj/extrair_pdf.py)" % (iso, arq))
+                with open(arq, encoding="utf-8") as f:
+                    par = [x.strip() for x in f if x.strip()]
+            c = dict(data=iso, url=url, paragrafos=par)
+        m = re.search(r"remain at around ([\d.]+) percent", " ".join(c["paragrafos"]))
+        if not m:
+            raise RuntimeError("BoJ %s: taxa não achada no texto" % iso)
+        taxa = float(m.group(1))
+        if taxa_ant is None:
+            taxa_ant = bis[max(k for k in bis if k < iso)]
+        direcao = "alta" if taxa > taxa_ant + 1e-9 else "corte" if taxa < taxa_ant - 1e-9 else "manutencao"
+        if (direcao != "manutencao") != (tit == BOJ_TITULOS[1]):
+            raise RuntimeError("BoJ %s: título (%s) não bate com a taxa (%.2f -> %.2f)" % (iso, tit, taxa_ant, taxa))
+        depois = (datetime.date.fromisoformat(iso) + datetime.timedelta(days=7)).isoformat()
+        if depois in bis and abs(bis[depois] - taxa) > 1e-9:
+            raise RuntimeError("BoJ %s: taxa do texto %.2f, BIS em %s %.2f" % (iso, taxa, depois, bis[depois]))
+        c["direcao"] = direcao
+        out.append(c)
+        taxa_ant = taxa
+    if len(out) < 14 or out[-1]["data"] != "2026-12-18" or out[-1]["direcao"] != "alta":
+        raise RuntimeError("BoJ: lista de comunicados incompleta (%d, último %s)" % (len(out), out[-1]["data"]))
+    print("  BoJ: %d comunicados, de %s a %s; altas em %s" % (len(out), out[0]["data"], out[-1]["data"],
+                                                             [c["data"] for c in out if c["direcao"] == "alta"]))
+    return dict(rot="Banco do Japão", fonte="Banco do Japão (comunicados de política monetária)",
+                site="Banco do Japão", comunicados=out, padraoAnterior=_referencia(out, "BoJ"))
+
+
 def grafico_comunicados():
-    """Os dois comparadores num cartão só (um slide na apresentação), com um botão por banco central."""
+    """Os três comparadores num cartão só (um slide na apresentação), com um botão por banco central."""
     return dict(id="comunicados-bce-boe", tipo="comunicados",
-                titulo="Comparador dos comunicados do BCE e do Banco da Inglaterra",
+                titulo="Comparador dos comunicados do BCE, do Banco da Inglaterra e do Banco do Japão",
                 subtitulo="Escolha dois comunicados: o que saiu do texto aparece riscado em vermelho, o que entrou, "
-                          "em verde", variantes=[comunicados_bce(), comunicados_boe()])
+                          "em verde", variantes=[comunicados_bce(), comunicados_boe(), comunicados_boj()])
 
 
 # ================================================================ seções
@@ -1142,7 +1461,11 @@ SECOES = [
     ("", "defesa-producao"),
     ("", "obras-infraestrutura"),
     ("O placar de 5 a 4", "boe-votos"),
-    ("Japão", None),
+    ("O Banco do Japão também sobe", "juros-quatro-bcs"),
+    ("", "ipc-paises"),
+    ("", "japao-inflacao"),
+    ("", "iene-juros-3m"),
+    ("Condições financeiras", "juro-real"),
 ]
 
 
@@ -1185,6 +1508,8 @@ def main():
               ("IA", (grafico_ia_setores, grafico_uk_contribuicao_setores, grafico_investimento_ativos)),
               ("Governo", (grafico_gasto_governo, grafico_investimento_publico, grafico_defesa, grafico_obras)),
               ("Placar", (tabela_votos,)),
+              ("Japão", (grafico_juros_quatro, grafico_ipc_paises, grafico_japao_inflacao, grafico_iene_juros,
+                         grafico_juro_real)),
               ("Comunicados", (grafico_comunicados,))]
     for nome, fs in passos:
         print(nome + "…")
@@ -1200,7 +1525,7 @@ def main():
     secoes = [dict(titulo=t, texto="", fontes=[], figuras=[], graficos=[g[x] for x in _ids_secao(i)])
               for t, i in SECOES]
     doc = dict(atualizado=HOJE, referencia=HOJE, formato="artigo", grupo=GRUPO, assunto=ASSUNTO,
-               fonte="BCE, Banco da Inglaterra, BIS, Eurostat, ONS, FMI, EIA e Yahoo Finance",
+               fonte="BCE, Banco da Inglaterra, Banco do Japão, BIS, Eurostat, ONS, BLS, OCDE, FMI, EIA e Yahoo Finance",
                secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)

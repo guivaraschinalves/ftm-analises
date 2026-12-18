@@ -9,6 +9,8 @@
 - **IA:** os setores ligados à IA crescem bem acima do resto da economia nos dois, com mais força no Reino Unido.
 - **Governo:** a despesa pública já passa de 50% do PIB na Zona do Euro, e a produção de armas e munições está 81% acima de 2021.
 - **Placar:** os quatro votos vencidos no Banco da Inglaterra queriam subir de novo. O comunicado diz que uma nova alta já em fevereiro é possível.
+- **Japão:** o Banco do Japão subiu os juros para 1,5%, por 7 a 2, a terceira alta do ano. Os motivos são parecidos (inflação subindo e se espalhando para o consumidor), e as condições financeiras seguem "acomodativas", segundo o próprio banco.
+- **Por um voto:** com o Fed, o BCE e o Japão, três dos quatro grandes bancos centrais subiram juros em dez dias. Se o Banco da Inglaterra tivesse subido, seria a primeira vez desde a criação do euro que os quatro sobem num intervalo tão curto.
 
 ## O que mudou nos comunicados
 
@@ -19,6 +21,10 @@ O BCE também explica por que subiu agora. A alta ajuda a conter a passagem da e
 No Banco da Inglaterra, o comparador abre em 5 de novembro, a reunião da alta. O placar saiu de 8 a 1 para subir (o voto vencido queria 0,5 ponto) para 5 a 4 para manter. A energia, que em novembro "continuava subindo", agora "caiu desde a reunião anterior". O pico da inflação deve ficar perto de 4% no meio de 2027, e não mais em 5%.
 
 Em novembro, a atividade mais forte que o esperado reforçava o argumento para subir. Agora ela "pode tornar os efeitos sobre os outros preços mais prováveis", embora não esteja claro quanto disso vem de mais oferta. A novidade mais importante, porém, está no fim do texto. Os dados não justificam "uma segunda alta seguida", mas uma nova alta "já em fevereiro é possível".
+
+No Banco do Japão, o comparador abre em 30 de outubro, quando os juros ficaram em 1,25% por 8 a 1 (Takata queria subir para 1,5%). Aquele comunicado é curto, porque saiu junto com o relatório de perspectivas, então vale trocar para 18 de setembro para comparar o conteúdo. Em setembro, a pressão de preços entre empresas tinha "começado a transbordar" para o consumidor, e a inflação subjacente estava "se aproximando de 2%".
+
+Em dezembro, essa pressão está "claramente se espalhando" para o consumidor, e a inflação subjacente já está "de modo geral, em linha com a meta de 2%". O risco agora é as expectativas subirem e essa inflação passar da meta. O resto quase não mudou. As condições financeiras seguem "acomodativas", e o banco repete que vai "continuar subindo" os juros.
 
 ## O BCE sobe, o Banco da Inglaterra segura
 fonte: bce-pr | BCE, decisão de política monetária (17/12/2026) | https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html
@@ -136,6 +142,43 @@ Os cinco que mantiveram, entre eles o presidente Andrew Bailey, viram poucos sin
 
 Os quatro que queriam subir acham que os juros não estão restritivos o bastante. Pill chamou a manutenção de "uma oportunidade perdida", e Greene disse que a desinflação "parou antes mesmo da guerra com o Irã". Do outro lado, Taylor disse que a alta de novembro foi "um seguro pontual" e que "seguro não é de graça".
 
-## Japão
+## O Banco do Japão também sobe
+fonte: boj | Banco do Japão, comunicado (18/12/2026) | https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf
 
-Espaço reservado para a decisão do Banco do Japão.
+No dia seguinte, foi a vez do Japão. O [Banco do Japão subiu](fonte:boj) os juros em 0,25 ponto, para 1,5%, por 7 a 2, na terceira alta do ano (depois de junho e setembro). Os dois votos vencidos, Asada e Sato, queriam esperar mais para ver o efeito das altas anteriores.
+
+Com isso, três dos quatro grandes bancos centrais subiram juros em dez dias (o Fed em 9 de dezembro, o BCE no dia 17 e o Japão no dia 18). Por um voto no Banco da Inglaterra, não foram os quatro. Desde a criação do euro, os quatro nunca subiram juros num intervalo tão curto, e o mais perto disso foi em 2006, em cerca de cinco semanas.
+
+##
+
+A inflação ao consumidor está acima da meta de 2% nos quatro. Em novembro, estava em 3,7% nos EUA e na Zona do Euro, em 3,6% no Reino Unido e em 2,7% no Japão.
+
+Dentro da Zona do Euro, a diferença entre os países é grande. A Itália foi de 1,1% para 5,6% em 12 meses, a França, de 0,8% para 3,1%, e a Alemanha está em 2,7%.
+
+##
+
+Os motivos do Japão são parecidos com os da Europa. A inflação ao produtor está em 7,7% em 12 meses, e o banco atribui isso à demanda por IA, ao petróleo caro e ao iene fraco.
+
+Segundo o banco, a pressão de preços entre empresas está "claramente se espalhando" para o consumidor, e as empresas seguem repassando os aumentos de salário aos preços. A inflação sem alimentos frescos (a medida que o banco acompanha) foi de 1,4% em abril e maio para 2,7% em novembro. É o mesmo medo do BCE e do Banco da Inglaterra, o dos efeitos de segunda ordem (a alta de um preço contaminando os outros e os salários).
+
+Mesmo assim, o banco diz que a inflação subjacente está "de modo geral, em linha com a meta de 2%". O risco, para ele, é as expectativas subirem e essa inflação passar da meta.
+
+Na atividade, o quadro também lembra a Europa. A economia "se recuperou de forma moderada", com alguma fraqueza por causa do Oriente Médio, e deve seguir crescendo apoiada nas "várias medidas do governo" e na demanda global por IA. O investimento público, porém, segue "mais ou menos estável" (o apoio do governo vem mais de medidas como a ajuda às famílias contra a energia cara).
+
+##
+
+O iene ajuda a entender a pressão nos preços. Desde 2019, os juros de 3 meses no Japão subiram de perto de zero para 1,85% em novembro, mas o iene enfraqueceu, de 109 para 159 ienes por dólar na média do mês. Com o eixo do iene invertido, as duas linhas andam em sentidos opostos.
+
+Ou seja, os juros subiram, mas seguem abaixo da inflação, e o iene continua perto do nível mais fraco desde 2019 (162 ienes por dólar em 17 de dezembro, perto dos 163,9 de julho). O iene fraco encarece a importação e é um dos motivos que o banco cita para a inflação ao produtor.
+
+## Condições financeiras
+fonte: bce-blog | BCE, blog "Big tech, big debt" (31/08/2026) | https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260831~dac6a37e73.en.html
+fonte: bce-box | BCE, "Reverse Yankee bonds", boxe do relatório sobre o papel internacional do euro (junho de 2025) | https://www.ecb.europa.eu/press/other-publications/ire/focus/html/ecb.irebox202506_02~e5ae550b00.en.html
+
+Outro ponto em comum é o juro real (os juros menos a inflação). Em novembro, antes das altas de dezembro, ele estava negativo no Japão (-1,4 ponto) e na Zona do Euro (-1,2 ponto) e pouco acima de zero nos EUA (0,1) e no Reino Unido (0,4).
+
+Os bancos, porém, descrevem as condições financeiras de forma diferente. O [Japão](fonte:boj) diz que elas são "acomodativas" e devem continuar assim mesmo depois da alta. O [BCE](fonte:bce-is) diz que elas "afrouxaram um pouco" desde outubro, mas que o crédito está ficando mais caro (o juro dos empréstimos às empresas foi a 3,9% e o custo da dívida emitida no mercado, a 4,6% em outubro).
+
+No Reino Unido, a [ata](fonte:boe-mps) fala em custo de empréstimo subindo, com o juro do financiamento imobiliário 1,2 a 1,3 ponto acima de fevereiro e o dos títulos de empresas com grau de investimento, cerca de 1 ponto. Breeden e Taylor falam em condições financeiras restritivas.
+
+Condições mais folgadas podem ajudar a explicar por que empresas de fora estão se endividando nesses mercados. Segundo um [blog do BCE](fonte:bce-blog), as big techs americanas responderam por pouco menos de 10% da emissão bruta de títulos em euro de empresas não financeiras em 2026, e a emissão da Amazon foi a maior da história desse mercado. O blog cita custo menor, diversificação e mais investidores entre os motivos, mas não liga isso aos juros da Zona do Euro, e um [estudo anterior do BCE](fonte:bce-box) mostrou que a vantagem de emitir em euro sumia quando a empresa se protegia do câmbio.
