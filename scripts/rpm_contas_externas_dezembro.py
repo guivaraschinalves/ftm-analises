@@ -580,6 +580,14 @@ def grafico_reservas():
     for v in g["variantes"]:
         for x in v["series"]:
             x["cor"] = cores[x["nome"]]
+        # os acontecimentos do Chart book vêm como {x, texto}; aqui o site lê {em, rot[, texto]}
+        ev = []
+        for e in v.get("eventos", []):
+            inteiro = e["texto"].replace("\n", " ")
+            ev.append(dict(em=e["x"], rot=inteiro) if len(inteiro) <= 35 else
+                      dict(em=e["x"], rot=e["texto"].split("\n")[0], texto=inteiro))
+        if ev:
+            v["eventos"] = ev
     g["fonte"] = "Banco Central do Brasil (Reservas internacionais) e FtM"
     return g
 
