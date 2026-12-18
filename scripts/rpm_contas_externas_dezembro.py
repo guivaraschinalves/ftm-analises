@@ -306,6 +306,29 @@ def bp_ftm():
     return _BP
 
 
+# O Chart book (ftm.app.br/interno/dados) tem um bp.py mais novo, no lps-ftm: as
+# criptos com a revisão do BC de nov/26 e as reservas por composição saem de lá.
+CHART_BOOK = os.path.join(os.path.dirname(RAIZ), "lps-ftm", "scripts", "ftm-dados", "scripts")
+_CB = {}
+
+
+def chart_book():
+    if not _CB:
+        import importlib.util
+        b = bp_ftm()
+        spec = importlib.util.spec_from_file_location("bp_chart_book", os.path.join(CHART_BOOK, "bp.py"))
+        mod = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(mod)
+        finally:
+            while CHART_BOOK in sys.path:
+                sys.path.remove(CHART_BOOK)
+        pib12 = mod.sgs(mod.PIB_12, "1990-01")
+        secoes = mod.graficos(b["s"], b["dolar"], pib12, mod.sgs(mod.PIB_MES, "1990-01"), mod.energia_comex(ULT))
+        _CB.update(mod=mod, pib12=pib12, g={g["id"]: g for sec in secoes for g in sec["graficos"]})
+    return _CB
+
+
 def nota():
     return re.sub(r"\s+", " ", ler("nota-setor-externo.txt"))
 
@@ -489,33 +512,75 @@ def tabela_nota(conteudo, aba, rotulo):
 
 
 def grafico_cripto():
+    # o do Chart book: mensal e 12 meses, com a revisão do BC de nov/26 (jun a set/26) sombreada
     b = bp_ftm()
-    g = json.loads(json.dumps(b["g"]["bp-criptos-12m"]))
+    g = json.loads(json.dumps(chart_book()["g"]["bp-criptos-mensal"]))
+    var = {v["rot"]: v for v in g["variantes"]}
+    principais = lambda v: [x for x in v["series"] if "Revis" not in x["nome"]]          # noqa: E731
     conteudo = b["mod"].baixar(URL_TABELAS_NOTA)
-    doze = 0
     for aba, rot, pedaco in (("Tabela 6", "Criptoativos sem passivo correspondente", "Sem passivo"),
                              ("Tabela 11", "criptoativos com passivo correspondente", "Com passivo")):
         t = tabela_nota(conteudo, aba, rot)
         v12 = (t[(2025, "Ano")] - t[(2025, "Jan-Nov")] + t[(2026, "Jan-Nov")]) / 1000
-        x = next(x for x in g["series"] if pedaco in x["nome"])
+        x = next(x for x in principais(var["12 meses"]) if pedaco in x["nome"])
         if x["dados"][-1][0] != ULT:
             raise RuntimeError("criptos: último mês %s" % x["dados"][-1][0])
         bate("cripto 12m %s" % pedaco, abs(x["dados"][-1][1]), abs(v12), 0.01)
         print("  cripto %s: 12m %.2f; jan-nov 2025 %.2f, 2026 %.2f" % (pedaco, v12, t[(2025, "Jan-Nov")] / 1000,
                                                                        t[(2026, "Jan-Nov")] / 1000))
     tot = {}
-    for x in g["series"]:
+    for x in principais(var["12 meses"]):
         for m, v in x["dados"]:
             tot[m] = tot.get(m, 0) + v
     pico = min(tot, key=tot.get)                                  # saída é negativa
     if pico != ULT:
         raise RuntimeError("criptos: o recorde de 12 meses é %s, não %s" % (pico, ULT))
     print("  cripto total 12m %s: %.2f (recorde da série desde %s)" % (ULT, tot[ULT], min(tot)))
-    # paleta do projeto (o laranja e o ciano do Chart book ficam de fora) e legenda que cabe
-    for x in g["series"]:
-        x["nome"], x["cor"] = (("Com passivo correspondente (stablecoins)", AZUL) if "Com passivo" in x["nome"]
-                               else ("Sem passivo correspondente", VERMELHO))
-    g["fonte"] = FONTE_BP + " e FtM"
+    rev = next(x for x in var["Mensal"]["series"] if "Revis" in x["nome"])
+    print("  cripto revisão mensal: %s (soma %.2f)" % (rev["dados"], sum(v for _, v in rev["dados"])))
+    # paleta do projeto, legenda que cabe, sem travessão; 12 meses primeiro (é a conta do texto)
+    for v in g["variantes"]:
+        for x in v["series"]:
+            if "Revis" in x["nome"]:
+                x["nome"], x["cor"] = "Revisão do BC em nov/26 (jun a set/26)", AZUL
+            else:
+                x["nome"], x["cor"] = (("Com passivo correspondente (stablecoins)", AZUL)
+                                       if "Com passivo" in x["nome"] else ("Sem passivo correspondente", VERMELHO))
+        v["subtitulo"] = "US$ bilhões; sombreado: revisão do BC em nov/26"   # o site junta o nome da aba
+    # a nota do Chart book fala em US$ 6,5 bi; a soma das diferenças mensais dá outra coisa: vale a conta
+    soma = -sum(v for _, v in rev["dados"])
+    base = ("Em 26/11/2026, o BC revisou os fluxos de criptoativos com passivo correspondente de junho a "
+            "setembro de 2026 (Resolução BCB nº 599): mais US$ %s bilhões em compras no exterior. "
+            % ("%.1f" % soma).replace(".", ","))
+    var["Mensal"]["nota"] = base + "O sombreado mostra a diferença entre os valores anteriores e os revisados."
+    var["12 meses"]["nota"] = base + "O sombreado mostra essa diferença acumulada em 12 meses."
+    g["variantes"] = [var["12 meses"], var["Mensal"]]
+    g.update(id="bp-criptos-12m", subtitulo=var["12 meses"]["subtitulo"], fonte=FONTE_BP + " e FtM")
+    return g
+
+
+def grafico_reservas():
+    # o do Chart book: composição das reservas (qsreservasp), com o total
+    b, cb = bp_ftm(), chart_book()
+    m = cb["mod"]
+    partes, total_tab = m.composicao_reservas(m.baixar(m.URL_RESERVAS))
+    sec = m.reservas_internacionais(m.sgs(m.RESERVAS_TOTAL, "1970-01"), partes, total_tab,
+                                    m.sgs(m.DIVIDA_BRUTA, "1970-01"), cb["pib12"], m.sgs(m.M2, m.INICIO_REAL),
+                                    m.sgs(m.BASE_AMPLIADA, m.INICIO_REAL), b["dolar"], None)
+    g = json.loads(json.dumps(next(x for x in sec["graficos"] if x["id"] == "bp-reservas-composicao")))
+    tot = next(x for x in g["variantes"][0]["series"] if x["nome"] == "Total")
+    print("  reservas (qsreservasp) último: %s" % tot["dados"][-1])
+    if tot["dados"][-1][0] != ULT:
+        raise RuntimeError("reservas: qsreservasp vai até %s, esperava %s" % (tot["dados"][-1][0], ULT))
+    bate("reservas nov", tot["dados"][-1][1],
+         da_nota(r"As reservas internacionais totalizaram US\$(\d+,\d) bilhões em novembro de 2026"))
+    cores = {"Títulos": AZUL, "Outros BCs, BIS e FMI": AZUL_CL, "Bancos no Brasil": VERDE,
+             "Bancos no exterior": AZUL_ESC, "Posição no FMI": VINHO, "DES": VERMELHO, "Ouro": AMARELO,
+             "Outros ativos": CINZA, "Total": BRANCO}
+    for v in g["variantes"]:
+        for x in v["series"]:
+            x["cor"] = cores[x["nome"]]
+    g["fonte"] = "Banco Central do Brasil (Reservas internacionais) e FtM"
     return g
 
 
@@ -554,7 +619,7 @@ def graficos_contas_externas():
     renda_primaria()
     reservas()
     return [tabela_resultados(), grafico_conta_corrente(), grafico_conta_financeira(), grafico_idp(),
-            grafico_cripto(), grafico_necessidade()]
+            grafico_cripto(), grafico_reservas(), grafico_necessidade()]
 
 
 # ================================================================ seções
@@ -572,7 +637,7 @@ SECOES = [
     ("", "bp-cf-12m"),
     ("", "bp-ied-componentes-12m"),
     ("", "bp-criptos-12m"),
-    ("", None),                       # reservas: só texto
+    ("", "bp-reservas-composicao"),
     ("", "bp-necessidade-curto-prazo"),
 ]
 
