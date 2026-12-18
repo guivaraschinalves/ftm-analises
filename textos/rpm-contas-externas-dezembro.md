@@ -42,7 +42,7 @@ Expectativas de inflação sobem em TODOS os horizontes a partir do fim de outub
 
 ##
 
-Bacen mudou a trajetória da Selic usada nas projeções (Focus), "significativamente mais alta que a considerada no RPM anterior".
+A trajetória da Selic nas projeções do RPM não é do Bacen: é a mediana do Focus, pesquisa com economistas do mercado. A do Focus de dezembro é "significativamente mais alta que a considerada no RPM anterior".
 
 ## As contas externas
 fonte: setor-externo | Banco Central do Brasil, Estatísticas do setor externo (novembro de 2026) | https://www.bcb.gov.br/estatisticas/estatisticassetorexterno
@@ -63,14 +63,22 @@ fonte: comex | Ministério do Desenvolvimento, Indústria, Comércio e Serviços
 ##
 
 - **Déficit maior:** a renda primária ficou negativa em US$ 79,2 bilhões de janeiro a novembro, ante US$ 71,2 bilhões em 2025.
-- **Lucros e dividendos:** a despesa bruta subiu 17%, de US$ 72,0 bilhões para US$ 84,3 bilhões. Pesaram lucros maiores e o real mais forte (dólar médio de R$ 5,60 para R$ 5,19), que aumenta o valor em dólares do lucro feito em reais.
+- **Lucros e dividendos:** a despesa com lucros e dividendos subiu 17%, de US$ 72,0 bilhões para US$ 84,3 bilhões. Pesaram lucros maiores e o real mais forte (dólar médio de R$ 5,60 para R$ 5,19), que aumenta o valor em dólares do lucro feito em reais.
 - **Novembro:** o real enfraqueceu (dólar médio de R$ 5,66) e estrangeiros tiraram US$ 2,7 bilhões em ações e fundos.
-- **Lucro reinvestido baixo em 12 meses:** a janela inclui dezembro de 2025, quando as empresas anteciparam remessas e o reinvestido ficou negativo em US$ 16,9 bilhões.
+
+##
+
+A conta financeira mostra como o déficit externo foi financiado. No gráfico, entrada de recursos é positiva e as reservas ficam de fora.
+
+- **Saldo:** de janeiro a novembro, entraram US$ 75,9 bilhões (US$ 80,1 bilhões em 2025), mais que o déficit de US$ 58,5 bilhões.
+- **Investimento direto:** estrangeiros trouxeram US$ 96,1 bilhões, e empresas brasileiras levaram US$ 40,6 bilhões para fora (US$ 31,5 bilhões em 2025).
+- **Carteira:** estrangeiros aplicaram US$ 17,3 bilhões em ações e títulos brasileiros (US$ 12,7 bilhões em 2025), mas só US$ 5,6 bilhões no mercado doméstico, com saída de US$ 6,4 bilhões em ações. Brasileiros aplicaram US$ 23,1 bilhões em carteira lá fora (US$ 31,4 bilhões).
+- **Outros investimentos e derivativos:** empréstimos, créditos comerciais e depósitos trouxeram US$ 26,2 bilhões, ante US$ 40,5 bilhões em 2025.
 
 ##
 fonte: lei-15270 | Lei nº 15.270, de 26 de novembro de 2025 | https://www.planalto.gov.br/CCivil_03/_Ato2023-2026/2025/Lei/L15270.htm
 
-- **Lucro reinvestido recorde:** US$ 52,0 bilhões de janeiro a novembro, o maior para o período desde 1996 (US$ 34,3 bilhões em 2025). É lucro não distribuído, e o dado não mostra o uso desse dinheiro.
+- **Lucro reinvestido recorde:** US$ 52,0 bilhões de janeiro a novembro, o maior para o período desde 1996 (US$ 34,3 bilhões em 2025).
 - **Menos capital novo:** a participação no capital caiu de US$ 46,1 bilhões para US$ 33,7 bilhões.
 - **Imposto de 10%:** provável efeito da [retenção de 10% de IR](fonte:lei-15270) sobre lucros e dividendos remetidos ao exterior, em vigor desde janeiro. Em dezembro de 2025, antes da cobrança, as remessas somaram US$ 22,4 bilhões.
 

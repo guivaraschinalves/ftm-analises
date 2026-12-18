@@ -253,14 +253,14 @@ def grafico_focus_selic():
 
     def br_data(x):
         return "%s/%s" % (x[8:], x[5:7])
-    return dict(id="focus-selic-trajetoria", titulo="Trajetória da Selic do Focus usada no RPM",
-                subtitulo="Mediana das projeções para cada reunião do Copom (R1 a R8 de cada ano), em % ao ano",
+    return dict(id="focus-selic-trajetoria", titulo="Selic esperada pelo mercado (Focus) por reunião do Copom",
+                subtitulo="Mediana da pesquisa Focus usada nas projeções do RPM, em % ao ano",
                 fonte="Banco Central do Brasil (Focus) e FtM", unidade="%", categorias=cats,
                 categoriasLongas=["%dª reunião de %d" % (n, a) for a, n in ks], categoriasInclinadas=True,
                 eixo={"zero": False, "min": 10.5},
-                series=[dict(nome="RPM de setembro (Focus de %s)" % br_data(CORTE_SET), cor=AZUL,
+                series=[dict(nome="Focus de %s (RPM de setembro)" % br_data(CORTE_SET), cor=AZUL,
                              dados=[[idx[k], s[k]] for k in ks if k in s], rotulo=True),
-                        dict(nome="RPM de dezembro (Focus de %s)" % br_data(CORTE_DEZ), cor=BRANCO, largura=3,
+                        dict(nome="Focus de %s (RPM de dezembro)" % br_data(CORTE_DEZ), cor=BRANCO, largura=3,
                              dados=[[idx[k], d[k]] for k in ks if k in d], rotulo=True)])
 
 
@@ -398,29 +398,13 @@ def grafico_conta_corrente():
     return g
 
 
-# ------------------------------------------------ 3. renda primária em detalhe
+# ------------------------------------------------ 3. renda primária (só texto) e conta financeira
 
-RENDA1 = [("Lucros e dividendos remetidos", AZUL, [22812]),
-          ("Lucros reinvestidos", VERDE, [22815]),
-          ("Dividendos de ações em carteira", AZUL_ESC, [22824]),
-          ("Juros", VERMELHO, [22818, 22827, 22830, 22831, 22834]),
-          ("Salários e demais rendas", AZUL_CL, [22803, 22835])]
-
-
-def grafico_renda_primaria():
+def renda_primaria():
+    """Os números do texto da renda primária (o gráfico saiu a pedido dele, 18/12/2026)."""
     b = bp_ftm()
     s = b["s"]
-    partes = [{m: sum(s[c][m] for c in cods) for m in s[cods[0]] if all(m in s[c] for c in cods)}
-              for _, _, cods in RENDA1]
     total = s[22800]
-    falta = [m for m in total if m >= "2010-01" and any(m not in p for p in partes)]
-    if falta:
-        raise RuntimeError("renda primária: meses sem algum componente desde 2010: %s" % falta[:5])
-    for m in total:
-        if all(m in p for p in partes) and abs(sum(p[m] for p in partes) - total[m]) > 0.5:
-            raise RuntimeError("renda primária %s: partes %.1f, total %.1f" % (m, sum(p[m] for p in partes), total[m]))
-    ini = "2010-12"
-    a12 = lambda d: {m: v / 1000 for m, v in soma12(d).items() if m >= ini}    # noqa: E731
     desp = {m: s[22814][m] + s[22817][m] + s[22826][m] for m in s[22814] if m in s[22817] and m in s[22826]}
     print("  despesa bruta com lucros e dividendos jan-nov: 2025 %.1f, 2026 %.1f; renda primária %.1f -> %.1f" % (
         jan_nov(desp, 2025), jan_nov(desp, 2026), jan_nov(total, 2025), jan_nov(total, 2026)))
@@ -428,12 +412,33 @@ def grafico_renda_primaria():
     print("  dólar médio jan-nov: 2025 %.2f, 2026 %.2f; nov/26 %.2f" % (
         sum(dol["2025-%02d" % i] for i in range(1, 12)) / 11, sum(dol["2026-%02d" % i] for i in range(1, 12)) / 11,
         dol[ULT]))
-    g = dict(id="ce-renda-primaria-12m", titulo="Renda primária do Brasil por componente",
-             subtitulo="US$ bilhões, acumulado em 12 meses; saldos (receitas menos despesas)",
-             fonte=FONTE_BP + " e FtM", unidade="usd-bi", barra=1,
-             series=[serie(n, cor, a12(p), 2, tipo="barra") for (n, cor, _), p in zip(RENDA1, partes)]
-                    + [serie("Renda primária", BRANCO, a12(total), 2, rotulo=True, largura=3)])
-    print("  renda primária 12m último: %s" % "; ".join("%s %s" % (x["nome"][:20], x["dados"][-1]) for x in g["series"]))
+
+
+def grafico_conta_financeira():
+    """Cópia do "bp-cf-12m" do Chart book (sem reservas; entrada positiva), com o ciano trocado pela paleta."""
+    b = bp_ftm()
+    s, cod = b["s"], b["mod"].COD
+    dom12 = sum(s[cod["dom"]]["%d-%02d" % (a, m)] for a, m in
+                [(2025, 12)] + [(2026, i) for i in range(1, 12)]) / 1000
+    bate("carteira no mercado doméstico 12m", dom12,
+         da_nota(r"mercado doméstico acumulados em doze meses somaram ingressos líquidos de US\$(\d+,\d) bilhões"))
+    g = json.loads(json.dumps(b["g"]["bp-cf-12m"]))
+    for x in g["series"]:
+        if x["cor"].upper() not in (AZUL, VERMELHO, VERDE, AZUL_ESC, BRANCO):
+            x["cor"] = AZUL_CL
+    g.update(subtitulo="US$ bilhões, acumulado em 12 meses; entradas positivas, sem reservas",
+             fonte=FONTE_BP + " e FtM")
+    print("  bp-cf-12m último: %s" % "; ".join("%s %s" % (x["nome"], x["dados"][-1]) for x in g["series"]))
+    jn = lambda d, a: jan_nov(d, a)                                               # noqa: E731
+    neg = lambda d: {m: -v for m, v in d.items()}                                 # noqa: E731
+    cart_pais, dom = s[cod["cart_passivo"]], s[cod["dom"]]
+    for nome, d in (("ID no exterior", neg(s[cod["id_ext"]])), ("ID no país", s[cod["id_pais"]]),
+                    ("carteira no exterior", neg(s[cod["cart_ativo"]])), ("carteira no país", cart_pais),
+                    ("  mercado doméstico", dom), ("  ações no mercado doméstico", s[cod["dom_acoes"]]),
+                    ("  fora do mercado doméstico", {m: cart_pais[m] - dom[m] for m in dom if m in cart_pais}),
+                    ("outros + derivativos", b["mod"].comb((-1, s[cod["deriv"]]), (-1, s[cod["outros"]]))),
+                    ("conta financeira", b["mod"].comb((-1, s[cod["cf"]]), (1, s[cod["reservas"]])))):
+        print("  %-30s jan-nov 2025 %6.1f, 2026 %6.1f" % (nome, jn(d, 2025), jn(d, 2026)))
     return g
 
 
@@ -546,8 +551,9 @@ def grafico_necessidade():
 def graficos_contas_externas():
     print("  BalPagM e gráficos do ftm-dados…")
     bp_ftm()
+    renda_primaria()
     reservas()
-    return [tabela_resultados(), grafico_conta_corrente(), grafico_renda_primaria(), grafico_idp(),
+    return [tabela_resultados(), grafico_conta_corrente(), grafico_conta_financeira(), grafico_idp(),
             grafico_cripto(), grafico_necessidade()]
 
 
@@ -562,7 +568,8 @@ SECOES = [
     ("", "focus-selic-trajetoria"),
     ("As contas externas", "ce-resultados"),
     ("", "bp-cc-12m"),
-    ("", "ce-renda-primaria-12m"),
+    ("", None),                       # renda primária: só texto (pedido de 18/12/2026)
+    ("", "bp-cf-12m"),
     ("", "bp-ied-componentes-12m"),
     ("", "bp-criptos-12m"),
     ("", None),                       # reservas: só texto
