@@ -3,11 +3,11 @@
 ## O Relatório de Política Monetária
 fonte: rpm | Banco Central do Brasil, Relatório de Política Monetária (dezembro de 2026) | https://www.bcb.gov.br/content/ri/relatorioinflacao/202612/rpm202612p.pdf
 fonte: boxe-pib | Banco Central do Brasil, RPM de dezembro de 2026, boxe "Projeções para a evolução do PIB em 2026 e 2027" | https://www.bcb.gov.br/content/ri/relatorioinflacao/202612/rpm202612b2p.pdf
-figura: galipolo-waze | youtube:eDWMqiZzaPY@0-39 | Gabriel Galípolo, então indicado à presidência do Banco Central, no Senado (08/10/2024), compara as projeções de crescimento a um aplicativo de trânsito que recalcula a rota: "as nossas projeções de crescimento (...) vêm sendo revistas sistematicamente ao longo do ano para cima". | TV Senado, canal no YouTube | https://www.youtube.com/watch?v=eDWMqiZzaPY
+figura: slide-pib-projecoes | assets/rpm-2026-12/slide13.png | Projeções do Banco Central para o PIB de 2026 e 2027, no RPM de setembro e no de dezembro. | Banco Central do Brasil, apresentação do RPM (17/12/2026) | https://www.bcb.gov.br/conteudo/home-ptbr/TextosApresentacoes/RPM%20_4T2026_17_12_26.pdf
 
 No [Relatório de Política Monetária](fonte:rpm), o que chamou a atenção foram as projeções para PIB e IPCA, tanto do Bacen quanto dos participantes do mercado. Para o PIB de 2027, o Bacen reduziu sua previsão de [1,4% de crescimento anual para 0,7%](fonte:boxe-pib), uma redução expressiva e surpreendente do PIB. Houve uma redução idêntica no consumo das famílias, de 1,4% para 0,7%.
 
-[figura:galipolo-waze]
+[figura:slide-pib-projecoes]
 
 ##
 fonte: boxe-qpc | Banco Central do Brasil, RPM de dezembro de 2026, boxe "Distribuições preditivas agregadas para o IPCA e o PIB a partir do QPC" | https://www.bcb.gov.br/content/ri/relatorioinflacao/202612/rpm202612b1p.pdf
@@ -21,17 +21,16 @@ O Bacen introduziu uma nova estatística nesta apresentação do relatório, uma
 ##
 figura: slide-ipca | assets/rpm-2026-12/slide29.png | Distribuição preditiva agregada do IPCA no horizonte relevante no QPC, na apresentação do RPM. | Banco Central do Brasil, apresentação do RPM (17/12/2026) | https://www.bcb.gov.br/conteudo/home-ptbr/TextosApresentacoes/RPM%20_4T2026_17_12_26.pdf
 
-O mesmo foi feito para o IPCA. Com base nas respostas dos participantes sobre sua incerteza na previsão, vemos o inverso do PIB: assimetria à direita (mais chance do IPCA ficar acima da projeção) e com [43% de chance](fonte:boxe-qpc) do IPCA superar o limite superior do intervalo de tolerância no horizonte relevante do Bacen (que projeta [3,6%](fonte:rpm) no horizonte relevante). Cenário preocupante de estagflação.
+O mesmo foi feito para o IPCA. Com base nas respostas dos participantes sobre sua incerteza na previsão, vemos o inverso do PIB: assimetria à direita (mais chance do IPCA ficar acima da projeção) e com [43% de chance](fonte:boxe-qpc) do IPCA superar o limite superior do intervalo de tolerância no horizonte relevante do Bacen (que projeta [3,6%](fonte:rpm) no horizonte relevante).
 
 [figura:slide-ipca]
 
 ##
 figura: picchetti | youtube:XyHXa5V4XxM@2443-2486 | Paulo Picchetti, diretor do Banco Central, na apresentação do RPM (40:43 a 41:26): "as pessoas que estão vendo queda do PIB com maior intensidade também estão vendo aumento do IPCA com maior intensidade." | Banco Central do Brasil, canal no YouTube | https://www.youtube.com/watch?v=XyHXa5V4XxM&t=2443s
-figura: slide-associacao | assets/rpm-2026-12/slide30.png | Associação entre os percentis das distribuições do IPCA e do PIB no QPC. | Banco Central do Brasil, apresentação do RPM (17/12/2026) | https://www.bcb.gov.br/conteudo/home-ptbr/TextosApresentacoes/RPM%20_4T2026_17_12_26.pdf
+
+Cenário preocupante de estagflação.
 
 [figura:picchetti]
-
-[figura:slide-associacao]
 
 ##
 fonte: focus | Banco Central do Brasil, Focus (Expectativas de mercado) | https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/aplicacao#!/recursos

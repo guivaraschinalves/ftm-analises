@@ -593,10 +593,10 @@ def tabela_projecoes():
 # ================================================================ seções
 
 SECOES = [
-    ("O Relatório de Política Monetária", "rpm-pib-projecoes"),
+    ("O Relatório de Política Monetária", None),   # slide 13 da apresentação (grafico_pib fica só como conferência)
     ("", "qpc-pib-faixas"),
     ("", "qpc-ipca-faixas"),
-    ("", None),                       # a fala do Picchetti e a associação PIB x IPCA (slide 30)
+    ("", None),                       # a fala do Picchetti (o vídeo já mostra o slide 30)
     ("", "focus-ipca-anos"),
     ("", "focus-selic-trajetoria"),
     ("As contas externas", "ce-resultados"),
