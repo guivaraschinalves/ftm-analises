@@ -1,0 +1,424 @@
+=== página 1 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  39
+Distribuições	preditivas	agregadas	para	o	IPCA	e	o	PIB	a	partir	
+do QPC
+Este boxe constrói distribuições preditivas agregadas para o Índice Nacional de Preços ao Consumidor Amplo (IPCA) 
+e o Produto Interno Bruto (PIB) com base nas probabilidades informadas individualmente pelos participantes do 
+Questionário Pré-Copom (QPC). Os resultados apontam assimetria nas distribuições agregadas: densidade maior 
+de probabilidade para valores mais elevados do IPCA e mais baixos do PIB. Também se encontra que a incerteza 
+individual é o principal componente da variância das distribuições agregadas tanto do PIB como do IPCA. A análise 
+conjunta indica ainda uma associação entre os riscos de inflação elevada e de baixo crescimento.
+As expectativas dos agentes econômicos constituem insumo relevante para a condução da política monetária. 
+No Brasil, a Pesquisa Focus, iniciada em 1999, coleta projeções de participantes do Sistema Expectativas de 
+Mercado. Mais recentemente, a Pesquisa Firmus passou a coletar expectativas de empresas não financeiras, 
+enquanto o Questionário Pré-Copom (QPC) reúne, antes de cada reunião do Comitê de Política Monetária 
+(Copom), projeções e avaliações sobre a conjuntura econômica e a condução da política monetária.1
+Além das projeções centrais, a incerteza que cada participante associa à sua projeção também pode conter 
+informação relevante. É possível, por exemplo, que as projeções centrais apresentem pouca dispersão, embora 
+os participantes atribuam elevada incerteza a elas, dimensão que não é captada por medidas de dispersão 
+entre as projeções centrais de cada respondente. Recentemente, o QPC passou a coletar as probabilidades 
+atribuídas pelos participantes a intervalos de variação do IPCA acumulado em doze meses no horizonte 
+relevante para a política monetária e do crescimento do PIB em 2027.
+Assim como as projeções centrais dos participantes são usualmente sintetizadas por medidas como a média 
+ou a mediana, suas distribuições preditivas individuais podem ser combinadas em uma distribuição agregada. 
+Essa distribuição incorpora tanto a incerteza individual quanto o desacordo entre os participantes e permite 
+calcular as probabilidades atribuídas a eventos de interesse. Este boxe apresenta uma forma de construir essa 
+distribuição para as expectativas em relação ao IPCA e ao PIB e as utiliza para analisar os riscos percebidos 
+pelos participantes em torno de suas projeções centrais.
+Probabilidades e distribuições individuais e agregadas
+Para o IPCA no horizonte relevante e o PIB em 2027, o QPC solicitou a cada participante sua projeção central, 
+, e a repartição da probabilidade entre três intervalos que abrangem todos os valores possíveis da variável: 
+o intervalo central, , e as caudas inferior, 𝑝𝑝𝐿𝐿,𝑖𝑖 = 𝑃𝑃(𝑋𝑋 < 𝑚𝑚𝑖𝑖 − 𝑐𝑐) , e superior, 
+𝑝𝑝𝑅𝑅,𝑖𝑖 = 𝑃𝑃(𝑋𝑋 > 𝑚𝑚𝑖𝑖 + 𝑐𝑐) , onde 𝑋𝑋  representa a variável considerada e 𝑐𝑐 , específico para cada variável, regula a 
+tamanho do intervalo central.
+Para calcular probabilidades de intervalos específicos, necessita-se de uma suposição adicional sobre como 
+a densidade de cada participante se distribui em intervalos arbitrários. Neste exercício, supõe-se que as 
+probabilidades informadas por cada participante possam ser representadas por uma distribuição normal 
+assimétrica (skew-normal). Essa distribuição é uma generalização da distribuição normal que permite 
+assimetrias, mas tem a distribuição normal como caso particular. Por ser unimodal e ter três parâmetros,2 é 
+1/ Mais informações sobre as sondagens conduzidas pelo Banco Central do Brasil (BC) estão disponíveis em Sondagens do BC.
+2/ Os três parâmetros são de localização, 𝜉𝜉 , escala, 𝜔𝜔 , e assimetria, 𝛼𝛼 . Quando o parâmetro de assimetria é nulo, 𝛼𝛼 = 0 , a distribuição 
+reduz-se à distribuição normal.
+=== página 2 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  40
+possível calibrá-la a partir das três informações fornecidas por cada participante: sua projeção central, 𝑚𝑚𝑖𝑖 , 
+interpretada como a moda, e as probabilidades das caudas, 𝑝𝑝𝐿𝐿,𝑖𝑖  e 𝑝𝑝𝑅𝑅,𝑖𝑖  . 3
+Uma maneira intuitiva de interpretar a distribuição preditiva agregada é considerar que a probabilidade de 
+um intervalo específico corresponde à média das probabilidades individuais atribuídas àquele intervalo. Essa 
+ideia pode ser generalizada combinando-se as distribuições preditivas individuais em uma distribuição mistura, 
+na qual as funções agregadas de densidade de probabilidade, 𝑓𝑓 , e de distribuição acumulada, 𝐹𝐹 , são médias 
+ponderadas das respectivas funções individuais, 𝑓𝑓𝑖𝑖  e 𝐹𝐹𝑖𝑖 :4
+𝑓𝑓(𝑥𝑥) = � 𝑤𝑤𝑖𝑖𝑓𝑓𝑖𝑖 (𝑥𝑥)
+𝑁𝑁
+𝑖𝑖=1
+, 𝐹𝐹(𝑥𝑥) = � 𝑤𝑤𝑖𝑖𝐹𝐹𝑖𝑖 (𝑥𝑥)
+𝑁𝑁
+𝑖𝑖=1
+. 
+Neste exercício, consideraram-se pesos uniformes, 𝑤𝑤𝑖𝑖 = 𝑁𝑁−1 . Na distribuição mistura assim construída, as 
+probabilidades de intervalos, a média e os demais momentos brutos correspondem simplesmente às médias 
+de suas contrapartes individuais.
+A distribuição mistura permite uma decomposição intuitiva da variância agregada em um componente 
+associado ao desacordo entre os participantes, dado pela variância das médias das distribuições individuais, 
+e outro associado à incerteza individual, correspondente à média das variâncias individuais e não identificável 
+a partir das projeções centrais,
+Var(𝑋𝑋) = � 𝑤𝑤𝑖𝑖 (𝜇𝜇𝑖𝑖 − 𝜇𝜇)2
+𝑁𝑁
+𝑖𝑖=1�����������
+desacordo entre os participantes
++ � 𝑤𝑤𝑖𝑖𝜎𝜎𝑖𝑖 2
+𝑁𝑁
+𝑖𝑖=1�������
+incerteza individual
+, 
+em que 𝜇𝜇𝑖𝑖  e 𝜎𝜎𝑖𝑖 2  são, respectivamente, a média e a variância das distribuições individuais e 𝜇𝜇 = � 𝑤𝑤𝑖𝑖𝜇𝜇𝑖𝑖 𝑁𝑁
+𝑖𝑖=1
+  
+é a média da distribuição agregada.
+As seções seguintes apresentam os resultados referentes à 283ª reunião do Copom, de dezembro desse ano, 
+exceto nas comparações com edições anteriores do QPC, para as quais o período considerado é explicitado.
+IPCA
+A mediana das projeções centrais para a variação do IPCA acumulada em doze meses no horizonte relevante 
+para a política monetária, que atualmente corresponde ao segundo trimestre de 2028, foi 4,3%, acima da 
+meta de inflação, de 3% (Tabela 1). Conforme mostram os Gráficos 1.A a 1.C, não se observa associação clara 
+entre as projeções centrais e as probabilidades atribuídas aos três intervalos. As respostas indicam, em geral, 
+3/ A distribuição normal assimétrica, assim como a normal, tem como suporte todos os números reais, não sendo possível calibrá-la 
+quando a probabilidade atribuída a algum dos intervalos é igual a zero. Assim, estabeleceu-se uma probabilidade mínima de 0,025 para 
+cada cauda, reduzindo-se, quando necessário, a probabilidade do intervalo central. No Copom 283 foram ajustadas nove respostas 
+para o PIB e quatro para o IPCA. A amostra foi restrita aos participantes que informaram a projeção central e as probabilidades dos 
+três intervalos.
+4/ A distribuição agregada é sensível a participantes cujas distribuições individuais estejam muito distantes das demais, o que pode 
+afetar medidas como média e, especialmente, a assimetria e a variância. Tipicamente, esse efeito decorre de participantes que 
+atribuíram probabilidades muito elevadas a uma das caudas. Em vez de excluir esses outliers do cálculo da distribuição agregada, 
+optou-se por ajustar algumas distribuições individuais, de modo a limitar sua influência. Para os participantes com uma ou ambas 
+as caudas excessivamente distantes do centro da distribuição agregada, sua variância e assimetria foram reduzidas. No Copom 
+283, por exemplo, foram ajustadas as distribuições de dois participantes para o IPCA e de nenhum para o PIB; no Copom anterior, 
+tinham sido ajustadas as distribuições de dois e cinco participantes, respectivamente. As demais distribuições permaneceram 
+inalteradas. Formalmente, para cada uma das caudas, representadas pelos percentis 25 e 75, calculou-se a sua distância até o centro 
+da distribuição agregada. O grau de afastamento foi avaliado separadamente para cada percentil, comparando-se sua distância ao 
+centro agregado com a mediana das distâncias correspondentes e utilizando-se o respectivo desvio absoluto mediano (MAD) como 
+medida de dispersão. Considerou-se excessivamente distante o percentil cujo escore robusto unilateral fosse superior a 3,5. Nos 
+casos classificados como outliers, seus parâmetros de escala e assimetria foram reduzidos proporcionalmente até que os percentis 
+em questão respeitassem os limites estabelecidos, preservando-se a projeção central como moda.
+=== página 3 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  41
+assimetria positiva, uma vez que a probabilidade atribuída à cauda superior tende a superar aquela atribuída 
+à cauda inferior (Gráfico 1.D).
+Tabela 1 – Estatísticas das projeções e da distribuição preditiva para o IPCA
+281 282 283
+Amostra nº 83 97 91
+Mediana % 4,00 4,00 4,29
+Média % 3,97 4,09 4,29
+Desvio-padrão p.p. 0,41 0,52 0,56
+Medidas de posição, assimetria e curtose
+Moda % 3,99 4,10 4,16
+Mediana % 4,04 4,23 4,33
+Média % 4,06 4,33 4,40
+Coeficiente de assimetria 0,01 0,82 0,12
+Excesso de curtose 2,33 2,58 3,69
+Variância e sua decomposição
+Desvio-padrão p.p. 0,89 1,06 1,07
+Variância p.p.² 0,79 1,11 1,14
+p.p.² 0,21 0,39 0,40
+% 26 35 35
+p.p.² 0,58 0,73 0,74
+% 74 65 65
+Probabilidades de intervalos1/
+Cauda inferior % 23 24 21
+Intervalo central % 48 41 42
+Cauda superior % 28 35 36
+IPCA < 3 % 9 7 6
+3 ≤ IPCA < 4,5 % 63 54 51
+IPCA ≥ 4,5 % 28 39 43
+UnidadeVariável Copom
+1/ Intervalo central e caudas inferior e superior referem-se aos intervalos utilizados no QPC: P(moda-0,5  < X < moda+0,5), P(X 
+< moda-0,5) e P(X > moda+0,5), respectivamente.
+Incerteza individual
+Distribuição preditiva agregada
+Desacordo entre participantes
+Projeções centrais
+=== página 4 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  42
+C - Cauda superior D - Cauda superior - inferior
+A - Cauda inferior B - Intervalo central
+3,5 4,0 4,5 5,0 5,5 6,0 3,5 4,0 4,5 5,0 5,5 6,0
+3,5 4,0 4,5 5,0 5,5 6,0 3,5 4,0 4,5 5,0 5,5 6,0
+0,0
+0,2
+0,4
+0,6
+0,8
+-0,4
+-0,2
+0,0
+0,2
+0,4
+0,0
+0,2
+0,4
+0,0
+0,2
+0,4
+0,6
+IPCA
+Normal (desvio-padrão = 0,5) Participantes QPC
+Gráfico 1 - Probabilidades x projeção central para o IPCA
+Probabilidades após tratamento para outliers.
+A partir dessas probabilidades, obtiveram-se as densidades individuais, apresentadas no Gráfico 2. Para 
+referência, o gráfico apresenta também uma distribuição normal com média igual à mediana das projeções 
+centrais, de 4,3%, e desvio-padrão de 0,5 p.p., correspondente à semiamplitude do intervalo central definido 
+na questão sobre o IPCA. Observa-se heterogeneidade considerável entre as distribuições individuais, tanto 
+em relação à dispersão quanto à assimetria. Em geral, essas distribuições são mais dispersas do que a normal 
+de referência.
+0,0
+0,5
+1,0
+1,5
+0,0 0,5 1,0 1,5 2,0 2,5 3,0 3,5 4,0 4,5 5,0 5,5 6,0 6,5 7,0 7,5 8,0
+IPCA
+Negativa Simétrica Positiva Normal (média = mediana(mu), dp = 0,5)
+Gráfico 2 - Densidades individuais para o IPCA
+Os x marcam as modas. Probabilidades anteriores ao tratamento para outliers.
+A distribuição preditiva agregada para o IPCA, construída como uma mistura das distribuições individuais, 
+possui média de 4,40% e mediana de 4,33%, levemente acima da mediana das projeções centrais, de 4,29%, 
+enquanto a sua moda fica levemente abaixo, em 4,16%. O intervalo central, definido em torno da moda da 
+distribuição agregada e com a mesma semiamplitude utilizada no questionário, está compreendido entre 
+3,66% e 4,66% e concentra 42% da probabilidade. A probabilidade de valores acima desse intervalo, de 36%, 
+é maior do que a de valores abaixo dele, de 21%, indicando maior concentração de probabilidade na região 
+=== página 5 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  43
+superior da distribuição.5 A distribuição agregada apresenta caudas pesadas, com excesso de curtose de 3,7 
+(Tabela 1 e Gráfico 3).
+A comparação com o Copom anterior mostra um leve deslocamento de massa de probabilidade para valores 
+mais elevados do IPCA, enquanto a dispersão permaneceu praticamente inalterada. A incerteza individual, 
+não observável a partir das projeções centrais, manteve-se como o principal componente da variância, 
+respondendo por 65% do total (Tabela 1 e Gráfico 4).
+0,0
+0,1
+0,2
+0,3
+0,4
+0,0
+0,1
+1,0 1,5 2,0 2,5 3,0 3,5 4,0 4,5 5,0 5,5 6,0 6,5 7,0
+IPCA
+Densidade agregada Previsões centrais (dir)
+Média Mediana
+Gráfico 3 - Densidade preditiva agregada e 
+distribuição das previsões centrais para o IPCA      
+0,0
+0,1
+0,2
+0,3
+0,4
+1,0 1,5 2,0 2,5 3,0 3,5 4,0 4,5 5,0 5,5 6,0 6,5 7,0
+IPCA
+Copom 282 Copom 283 Média
+Gráfico 4 - Evolução da densidade preditiva agregada 
+para o IPCA
+O aumento da probabilidade de valores mais elevados também se reflete no risco de a inflação superar o 
+limite superior do intervalo de tolerância da meta. A partir das distribuições calibradas, é possível calcular, 
+para cada participante, a probabilidade de o IPCA situar-se acima de 4,5%, o limite superior. Essa probabilidade 
+varia consideravelmente entre os participantes e supera 50% para uma parcela relevante deles (Gráfico 5). Na 
+distribuição preditiva agregada, a probabilidade desse evento, que corresponde à média das probabilidades 
+individuais, é de 43%, ante 39% no Copom passado.
+0,000
+0,025
+0,050
+0,075
+0,0 0,2 0,4 0,6 0,8 1,0
+P(IPCA > 4,5)
+Probabilidade agregada = 0,43
+Gráfico 5 - Distribuição das probabilidades de o IPCA
+superar o limite superior do intervalo de tolerância
+da meta no horizonte relevante
+PIB
+Os participantes projetam diminuição do crescimento do PIB em 2027, com mediana das projeções centrais de 
+0,6% (Tabela 2). Assim como no caso do IPCA, não se observa associação clara entre as projeções centrais e as 
+probabilidades atribuídas aos três intervalos (Gráficos 6.A a 6.C). Para o PIB, contudo, predominam respostas 
+com assimetria negativa, nas quais a probabilidade atribuída à cauda inferior supera aquela atribuída à cauda 
+superior (Gráfico 6.D).
+5/ O coeficiente de assimetria da distribuição é próximo de zero (0,12), apesar da maior probabilidade atribuída ao intervalo superior. 
+Essa diferença decorre de as medidas captarem características distintas da distribuição: enquanto a comparação das probabilidades 
+considera a massa atribuída a intervalos definidos em torno da moda, o coeficiente de assimetria é calculado a partir do terceiro 
+momento central, atribuindo maior peso aos valores mais distantes da média.
+=== página 6 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  44
+Tabela 2 – Estatísticas das projeções e da distribuição preditiva para o PIB
+282 283
+Amostra nº 98 92
+Mediana % 1,10 0,60
+Média % 1,05 0,65
+Desvio-padrão p.p. 0,47 0,39
+Medidas de posição, assimetria e curtose
+Moda % 1,03 0,62
+Mediana % 0,90 0,49
+Média % 0,83 0,41
+Coeficiente de assimetria -0,36 -0,45
+Excesso de curtose 2,54 2,45
+Variância e sua decomposição
+Desvio-padrão p.p. 1,33 1,29
+Variância p.p.² 1,76 1,66
+p.p.² 0,37 0,27
+% 21 16
+p.p.² 1,39 1,39
+% 79 84
+Probabilidades de intervalos1/
+Cauda inferior % 24 23
+Intervalo central % 61 63
+Cauda superior % 15 14
+PIB < 0 % 23 33
+0 ≤ PIB < 1 % 31 35
+1 ≤ PIB < 2 % 31 23
+PIB ≥ 2 % 16 8
+Distribuição preditiva agregada
+1/ Intervalo central e caudas inferior e superior referem-se aos intervalos utilizados no QPC: P(moda-1,0  < X < 
+moda+1,0), P(X < moda-1,0) e P(X > moda+1,0), respectivamente.
+Desacordo entre participantes
+UnidadeVariável Copom
+Incerteza individual
+Projeções centrais
+=== página 7 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  45
+C - Cauda superior D - Cauda superior - inferior
+A - Cauda inferior B - Intervalo central
+-0,5 0,0 0,5 1,0 1,5 -0,5 0,0 0,5 1,0 1,5
+-0,5 0,0 0,5 1,0 1,5 -0,5 0,0 0,5 1,0 1,5
+0,0
+0,2
+0,4
+0,6
+0,8
+-0,4
+-0,2
+0,0
+0,2
+0,0
+0,2
+0,4
+0,0
+0,2
+PIB
+Normal (desvio-padrão = 1,0) Participantes QPC
+Gráfico 6 - Probabilidades x projeção central para o PIB
+Probabilidades após tratamento para outliers.
+As densidades individuais, apresentadas no Gráfico 7, também se mostram bastante heterogêneas. 
+Diferentemente do observado para o IPCA, contudo, são, em geral, menos dispersas do que a distribuição 
+normal de referência. Essa distribuição tem média igual à mediana das projeções centrais e desvio-padrão de 
+1,0 p.p., correspondente à semiamplitude do intervalo central definido na questão sobre o PIB.
+0,0
+0,2
+0,4
+0,6
+0,8
+-3,5 -3,0 -2,5 -2,0 -1,5 -1,0 -0,5 0,0 0,5 1,0 1,5 2,0 2,5 3,0 3,5 4,0 4,5
+PIB
+Negativa Simétrica Positiva Normal (média = mediana(mu), dp = 1,0)
+Gráfico 7 - Densidades individuais para o PIB
+Os x marcam as modas. Probabilidades anteriores ao tratamento para outliers.
+A distribuição preditiva agregada para o PIB apresenta moda de 0,62%, em linha com a mediana das projeções 
+centrais, de 0,60%, mas mediana de 0,49% e média de 0,41%, ambas inferiores. O intervalo central, definido 
+em torno da moda da distribuição agregada e compreendido entre -0,38% e 1,62%, concentra 63% da 
+probabilidade. A probabilidade de valores abaixo desse intervalo, de 23%, é maior do que a de valores acima 
+dele, de 14%, indicando assimetria em sentido oposto à observada para o IPCA. A distribuição agregada para o 
+crescimento do PIB também apresenta caudas pesadas, com excesso de curtose de 2,45. (Tabela 2 e Gráfico 8).
+=== página 8 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  46
+0,0
+0,1
+0,2
+0,3
+0,0
+0,1
+0,2
+0,3
+-2,5 -2,0 -1,5 -1,0 -0,5 0,0 0,5 1,0 1,5 2,0 2,5 3,0 3,5
+PIB
+Densidade agregada Previsões centrais (dir)
+Média Mediana
+Gráfico 8 - Densidade preditiva agregada e 
+distribuição das previsões centrais para o PIB
+    
+0,0
+0,1
+0,2
+0,3
+-2,5 -2,0 -1,5 -1,0 -0,5 0,0 0,5 1,0 1,5 2,0 2,5 3,0 3,5
+PIB
+Copom 282 Copom 283 Média
+Gráfico 9 - Evolução da densidade preditiva agregada 
+para o PIB
+Assim como no caso do IPCA, as expectativas para o PIB de 2027 também se tornaram menos favoráveis 
+em relação ao Copom anterior. A distribuição preditiva agregada deslocou-se para valores mais baixos, com 
+sua média passando de 0,83% para 0,41% (Gráfico 9). A variância diminuiu ligeiramente, em decorrência da 
+redução do desacordo entre os participantes, enquanto a incerteza individual permaneceu praticamente 
+inalterada. Com isso, a participação da incerteza individual na variância total aumentou de 79% para 84%, 
+consolidando-se como seu principal componente (Tabela 2).
+0,00
+0,05
+0,10
+0,0 0,2 0,4 0,6
+P(PIB < 0)
+Probabilidade agregada = 0,33
+Gráfico 10 - Distribuição das probabilidades de
+variação negativa do PIB
+Embora poucos participantes atribuam probabilidade superior a 50% à retração do PIB em 2027, vários deles 
+consideram esse evento relevante. A probabilidade agregada de variação negativa do PIB, correspondente 
+à média das probabilidades individuais, é de 33%, piorando em relação ao Copom passado, quando era 23% 
+(Tabela 2 e Gráfico 10).
+Relação	entre	as	distribuições	preditivas	para	o	IPCA	e	o	PIB
+O questionário não permite inferir a distribuição conjunta das projeções para o IPCA e o PIB, pois não fornece 
+informações sobre sua estrutura de dependência. Contudo, a heterogeneidade entre os participantes permite 
+avaliar a associação entre suas distribuições preditivas para as duas variáveis, ainda que sem interpretação 
+causal. Em particular, como se dispõe das densidades marginais completas de cada participante, é possível 
+examinar essa associação em diferentes pontos das distribuições do IPCA e do PIB.
+O exercício consiste em avaliar, entre os participantes, a associação entre diferentes percentis das distribuições 
+das duas variáveis. Para isso, estimam-se regressões da forma
+𝑞𝑞𝜅𝜅,𝑖𝑖 IPCA = 𝛼𝛼𝜅𝜅,𝜏𝜏 + 𝛽𝛽𝜅𝜅,𝜏𝜏𝑞𝑞𝜏𝜏,𝑖𝑖 PIB + 𝜀𝜀𝜅𝜅,𝜏𝜏,𝑖𝑖 , 𝜅𝜅, 𝜏𝜏 ∈ (0,1), 
+=== página 9 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  47
+em que 𝑞𝑞𝜅𝜅,𝑖𝑖 IPCA  representa o percentil 𝜅𝜅  da distribuição preditiva do participante 𝑖𝑖  para o IPCA e 𝑞𝑞𝜏𝜏,𝑖𝑖 PIB  o 
+percentil 𝜏𝜏  da sua distribuição para o PIB. O termo de interesse é o coeficiente de inclinação,  , que indica 
+quantos pontos percentuais, em média, difere o percentil 𝜅𝜅  das distribuições para o IPCA entre participantes 
+cujo percentil 𝜏𝜏  das distribuições para o PIB diferem em 1 p.p.
+Os coeficientes estimados para o conjunto de percentis, juntamente com os respectivos intervalos de confiança 
+de 95%, são apresentados no Gráfico 11. Os coeficientes pontuais são, em sua maioria, negativos, indicando 
+que projeções mais baixas para o PIB estão associadas a projeções mais elevadas para o IPCA. Considerando 
+inicialmente as medianas, uma diferença de 1,0 p.p. a menos na mediana da distribuição do PIB está associada, 
+em média, a uma diferença de 0,2 p.p. a mais na mediana da distribuição do IPCA.
+Para os percentis 10 e 25 da distribuição do PIB, a associação é mais negativa para os percentis mais elevados 
+da distribuição do IPCA. Esse resultado indica que participantes que atribuem maior probabilidade a resultados 
+baixos para o PIB também tendem a atribuir maior probabilidade a resultados elevados para o IPCA. Para 
+os percentis superiores da distribuição do PIB, observa-se o padrão inverso: a associação é mais negativa 
+com os percentis inferiores do IPCA. Isso sugere que participantes com perspectivas menos favoráveis para 
+o crescimento, mesmo nos cenários relativamente mais otimistas de suas distribuições, também tendem a 
+apresentar projeções mais elevadas para a inflação, inclusive nos seus cenários mais favoráveis. Em conjunto, 
+os resultados revelam uma associação entre perspectivas de menor crescimento econômico e inflação mais 
+elevada, particularmente quando se comparam as caudas opostas das distribuições das duas variáveis.
+-0,8
+-0,5
+-0,2
+0,0
+0,2
+0,5
+p10 p25 p50 p75 p90
+Percentis do PIB
+Percentis do IPCA p10 p25 p50 p75 p90
+Gráfico 11 - Associação entre os percentis das distribuições do IPCA e do PIB
+Os pontos apresentam os coeficientes de inclinação das regressões; as barras, os intervalos de confiança de 95%.
+Conclusão
+As distribuições preditivas agregadas complementam as projeções pontuais ao incorporar a incerteza individual 
+e permitir o cálculo de probabilidades para eventos arbitrários. Para isso, adotou-se uma hipótese funcional 
+para representar as distribuições individuais. Essa hipótese permite obter uma caracterização completa das 
+distribuições, mas implica que os resultados podem não corresponder exatamente às distribuições que os 
+participantes tinham em mente ao responder ao questionário. Os resultados apontam para assimetria à 
+direita na distribuição do IPCA e à esquerda na do PIB, com probabilidades agregadas de 43% de a inflação 
+superar o limite superior do intervalo de tolerância da meta no horizonte relevante para a política monetária 
+e de 33% de o PIB apresentar variação negativa em 2027. A decomposição das variâncias mostra, ainda, que 
+a incerteza individual é mais importante do que o desacordo entre os participantes para explicar a dispersão 
+das duas distribuições.
+O exercício envolvendo as duas variáveis revela associação entre riscos de baixo crescimento e de inflação 
+elevada. Participantes que atribuem maior probabilidade a resultados desfavoráveis para a atividade 
+também tendem a atribuir maior probabilidade a resultados elevados para a inflação. Apesar de não admitir 
+interpretação causal, essa associação reforça a utilidade das informações probabilísticas do QPC para uma 
+avaliação mais abrangente dos riscos relevantes para a política monetária.

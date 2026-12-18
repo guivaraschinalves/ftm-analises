@@ -1,0 +1,183 @@
+=== página 1 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  48
+Projeções	para	a	evolução	do	PIB	em	2026	e	2027
+As projeções de crescimento do Produto Interno Bruto (PIB) nesse ano e no próximo foram revisadas para baixo 
+em relação ao apresentado no Relatório de Política Monetária (RPM) de setembro. A projeção de crescimento 
+para 2026 foi reduzida de 1,8% para 1,7% em virtude do desempenho abaixo do esperado no segundo semestre. 
+Para 2027, a projeção de crescimento passou de 1,4% para 0,7%, incorporando o menor carregamento estatístico 
+proveniente de 2026 e a expectativa de crescimento trimestral médio ainda mais moderado, em contexto de 
+condições financeiras mais restritivas.
+Revisão	da	projeção	do	PIB	para	2026
+A alteração na projeção de crescimento do PIB em 2026, de 1,8% para 1,7%, reflete a surpresa negativa no 
+terceiro trimestre e a reavaliação para baixo do desempenho esperado para o quarto trimestre, considerando 
+os indicadores disponíveis até a data de corte deste RPM. A revisão das séries históricas das Contas Nacionais 
+Trimestrais (CNT) atuou em sentido oposto, aumentando o crescimento do PIB no primeiro semestre em 
+relação ao mesmo período do ano anterior. Essa revisão foi particularmente relevante para a atualização da 
+projeção da agropecuária. Para a indústria e o setor de serviços, o impacto agregado das revisões das séries 
+foi menor, embora significativo em alguns segmentos específicos. Pela ótica da demanda, a revisão das séries 
+das CNT afetou positivamente a estimativa para o consumo das famílias e negativamente as previsões para 
+as exportações e, em menor magnitude, para o consumo do governo. 
+Sob a ótica da oferta, a redução na projeção do PIB refletiu recuo na projeção para o setor de serviços, 
+parcialmente compensado por forte alta na projeção para a agropecuária e por leve aumento na estimativa 
+para a indústria. A projeção para os setores menos cíclicos foi elevada sobretudo em razão do aumento das 
+estimativas para a agropecuária, a indústria extrativa e os serviços de intermediação financeira. Por outro 
+lado, a previsão para os setores menos cíclicos recuou, com diminuição nas estimativas para a indústria de 
+transformação e para todas as atividades classificadas como mais cíclicas no setor de serviços.1 
+A estimativa de crescimento anual da agropecuária passou de 2,8% para 5,2%. Como mencionado, o aumento 
+reflete, principalmente, a revisão da série histórica, que elevou em 1,9 p.p. a variação do setor no primeiro 
+semestre em relação ao mesmo período do ano anterior. Além disso, o resultado do terceiro trimestre trouxe 
+uma surpresa positiva para o setor.
+A projeção para a indústria foi revisada de 1,5% para 1,6%, refletindo redução da estimativa para a indústria 
+de transformação e elevação para os demais segmentos. Na indústria extrativa, a revisão para cima decorreu 
+principalmente do resultado do terceiro trimestre acima do esperado. Na indústria de transformação, a redução 
+da projeção foi influenciada pelo desempenho abaixo do previsto no terceiro trimestre e por indicadores 
+do quarto trimestre, que não sinalizam recuperação expressiva da atividade. Em ambos os segmentos, as 
+revisões das séries das CNT tiveram impacto praticamente nulo. Na construção, o forte resultado do terceiro 
+trimestre mais do que compensou o efeito negativo da revisão da série histórica sobre o crescimento do 
+primeiro semestre. Por fim, a elevação da projeção para o segmento de eletricidade, gás, água, esgoto e 
+1/ A partir da classificação dos setores mais e menos sensíveis ao ciclo econômico, discutida em diversas edições anteriores do RPM. As 
+atividades menos cíclicas são: agropecuária; indústria extrativa; atividades financeiras, de seguros e serviços relacionados; atividades 
+imobiliárias; e serviços públicos (administração, defesa, saúde e educação públicas e seguridade social).
+=== página 2 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  49
+gestão de resíduos (EGAER) refletiu tanto a revisão para cima do crescimento no primeiro semestre quanto 
+o desempenho acima do esperado no terceiro trimestre.
+Para o setor de serviços, a projeção de crescimento foi revisada de 1,7% para 1,3%, com reduções nas 
+estimativas para todos os segmentos, exceto o de serviços de intermediação financeira, beneficiado pela 
+revisão da série histórica. Nos demais segmentos, com exceção das atividades imobiliárias, as revisões das 
+séries das CNT contribuíram positivamente para o crescimento do primeiro semestre de 2026, embora em 
+menor magnitude. Ainda assim, as projeções anuais foram reduzidas, em geral em resposta ao desempenho 
+do terceiro trimestre abaixo do esperado.
+No âmbito da demanda interna, a projeção para o crescimento do consumo das famílias permaneceu em 1,2%, 
+com o efeito altista da revisão do nível da série histórica no primeiro semestre, contraposto à estimativa de 
+menor crescimento ao longo do segundo. As previsões para o consumo do governo e para a formação bruta 
+de capital fixo (FBCF) recuaram, passando de 2,2% para 1,8% e de 2,0% para 1,0%, respectivamente, revisões 
+bastante influenciadas por surpresas nos resultados do terceiro trimestre.
+A projeção para as exportações foi reduzida de 3,0% para 1,8%, reflexo da revisão para baixo do crescimento 
+interanual no primeiro semestre e do desempenho abaixo do esperado no terceiro trimestre. A previsão 
+para as importações ficou praticamente inalterada, passando de 3,5% para 3,3%. Tendo em vista as variações 
+projetadas para os componentes da demanda agregada, as contribuições da demanda interna e do setor 
+externo para a evolução do PIB em 2026 são estimadas em 1,9p.p. e -0,2p.p., respectivamente.
+Tabela 1 – Produto Interno Bruto
+Acumulado no ano
+  
+ Discriminação 2024  2025
+   Anterior  Atual
+ Agropecuária -3,7 10,4 2,8 5,2
+ 
+ Indústria 3,1 1,7 1,5 1,6
+   Extrativa mineral 0,5 8,6 10,0 11,5
+   Transformação 3,9 0,0 -0,5 -1,2
+   Construção civil 4,4 0,6 1,5 1,8
+   EGAER² 1,0 1,2 0,0 2,0
+ 
+ Serviços 3,8 2,2 1,7 1,3
+   Comércio 3,8 1,1 1,3 0,0
+   Transporte, armazenagem e correio 1,9 2,0 1,0 0,5
+   Serviços de informação 6,1 7,1 7,5 5,3
+   Interm. financ. e serviços relacionados 5,5 4,0 1,8 2,5
+   Outros serviços 5,3 2,4 1,5 1,3
+   Atividades imobiliárias 3,1 1,8 2,3 2,0
+   Adm., saúde e educação públicas 1,7 1,2 0,7 0,5
+ 
+ Componentes mais cíclicos 4,2 1,6 1,3 0,7
+ Componentes menos cíclicos 1,7 4,0 2,4 2,9
+ Valor adicionado a preços básicos 3,1 2,6 1,7 1,6
+ 
+ Impostos sobre produtos 5,7 1,7 2,1 1,7
+ 
+ PIB a preços de mercado 3,4 2,5 1,8 1,7
+ 
+ Consumo das famílias 5,1 1,2 1,2 1,2
+ Consumo do governo 2,0 3,3 2,2 1,8
+ Formação bruta de capital fixo 6,9 2,7 2,0 1,0
+ Exportação 2,8 6,7 3,0 1,8
+ Importação 15,6 4,5 3,5 3,3
+Fontes: IBGE e BC
+1/ Estimativa.
+2/ Eletricidade e gás, água, esgoto e atividades de gestão de resíduos.
+ Variação %
+ 2026¹
+=== página 3 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  50
+Revisão	da	projeção	do	PIB	para	2027
+A projeção para o crescimento do PIB em 2027 considera um cenário com as seguintes características: 
+manutenção da política monetária em terreno contracionista; reduzida ociosidade dos fatores de produção; 
+perspectiva de diminuição dos impulsos fiscal e creditício; contribuições mais limitadas da agropecuária e da 
+indústria extrativa para o crescimento do que nos dois anos anteriores; e ambiente externo bastante incerto 
+e mais adverso. 
+Nesse contexto, a projeção para o crescimento do PIB em 2027 foi revisada de 1,4% para 0,7%. A maior parte da 
+redução reflete o menor carregamento estatístico herdado de 2026, em decorrência da revisão da estimativa 
+de crescimento para aquele ano.2 Além disso, há a perspectiva de expansão trimestral média ligeiramente mais 
+moderada ao longo do ano, especialmente nos setores mais sensíveis ao ciclo econômico, em um contexto 
+de condições financeiras mais restritivas. Adicionalmente, as projeções para a agropecuária e para a indústria 
+extrativa foram revistas para baixo, em linha com prognósticos menos favoráveis para esses setores.
+Além das condições financeiras mais restritivas, outros dois fatores contribuem para um cenário de crescimento 
+menor em 2027, especialmente no primeiro semestre. O primeiro deles é o choque de oferta, possivelmente 
+associado ao fenômeno climático El Niño, vindo do aumento dos preços alimentos – disseminado entre 
+produtos, mas especialmente forte nos alimentos in natura –, que tende a reduzir o poder de compra e o 
+consumo das famílias.3 Adicionalmente, a adaptação de empresas à mudança da carga e da jornada semanal 
+de trabalho também pode ter um efeito baixista sobre a atividade econômica no curto prazo.4 Ainda que 
+sua magnitude seja muito incerta, a projeção atual incorpora parcialmente impactos potenciais da medida. 
+Por outro lado, desde o final de 2026 e se estendendo ao início de 2027, o consumo, e consequentemente 
+a atividade, recebe algum impulso do aumento do valor do Bolsa Família. No mesmo sentido, a proibição do 
+funcionamento das apostas de quota fixa (bets) pode elevar a renda disponível das famílias para o consumo 
+de outros serviços e de bens.
+Sob a ótica da oferta, a revisão para baixo da projeção de crescimento do PIB refletiu estimativas menos 
+favoráveis para os três grandes setores da economia. Na agropecuária, a projeção passou de 0,5% para 
+estabilidade, diante de perspectivas modestas para a safra de 20275 e de desafios para a expansão da pecuária 
+decorrentes de limitações na oferta de bovinos para abate.6 Na indústria, a estimativa foi reduzida de 1,3% 
+para 0,9%, refletindo revisões para baixo tanto na indústria extrativa quanto na de transformação. No caso 
+da extrativa, a atualização dos guidances dos principais produtores de petróleo e minério passou a indicar 
+resultados ligeiramente inferiores aos considerados no RPM anterior. Nos serviços, a projeção recuou de 
+1,5% para 0,8%, com reduções na maior parte dos segmentos.
+Na demanda doméstica, as projeções para o consumo das famílias, o consumo do governo e a FBCF foram 
+revisadas de 1,4%, 1,0% e 1,5% para 0,7%, 0,7% e 0,5%, respectivamente. As revisões incorporam tanto o 
+menor carregamento estatístico herdado de 2026 quanto a expectativa de expansão mais moderada ao 
+longo de 2027. 
+2/ O crescimento projetado nesse RPM é o crescimento anual, que é calculado para 2027 pela variação da soma do PIB dos quatro 
+trimestres de 2027 em relação à soma dos quatro trimestres de 2026. Portanto, mesmo que se suponha o mesmo ritmo de crescimento 
+trimestral ao longo de 2027, uma surpresa no segundo, no terceiro ou no quarto trimestres de 2026 afeta o crescimento em 2027.
+3/ O boxe Choques de oferta, preços e consumo, do Relatório de Inflação (RI) de março de 2022, evidencia que choques nos preços de 
+combustíveis, energia elétrica e alimentação no domicílio afetam negativamente o consumo, em especial de itens menos essenciais.
+4/ A Pesquisa Firmus do quarto trimestre de 2026 incluiu questões dedicadas a avaliar as expectativas das empresas a respeito dos 
+impactos da Emenda Constitucional 141, aprovada em outubro, que alterou carga e jornada semanal de trabalho. A divulgação 
+pública da pesquisa ocorreu após a reunião do Copom, mas suas informações já integravam o conjunto de dados disponível ao 
+Comitê à época da decisão. Os resultados da Pesquisa apontam que a maioria das empresas esperam aumento dos custos da folha 
+salarial e dos preços médios de produtos e serviços e aumento do investimento em automação. Parcela relevante das empresas 
+também relatou esperar redução do horário de funcionamento, de seu volume de produção ou vendas e da produtividade média 
+do trabalhador. Tais resultados são consistentes com um choque de oferta adverso, que pode exercer efeitos contracionistas sobre 
+a atividade econômica no curto prazo. 
+5/ O primeiro Prognóstico do Instituto Brasileiro de Geografia e Estatística (IBGE) para a safra de 2027 indica retração de 2,6% na 
+produção de grãos, ao passo que o segundo Levantamento da Conab projeta crescimento de 1,3% na safra 2026/2027.
+6/ Esse tópico é abordado na seção 2.1 do Capítulo 2 deste RPM. 
+=== página 4 ===
+Dezembro 2026  \  Banco Central do Brasil  \  Relatório de Política Monetária  \  51
+A projeção para as exportações foi reduzida de 2,0% para 1,5%, refletindo principalmente perspectivas menos 
+favoráveis para a agropecuária e a indústria extrativa. A estimativa para as importações recuou de 1,5% 
+para 1,0%, em linha com a expectativa de menor crescimento da atividade econômica. As contribuições da 
+demanda interna e do setor externo para o crescimento do PIB em 2027 são estimadas em 0,6 p.p. e 0,1 p.p.,  
+respectivamente.
+Tabela 2 – Produto Interno Bruto
+Acumulado no ano
+   Variação %
+ Discriminação  2025  2026¹
+ Anterior  Atual
+ Agropecuária 10,4 5,2 0,5 0,0
+ Indústria 1,7 1,6 1,3 0,9
+ Serviços 2,2 1,3 1,5 0,8
+ 
+ Valor adicionado a preços básicos 2,6 1,6 1,4 0,7
+ 
+ Impostos sobre produtos 1,7 1,7 1,5 0,4
+ 
+ PIB a preços de mercado 2,5 1,7 1,4 0,7
+ 
+ Consumo das famílias 1,2 1,2 1,4 0,7
+ Consumo do governo 3,3 1,8 1,0 0,7
+ Formação bruta de capital fixo 2,7 1,0 1,5 0,5
+ Exportação 6,7 1,8 2,0 1,5
+ Importação 4,5 3,3 1,5 1,0
+Fontes: IBGE e BC
+1/ Estimativa.
+ 2027¹

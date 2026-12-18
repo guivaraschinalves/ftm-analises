@@ -18,6 +18,7 @@ análise nova **não** entra lá sozinha.
 
 | Grupo | Análise | Dados (`dados/`) | Script (`scripts/`) | Texto (`textos/`) | Assinantes |
 |---|---|---|---|---|---|
+| Análise de Cenário | 18/12/26: Relatório de Política Monetária e contas externas | `rpm-contas-externas-dezembro.json` | `rpm_contas_externas_dezembro.py` | `rpm-contas-externas-dezembro.md` | não |
 | Análise de Cenário | 18/12/26: O BCE e o Banco do Japão sobem juros, o Banco da Inglaterra segura | `bce-boe-dezembro.json` | `bce_boe_dezembro.py` | `bce-boe-dezembro.md` | não |
 | Análise de Cenário | 10/12/26: O mundo sobe juros | `mundo-sobe-juros.json` | `mundo_sobe_juros.py` | `mundo-sobe-juros.md` | sim |
 | Análise de Cenário | 09/12/26: Decisão do FOMC | `cenario-2026-12-09-fomc.json` | `cenario_fomc_dezembro.py` | (sem texto) | não |
