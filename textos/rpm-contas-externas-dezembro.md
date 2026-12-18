@@ -48,11 +48,51 @@ Bacen mudou a trajetória da Selic usada nas projeções (Focus), "significativa
 ## As contas externas
 fonte: setor-externo | Banco Central do Brasil, Estatísticas do setor externo (novembro de 2026) | https://www.bcb.gov.br/estatisticas/estatisticassetorexterno
 
-Hoje o Banco Central divulgou as [contas externas de novembro](fonte:setor-externo). O déficit em transações correntes foi de US$ 4,4 bilhões, maior que o de novembro de 2025 (US$ 3,4 bilhões), e o investimento direto no país somou US$ 11,3 bilhões (US$ 7,4 bilhões um ano antes). Em 12 meses, o déficit está em 2,37% do PIB e o investimento direto em 3,51% do PIB.
+Hoje o Banco Central divulgou as [contas externas de novembro](fonte:setor-externo).
+
+- **Transações correntes:** déficit de US$ 4,4 bilhões em novembro (US$ 3,4 bilhões um ano antes). De janeiro a novembro, US$ 58,5 bilhões, menor que os US$ 64,1 bilhões de 2025.
+- **Investimento direto no país:** US$ 11,3 bilhões no mês e US$ 96,1 bilhões no ano, ante US$ 89,8 bilhões em 2025.
+- **Carteira no mercado doméstico:** saída de US$ 2,4 bilhões em novembro, depois de uma entrada de US$ 7,9 bilhões em outubro.
+
+##
+fonte: comex | Ministério do Desenvolvimento, Indústria, Comércio e Serviços, Comex Stat (exportações de petróleo bruto e derivados, SH4 2709 e 2710) | https://comexstat.mdic.gov.br
+
+- **Déficit menor em 12 meses:** US$ 61,8 bilhões (2,37% do PIB) em novembro, ante US$ 74,3 bilhões (3,31% do PIB) um ano antes.
+- **A balança de bens explica a melhora:** o superávit em 12 meses subiu de US$ 55,3 bilhões para US$ 77,9 bilhões. Serviços e renda primária ficaram mais negativos.
+- **Petróleo:** de janeiro a novembro, as exportações cresceram US$ 38,5 bilhões, e cerca de US$ 23 bilhões vieram de [petróleo bruto e derivados](fonte:comex) (de US$ 50,1 bilhões para US$ 73,5 bilhões).
 
 ##
 
-Em 12 meses, o déficit caiu de US$ 74,3 bilhões em novembro de 2025 para US$ 61,8 bilhões. A melhora veio da balança de bens, cujo superávit subiu de US$ 55,3 bilhões para US$ 77,9 bilhões. Serviços e renda primária ficaram mais negativos no período.
+- **Déficit maior:** a renda primária ficou negativa em US$ 79,2 bilhões de janeiro a novembro, ante US$ 71,2 bilhões em 2025.
+- **Lucros e dividendos:** a despesa bruta subiu 17%, de US$ 72,0 bilhões para US$ 84,3 bilhões. Pesaram lucros maiores e o real mais forte (dólar médio de R$ 5,60 para R$ 5,19), que aumenta o valor em dólares do lucro feito em reais.
+- **Novembro:** o real enfraqueceu (dólar médio de R$ 5,66) e estrangeiros tiraram US$ 2,7 bilhões em ações e fundos.
+- **Lucro reinvestido baixo em 12 meses:** a janela inclui dezembro de 2025, quando as empresas anteciparam remessas e o reinvestido ficou negativo em US$ 16,9 bilhões.
+
+##
+fonte: lei-15270 | Lei nº 15.270, de 26 de novembro de 2025 | https://www.planalto.gov.br/CCivil_03/_Ato2023-2026/2025/Lei/L15270.htm
+
+- **Lucro reinvestido recorde:** US$ 52,0 bilhões de janeiro a novembro, o maior para o período desde 1996 (US$ 34,3 bilhões em 2025). É lucro não distribuído, e o dado não mostra o uso desse dinheiro.
+- **Menos capital novo:** a participação no capital caiu de US$ 46,1 bilhões para US$ 33,7 bilhões.
+- **Imposto de 10%:** provável efeito da [retenção de 10% de IR](fonte:lei-15270) sobre lucros e dividendos remetidos ao exterior, em vigor desde janeiro. Em dezembro de 2025, antes da cobrança, as remessas somaram US$ 22,4 bilhões.
+
+##
+
+- **Novo recorde:** as compras líquidas de criptoativos no exterior somaram US$ 30,0 bilhões em 12 meses, a maior saída da série.
+- **Stablecoins:** no ano, US$ 28,0 bilhões, ante US$ 15,5 bilhões em 2025. Quase tudo (US$ 27,7 bilhões) foi em criptoativos com passivo correspondente, as stablecoins.
+
+##
+
+- **Reservas internacionais:** US$ 359,8 bilhões em novembro, queda de US$ 5,2 bilhões no mês.
+- **Intervenções:** US$ 3,0 bilhões, sendo US$ 1,0 bilhão em vendas no mercado à vista e US$ 2,0 bilhões em linhas com recompra.
+- **Demais fatores:** as variações de paridade tiraram outros US$ 3,0 bilhões, e as receitas de juros somaram US$ 0,9 bilhão.
+
+##
+
+A necessidade de capital de curto prazo é o déficit em transações correntes menos o investimento direto no país, em 12 meses. Quando fica negativa, o investimento direto cobre o déficit com sobra.
+
+- **Hoje:** o investimento direto cobre o déficit com sobra de US$ 29,5 bilhões.
+- **Na chegada de Levy:** em dezembro de 2014, faltavam US$ 22,8 bilhões, e a necessidade chegou a US$ 30,1 bilhões em abril de 2015. Só zerou em dezembro de 2015, com a recessão.
+- **Comparação:** pelo lado externo, Trabuco começa em situação mais confortável que a de Levy.
 
 ##
 fonte: boxe-ce | Banco Central do Brasil, RPM de dezembro de 2026, boxe "Projeções para a evolução das contas externas em 2026 e 2027" | https://www.bcb.gov.br/content/ri/relatorioinflacao/202612/rpm202612b4p.pdf

@@ -9,6 +9,10 @@ PDFs (https://www.bcb.gov.br/publicacoes/rpm):
   rpm202612b1p.pdf   boxe do QPC (distribuições) -> boxe-qpc.txt
   rpm202612b2p.pdf   boxe do PIB                 -> boxe-pib.txt
   rpm202612b4p.pdf   boxe das contas externas    -> boxe-contas-externas.txt
+
+E a nota de estatísticas do setor externo de novembro (18/12/2026):
+  202612_Texto_de_estatisticas_do_setor_externo.pdf -> nota-setor-externo.txt
+  (https://www.bcb.gov.br/content/estatisticas/hist_estatisticassetorexterno/)
 """
 import os
 import sys
@@ -17,7 +21,8 @@ import pypdf
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ARQS = {"rpm202612p.pdf": "rpm.txt", "rpm202612b1p.pdf": "boxe-qpc.txt",
-        "rpm202612b2p.pdf": "boxe-pib.txt", "rpm202612b4p.pdf": "boxe-contas-externas.txt"}
+        "rpm202612b2p.pdf": "boxe-pib.txt", "rpm202612b4p.pdf": "boxe-contas-externas.txt",
+        "202612_Texto_de_estatisticas_do_setor_externo.pdf": "nota-setor-externo.txt"}
 
 pasta = sys.argv[1]
 for pdf, txt in ARQS.items():

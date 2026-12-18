@@ -5,7 +5,8 @@ de Política Monetária e contas externas" (pedido dele em 18/12/2026): as
 projeções do Banco Central para o PIB, a incerteza dos participantes do
 Questionário Pré-Copom (QPC) para o PIB e o IPCA, as expectativas de inflação
 e a trajetória da Selic do Focus que o RPM usa, e as contas externas de
-novembro, divulgadas hoje. Fica fora do PUBLICAR do lps-ftm até ele liberar.
+novembro, divulgadas hoje. Liberada aos assinantes (PUBLICAR do lps-ftm) em
+18/12/2026.
 
 Uso:
     python3 scripts/rpm_contas_externas_dezembro.py
@@ -33,13 +34,15 @@ AS FONTES E AS CONFERÊNCIAS
     reunião de cada ano tem de bater com a Selic de fim de ano do Focus
     anual, e esta com o que o RPM escreve (12,00 → 13,00 em 2027; 10,50 →
     11,00 em 2028; 10,00 → 10,50 em 2029).
-  - Contas externas (SGS do BCB, US$ milhões): transações correntes (22701),
-    bens (22707), serviços (22719), renda primária (22800), renda secundária
-    (22838); IDP (22885) e carteira no país (22924); PIB em 12 meses em US$
-    (4192). Os quatro componentes somam as transações correntes, mês a mês;
-    a razão em 12 meses refeita com o PIB bate com a publicada (23079 e
-    23080); o realizado de janeiro a outubro de 2026 bate com a coluna do boxe
-    de contas externas do RPM.
+  - Contas externas (pedido dele em 18/12/2026, um gráfico por ponto): a
+    tabela BalPagM do BCB lida pelo bp.py do ftm-dados (importado, sem gravar
+    nada lá), que também gera as cópias dos gráficos do Chart book (conta
+    corrente, IDP por componente com intercompanhia em vermelho, criptos e
+    necessidade de capital de curto prazo). A tabela de resultados, a renda
+    primária por componente e o texto das reservas batem com a nota do BC de
+    18/12/2026 (insumos/.../nota-setor-externo.txt) e as criptos com a
+    planilha de tabelas da nota; a renda primária fecha a identidade dos seus
+    componentes (22803 a 22835) mês a mês. Qualquer diferença aborta.
 """
 import datetime
 import json
@@ -262,40 +265,295 @@ def grafico_focus_selic():
 
 
 # ================================================================ contas externas
+#
+# Os gráficos do Chart book (Conta Corrente, IDP por componente, criptos e
+# necessidade de curto prazo) saem do próprio bp.py do ftm-dados, importado:
+# o main dele não roda e nada é gravado lá. Assim ficam iguais aos do ftm
+# dados, mas já com novembro (o bp.json de lá ainda estava em outubro).
+
+FTM_DADOS = os.path.join(os.path.dirname(RAIZ), "ftm-dados", "scripts")
+# Tabelas da nota do setor externo de novembro (18/12/2026). Trocar na próxima nota.
+URL_TABELAS_NOTA = ("https://www.bcb.gov.br/content/estatisticas/hist_estatisticassetorexterno/"
+                    "202612_Tabelas_de_estatisticas_do_setor_externo.xlsx")
+FONTE_BP = "Banco Central do Brasil (Estatísticas do setor externo)"
+ULT = "2026-11"
+
 
 def sgs_mensal(cod, ini="01/01/2009"):
     return {k[:7]: v for k, v in cn.sgs(cod, ini).items()}
 
 
-CE = [(22707, "Bens", AZUL), (22719, "Serviços", VERMELHO), (22800, "Renda primária", VERDE),
-      (22838, "Renda secundária", AZUL_CL)]
+_BP = {}
+
+
+def bp_ftm():
+    if not _BP:
+        sys.path.insert(0, FTM_DADOS)
+        try:
+            import bp                                         # noqa: E402
+        finally:
+            while FTM_DADOS in sys.path:                      # não esconder os scripts daqui
+                sys.path.remove(FTM_DADOS)
+        s = bp.ler_tabela(bp.baixar(bp.URL_TABELA))
+        ref = max(s[bp.COD["cc"]])
+        if ref != ULT:
+            raise RuntimeError("BalPagM do BC com último mês %s, esperava %s" % (ref, ULT))
+        compra, venda = bp.sgs(bp.DOLAR_COMPRA, bp.INICIO_REAL), bp.sgs(bp.DOLAR_VENDA, bp.INICIO_REAL)
+        dolar = {m: (compra[m] + venda[m]) / 2 for m in compra if m in venda and m <= ref}
+        secoes = bp.graficos(s, dolar, bp.sgs(bp.PIB_12, "1990-01"), bp.sgs(bp.PIB_MES, "1990-01"),
+                             bp.energia_comex(ref))
+        _BP.update(mod=bp, s=s, dolar=dolar, g={g["id"]: g for sec in secoes for g in sec["graficos"]})
+    return _BP
+
+
+def nota():
+    return re.sub(r"\s+", " ", ler("nota-setor-externo.txt"))
+
+
+def da_nota(padrao):
+    m = re.search(padrao, nota())
+    if not m:
+        raise RuntimeError("a nota do setor externo não tem %r" % padrao)
+    return num(m.group(1))
+
+
+def bate(nome, calc, publicado, folga=0.051):
+    if abs(calc - publicado) > folga:
+        raise RuntimeError("%s: calculado %.2f, nota do BC %.2f" % (nome, calc, publicado))
+
+
+def jan_nov(d, ano):
+    return sum(d["%d-%02d" % (ano, i)] for i in range(1, 12)) / 1000
+
+
+# ------------------------------------------------ 1. tabela de resultados
+
+TABELA = [("Transações correntes", "cc", True), ("Balança comercial (bens)", "comercial", False),
+          ("Serviços", "servicos", False), ("Renda primária", "renda1", False),
+          ("Renda secundária", "renda2", False), ("Conta capital", "ck", False),
+          ("Investimento direto no país", "id_pais", True), ("Carteira no mercado doméstico", "dom", False)]
+
+
+def tabela_resultados():
+    b = bp_ftm()
+    s, cod = b["s"], b["mod"].COD
+    mes = lambda k, m: s[cod[k]][m] / 1000                       # noqa: E731
+    # conferência com a nota de 18/12 (novembro e 12 meses)
+    bate("TC nov", mes("cc", ULT), -da_nota(r"registraram déficit de US\$(\d+,\d) bilhões em novembro de 2026"))
+    bate("bens nov", mes("comercial", ULT),
+         da_nota(r"O superávit da balança comercial totalizou US\$(\d+,\d) bilhões em novembro de 2026"))
+    bate("serviços nov", mes("servicos", ULT),
+         -da_nota(r"O déficit na conta de serviços alcançou US\$(\d+,\d) bilhões em novembro de 2026"))
+    bate("renda primária nov", mes("renda1", ULT),
+         -da_nota(r"O déficit em renda primária somou US\$(\d+,\d) bilhões em novembro de 2026"))
+    bate("IDP nov", mes("id_pais", ULT),
+         da_nota(r"\(IDP\) registraram ingressos líquidos de US\$(\d+,\d) bilhões em novembro de 2026"))
+    bate("carteira no mercado doméstico nov", mes("dom", ULT),
+         -da_nota(r"carteira no país tiveram saídas líquidas de US\$(\d+,\d) bilhões em novembro de 2026"))
+    bate("TC 12m", sum(s[cod["cc"]][cf.mes_mais(ULT, -i)] for i in range(12)) / 1000,
+         -da_nota(r"acumulado em doze meses até novembro de 2026 somou US\$(\d+,\d) bilhões"))
+    meses = [ULT, cf.mes_mais(ULT, -1), cf.mes_mais(ULT, -2)]
+    linhas = []
+    for nome, k, forte in TABELA:
+        vals = [mes(k, m) for m in meses] + [jan_nov(s[cod[k]], 2026), jan_nov(s[cod[k]], 2025)]
+        linhas.append([{"t": nome, "forte": forte}] + [{"t": br(v), "forte": True} if forte else br(v) for v in vals])
+        print("  %-34s %s" % (nome, " | ".join(br(v) for v in vals)))
+    return dict(id="ce-resultados", tipo="tabela", titulo="Contas externas: resultados de novembro de 2026",
+                subtitulo="US$ bilhões; saldos e ingressos líquidos no mês e no ano",
+                fonte=FONTE_BP + " e FtM",
+                colunas=[{"rot": ""}, {"rot": "Nov. 2026", "num": True}, {"rot": "Out. 2026", "num": True},
+                         {"rot": "Set. 2026", "num": True}, {"rot": "Jan. a nov. 2026", "num": True},
+                         {"rot": "Jan. a nov. 2025", "num": True}],
+                linhas=linhas)
+
+
+# ------------------------------------------------ 2. conta corrente (Chart book) e o petróleo
+
+def comex_petroleo(ano):
+    corpo = json.dumps({"flow": "export", "monthDetail": False, "period": {"from": "%d-01" % ano, "to": "%d-11" % ano},
+                        "filters": [{"filter": "heading", "values": ["2709", "2710"]}], "details": ["heading"],
+                        "metrics": ["metricFOB"]}).encode()
+    r = json.loads(baixar("https://api-comexstat.mdic.gov.br/general?language=pt",
+                          {"Content-Type": "application/json"}, corpo))
+    lst = r["data"]["list"]
+    if sorted(x["headingCode"] for x in lst) != ["2709", "2710"]:
+        raise RuntimeError("Comex Stat %d: posições %s" % (ano, [x["headingCode"] for x in lst]))
+    return sum(int(x["metricFOB"]) for x in lst) / 1e9
+
+
+def grafico_conta_corrente():
+    b = bp_ftm()
+    s, cod = b["s"], b["mod"].COD
+    exp = s[22708]
+    print("  bens jan-nov: 2025 %.1f, 2026 %.1f; exportações %.1f -> %.1f" % (
+        jan_nov(s[cod["comercial"]], 2025), jan_nov(s[cod["comercial"]], 2026), jan_nov(exp, 2025), jan_nov(exp, 2026)))
+    print("  petróleo e derivados exportados (Comex Stat, jan-nov): 2025 %.1f, 2026 %.1f" % (
+        comex_petroleo(2025), comex_petroleo(2026)))
+    g = json.loads(json.dumps(b["g"]["bp-cc-12m"]))
+    g.update(subtitulo="US$ bilhões, acumulado em 12 meses",
+             nota="Saldo sem energia: o saldo menos a balança de combustíveis e energia (capítulo 27: petróleo, "
+                  "derivados, gás, carvão e eletricidade, pelo Comex Stat).",
+             fonte=FONTE_BP + ", MDIC (Comex Stat) e FtM")
+    print("  bp-cc-12m último: %s" % "; ".join("%s %s" % (x["nome"], x["dados"][-1]) for x in g["series"]))
+    return g
+
+
+# ------------------------------------------------ 3. renda primária em detalhe
+
+RENDA1 = [("Lucros e dividendos remetidos", AZUL, [22812]),
+          ("Lucros reinvestidos", VERDE, [22815]),
+          ("Dividendos de ações em carteira", AZUL_ESC, [22824]),
+          ("Juros", VERMELHO, [22818, 22827, 22830, 22831, 22834]),
+          ("Salários e demais rendas", AZUL_CL, [22803, 22835])]
+
+
+def grafico_renda_primaria():
+    b = bp_ftm()
+    s = b["s"]
+    partes = [{m: sum(s[c][m] for c in cods) for m in s[cods[0]] if all(m in s[c] for c in cods)}
+              for _, _, cods in RENDA1]
+    total = s[22800]
+    falta = [m for m in total if m >= "2010-01" and any(m not in p for p in partes)]
+    if falta:
+        raise RuntimeError("renda primária: meses sem algum componente desde 2010: %s" % falta[:5])
+    for m in total:
+        if all(m in p for p in partes) and abs(sum(p[m] for p in partes) - total[m]) > 0.5:
+            raise RuntimeError("renda primária %s: partes %.1f, total %.1f" % (m, sum(p[m] for p in partes), total[m]))
+    ini = "2010-12"
+    a12 = lambda d: {m: v / 1000 for m, v in soma12(d).items() if m >= ini}    # noqa: E731
+    desp = {m: s[22814][m] + s[22817][m] + s[22826][m] for m in s[22814] if m in s[22817] and m in s[22826]}
+    print("  despesa bruta com lucros e dividendos jan-nov: 2025 %.1f, 2026 %.1f; renda primária %.1f -> %.1f" % (
+        jan_nov(desp, 2025), jan_nov(desp, 2026), jan_nov(total, 2025), jan_nov(total, 2026)))
+    dol = b["dolar"]
+    print("  dólar médio jan-nov: 2025 %.2f, 2026 %.2f; nov/26 %.2f" % (
+        sum(dol["2025-%02d" % i] for i in range(1, 12)) / 11, sum(dol["2026-%02d" % i] for i in range(1, 12)) / 11,
+        dol[ULT]))
+    g = dict(id="ce-renda-primaria-12m", titulo="Renda primária do Brasil por componente",
+             subtitulo="US$ bilhões, acumulado em 12 meses; saldos (receitas menos despesas)",
+             fonte=FONTE_BP + " e FtM", unidade="usd-bi", barra=1,
+             series=[serie(n, cor, a12(p), 2, tipo="barra") for (n, cor, _), p in zip(RENDA1, partes)]
+                    + [serie("Renda primária", BRANCO, a12(total), 2, rotulo=True, largura=3)])
+    print("  renda primária 12m último: %s" % "; ".join("%s %s" % (x["nome"][:20], x["dados"][-1]) for x in g["series"]))
+    return g
+
+
+# ------------------------------------------------ 4. IDP por componente (Chart book)
+
+def grafico_idp():
+    b = bp_ftm()
+    s, cod = b["s"], b["mod"].COD
+    reinv, part = s[cod["id_reinv"]], s[cod["id_part"]]
+    anos = [a for a in range(1996, 2027) if all("%d-%02d" % (a, i) in reinv for i in range(1, 12))]
+    jn = {a: jan_nov(reinv, a) for a in anos}
+    if max(jn, key=jn.get) != 2026:
+        raise RuntimeError("lucro reinvestido de jan-nov/26 não é o maior: %s" % max(jn, key=jn.get))
+    print("  lucro reinvestido jan-nov: 2025 %.1f, 2026 %.1f (maior desde %d; segundo maior %.1f)" % (
+        jn[2025], jn[2026], anos[0], sorted(jn.values())[-2]))
+    print("  capital novo jan-nov: 2025 %.1f, 2026 %.1f; dez/25: remetido %.1f, reinvestido %.1f" % (
+        jan_nov(part, 2025), jan_nov(part, 2026), s[22814]["2025-12"] / 1000, s[22817]["2025-12"] / 1000))
+    g = json.loads(json.dumps(b["g"]["bp-ied-componentes-12m"]))
+    for x in g["series"]:
+        if x["nome"] == "Operações intercompanhia":
+            x["cor"] = VERMELHO                                  # pedido dele: intercompanhia em vermelho
+    g["fonte"] = FONTE_BP + " e FtM"
+    if VERMELHO not in [x["cor"] for x in g["series"]]:
+        raise RuntimeError("IDP: série intercompanhia não achada")
+    print("  bp-ied-componentes-12m último: %s" % "; ".join("%s %s" % (x["nome"], x["dados"][-1]) for x in g["series"]))
+    return g
+
+
+# ------------------------------------------------ 5. criptos (Chart book) com as tabelas da nota
+
+def tabela_nota(conteudo, aba, rotulo):
+    """{(ano, coluna): valor} da linha da tabela da nota cujo texto contém o rótulo."""
+    bp = bp_ftm()["mod"]
+    cel = bp.celulas_xlsx(conteudo, aba)
+    lr = next(r for r in sorted(cel) if any(str(v).strip() == "Jan-Nov" for v in cel[r].values()))
+    eh_ano = lambda v: re.fullmatch(r"\d{4}(\.0)?", str(v).strip())          # noqa: E731
+    ly = next(r for r in range(lr - 1, lr - 4, -1) if any(eh_ano(v) for v in cel.get(r, {}).values()))
+    ano, anos = None, {}
+    for col in sorted(cel[lr]):
+        v = str(cel[ly].get(col, "")).strip()
+        ano = int(float(v)) if re.fullmatch(r"\d{4}(\.0)?", v) else ano
+        anos[col] = ano
+    achou = [r for r in cel if any(rotulo in str(v) for v in cel[r].values())]
+    if len(achou) != 1:
+        raise RuntimeError("%s: %d linhas com %r" % (aba, len(achou), rotulo))
+    r = achou[0]
+    return {(anos[c], str(cel[lr][c]).strip()): float(cel[r][c]) for c in cel[lr] if c in cel[r] and anos.get(c)}
+
+
+def grafico_cripto():
+    b = bp_ftm()
+    g = json.loads(json.dumps(b["g"]["bp-criptos-12m"]))
+    conteudo = b["mod"].baixar(URL_TABELAS_NOTA)
+    doze = 0
+    for aba, rot, pedaco in (("Tabela 6", "Criptoativos sem passivo correspondente", "Sem passivo"),
+                             ("Tabela 11", "criptoativos com passivo correspondente", "Com passivo")):
+        t = tabela_nota(conteudo, aba, rot)
+        v12 = (t[(2025, "Ano")] - t[(2025, "Jan-Nov")] + t[(2026, "Jan-Nov")]) / 1000
+        x = next(x for x in g["series"] if pedaco in x["nome"])
+        if x["dados"][-1][0] != ULT:
+            raise RuntimeError("criptos: último mês %s" % x["dados"][-1][0])
+        bate("cripto 12m %s" % pedaco, abs(x["dados"][-1][1]), abs(v12), 0.01)
+        print("  cripto %s: 12m %.2f; jan-nov 2025 %.2f, 2026 %.2f" % (pedaco, v12, t[(2025, "Jan-Nov")] / 1000,
+                                                                       t[(2026, "Jan-Nov")] / 1000))
+    tot = {}
+    for x in g["series"]:
+        for m, v in x["dados"]:
+            tot[m] = tot.get(m, 0) + v
+    pico = min(tot, key=tot.get)                                  # saída é negativa
+    if pico != ULT:
+        raise RuntimeError("criptos: o recorde de 12 meses é %s, não %s" % (pico, ULT))
+    print("  cripto total 12m %s: %.2f (recorde da série desde %s)" % (ULT, tot[ULT], min(tot)))
+    # paleta do projeto (o laranja e o ciano do Chart book ficam de fora) e legenda que cabe
+    for x in g["series"]:
+        x["nome"], x["cor"] = (("Com passivo correspondente (stablecoins)", AZUL) if "Com passivo" in x["nome"]
+                               else ("Sem passivo correspondente", VERMELHO))
+    g["fonte"] = FONTE_BP + " e FtM"
+    return g
+
+
+# ------------------------------------------------ 6. reservas (texto) e 7. necessidade de curto prazo
+
+def reservas():
+    tot = da_nota(r"As reservas internacionais totalizaram US\$(\d+,\d) bilhões em novembro de 2026")
+    queda = da_nota(r"redução de US\$(\d+,\d) bilhões em relação ao mês anterior")
+    partes = {k: da_nota(p) for k, p in (("paridades", r"variações por paridades, US\$(\d+,\d) bilhões"),
+                                          ("à vista", r"intervenções no mercado à vista, US\$(\d+,\d) bilhão"),
+                                          ("linhas", r"linhas com recompra US\$(\d+,\d) bilhões"),
+                                          ("juros", r"receitas de juros contribuíram para aumentar o estoque em "
+                                                    r"US\$(\d+,\d) bilhão"))}
+    resto = -queda + partes["paridades"] + partes["à vista"] + partes["linhas"] - partes["juros"]
+    if abs(resto) > 0.2:
+        raise RuntimeError("reservas: fatores não fecham a queda (sobra %.1f)" % resto)
+    print("  reservas nov: %.1f (queda %.1f): %s" % (tot, queda, partes))
+
+
+def grafico_necessidade():
+    g = json.loads(json.dumps(bp_ftm()["g"]["bp-necessidade-curto-prazo"]))
+    if len(g["series"]) != 1:
+        raise RuntimeError("necessidade: esperava uma série, veio %d" % len(g["series"]))
+    g["series"][0]["nome"] = "Déficit em transações correntes menos IDP"
+    g["fonte"] = FONTE_BP + " e FtM"
+    d = dict(g["series"][0]["dados"])
+    print("  necessidade 12m: %s %.1f; dez/14 %.1f; 2015 de %.1f a %.1f (dez/15 %.1f)" % (
+        ULT, d[ULT], d["2014-12"], min(d["2015-%02d" % i] for i in range(1, 13)),
+        max(d["2015-%02d" % i] for i in range(1, 13)), d["2015-12"]))
+    return g
 
 
 def graficos_contas_externas():
-    tc = sgs_mensal(22701)
-    comp = {c: sgs_mensal(c) for c, _, _ in CE}
-    for m, v in tc.items():
-        if m >= "2010-01" and abs(sum(comp[c][m] for c in comp) - v) > 2:
-            raise RuntimeError("contas externas %s: componentes somam %.1f, TC %.1f" %
-                               (m, sum(comp[c][m] for c in comp), v))
-    idp, cart = sgs_mensal(22885), sgs_mensal(22924)
-    pib12 = sgs_mensal(4192)
-    tc_pib, idp_pib = sgs_mensal(23079), sgs_mensal(23080)
-    tc12, idp12 = soma12(tc), soma12(idp)
-    for nome, s12, pub in (("TC", tc12, tc_pib), ("IDP", idp12, idp_pib)):
-        for m in pub:
-            if m >= "2015-01" and m in s12 and m in pib12 and abs(100 * s12[m] / pib12[m] - pub[m]) > 0.06:
-                raise RuntimeError("%s %s: %% do PIB refeito %.2f, publicado %.2f" % (nome, m, 100 * s12[m] / pib12[m],
-                                                                                    pub[m]))
-    ult = max(tc)
-    if ult < "2026-11":
-        raise RuntimeError("SGS ainda sem novembro de 2026 (último %s)" % ult)
-    m_ant = cf.mes_mais(ult, -12)
-    abaixo = max((m for m in tc_pib if m < ult and tc_pib[m] >= tc_pib[ult]), default=None)
-    print("  TC %s: %.0f (um ano antes %.0f); 12m %.1f bi = %.2f%% do PIB (último mês com déficit menor ou "
-          "igual: %s)" % (ult, tc[ult], tc[m_ant], tc12[ult] / 1000, tc_pib[ult], abaixo))
-    print("  IDP %s: %.0f; 12m %.1f bi = %.2f%% do PIB" % (ult, idp[ult], idp12[ult] / 1000, idp_pib[ult]))
+    print("  BalPagM e gráficos do ftm-dados…")
+    bp_ftm()
+    reservas()
+    return [tabela_resultados(), grafico_conta_corrente(), grafico_renda_primaria(), grafico_idp(),
+            grafico_cripto(), grafico_necessidade(), tabela_projecoes()]
 
+
+def tabela_projecoes():
+    tc = sgs_mensal(22701)
+    comp = {c: sgs_mensal(c) for c in (22707, 22719, 22800)}
     # o boxe do RPM: projeções e o realizado até outubro
     txt = ler("boxe-contas-externas.txt")
     bl = bloco(txt, "Tabela 1 –  Projeções das contas externas", "Projeção 2027")
@@ -321,31 +579,15 @@ def graficos_contas_externas():
                        {"t": br(v[5], 0), "forte": principal}])
     tc_lin = linha(bl, "Transações correntes", 6)
     no_texto(txt, r"reduzido de US\$%d bilhões para US\$%d bilhões" % (-tc_lin[4], -tc_lin[5]))
-    tabela = dict(id="ce-projecoes-bc", tipo="tabela", titulo="Contas externas: realizado e projeções do Banco Central",
-                  subtitulo="US$ bilhões; projeções do RPM de setembro e de dezembro de 2026",
-                  fonte="Banco Central do Brasil (RPM, dez/2026, e Estatísticas do setor externo) e FtM",
-                  colunas=[{"rot": ""}, {"rot": "2025", "num": True}, {"rot": "Jan. a out. 2026", "num": True},
-                           {"rot": "Jan. a nov. 2026", "num": True}, {"rot": "2026, set.", "num": True},
-                           {"rot": "2026, dez.", "num": True}, {"rot": "2027, set.", "num": True},
-                           {"rot": "2027, dez.", "num": True}],
-                  linhas=linhas,
-                  nota="Jan. a nov. 2026: soma dos meses no SGS do Banco Central, com novembro divulgado em 18/12.")
-
-    ini = "2015-01"
-    g_pib = dict(id="ce-tc-idp-pib", titulo="Transações correntes e investimento direto no país",
-                 subtitulo="Acumulado em 12 meses, em % do PIB", fonte="Banco Central do Brasil (Estatísticas do setor "
-                                                                        "externo)",
-                 unidade="%",
-                 series=[serie("Investimento direto no país", AZUL, cf.desde(idp_pib, ini), 2, rotulo=True),
-                         serie("Transações correntes", BRANCO, cf.desde(tc_pib, ini), 2, rotulo=True, largura=3)])
-    g_comp = dict(id="ce-tc-componentes", titulo="Transações correntes por componente",
-                  subtitulo="Acumulado em 12 meses, em US$ bilhões",
-                  fonte="Banco Central do Brasil (Estatísticas do setor externo) e FtM", unidade="usd-bi",
-                  series=[serie(n, cor, cf.desde({m: v / 1000 for m, v in soma12(comp[c]).items()}, ini), 2,
-                                tipo="barra") for c, n, cor in CE]
-                         + [serie("Transações correntes", BRANCO, cf.desde({m: v / 1000 for m, v in tc12.items()}, ini),
-                                  2, rotulo=True, largura=3)])
-    return [g_pib, g_comp, tabela]
+    return dict(id="ce-projecoes-bc", tipo="tabela", titulo="Contas externas: realizado e projeções do Banco Central",
+                subtitulo="US$ bilhões; projeções do RPM de setembro e de dezembro de 2026",
+                fonte="Banco Central do Brasil (RPM, dez/2026, e Estatísticas do setor externo) e FtM",
+                colunas=[{"rot": ""}, {"rot": "2025", "num": True}, {"rot": "Jan. a out. 2026", "num": True},
+                         {"rot": "Jan. a nov. 2026", "num": True}, {"rot": "2026, set.", "num": True},
+                         {"rot": "2026, dez.", "num": True}, {"rot": "2027, set.", "num": True},
+                         {"rot": "2027, dez.", "num": True}],
+                linhas=linhas,
+                nota="Jan. a nov. 2026: soma dos meses no SGS do Banco Central, com novembro divulgado em 18/12.")
 
 
 # ================================================================ seções
@@ -357,8 +599,13 @@ SECOES = [
     ("", None),                       # a fala do Picchetti e a associação PIB x IPCA (slide 30)
     ("", "focus-ipca-anos"),
     ("", "focus-selic-trajetoria"),
-    ("As contas externas", "ce-tc-idp-pib"),
-    ("", "ce-tc-componentes"),
+    ("As contas externas", "ce-resultados"),
+    ("", "bp-cc-12m"),
+    ("", "ce-renda-primaria-12m"),
+    ("", "bp-ied-componentes-12m"),
+    ("", "bp-criptos-12m"),
+    ("", None),                       # reservas: só texto
+    ("", "bp-necessidade-curto-prazo"),
     ("", "ce-projecoes-bc"),
 ]
 
