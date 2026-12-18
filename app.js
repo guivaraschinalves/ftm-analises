@@ -289,9 +289,22 @@
         allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       })]));
     } else {
-      fig.appendChild(html("img", {
+      var quadro = html("div", { "class": "figura-imagem" }, [html("img", {
         src: f.arquivo, alt: f.legenda || "", loading: "lazy"
-      }));
+      })]);
+      // "Apresentar daqui" no canto da imagem: abre a apresentação nesta lâmina
+      // (o CSS só mostra o botão nas análises em artigo, as que se apresentam)
+      var bAp = html("button", { type: "button", "class": "visor-btn figura-apresentar",
+                                 title: "Apresentar em slides a partir desta imagem" });
+      bAp.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">' +
+        '<path d="M7 4.5v15l12-7.5z"/></svg>';
+      bAp.appendChild(html("span", { texto: "Apresentar daqui" }));
+      bAp.addEventListener("click", function () {
+        var ss = slidesDaPagina();
+        for (var j = 0; j < ss.length; j++) if (ss[j].fig === fig) { abrirApresentacao(j); return; }
+      });
+      quadro.appendChild(bAp);
+      fig.appendChild(quadro);
     }
     var legenda = html("figcaption", {});
     if (f.legenda) legenda.appendChild(document.createTextNode(f.legenda + " "));
@@ -4016,10 +4029,10 @@
         // imagem do texto ("figura:" no .md, como os slides do RPM): uma lâmina
         // só dela, na ordem da página; vídeo não entra
         if (raiz.tagName === "FIGURE") {
-          var im = raiz.querySelector(":scope > img");
+          var im = raiz.querySelector(".figura-imagem > img");
           if (!im) return;
           var fonte = raiz.querySelector(".figura-fonte");
-          lista.push({ tipo: "imagem", src: im.getAttribute("src"), alt: im.getAttribute("alt") || "",
+          lista.push({ tipo: "imagem", fig: raiz, src: im.getAttribute("src"), alt: im.getAttribute("alt") || "",
                        fonte: fonte ? fonte.textContent.trim() : "", onde: onde, textos: textos });
           return;
         }

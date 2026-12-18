@@ -309,6 +309,15 @@ ul.artigo-texto ul li { margin: 0 0 4px; }
   font-size: 13.5px; line-height: 1.45;
 }
 .figura-fonte::before { content: "Fonte: "; }
+/* "Apresentar daqui" no canto da imagem, só nas análises em artigo */
+.figura-imagem { position: relative; }
+.figura-imagem .figura-apresentar {
+  display: none; position: absolute; right: 10px; bottom: 10px; z-index: 2; align-items: center; gap: 6px;
+  font-size: 13px; padding: 5px 10px; background: rgba(6, 10, 18, .72); opacity: .85;
+}
+.artigo-secao .figura-imagem .figura-apresentar { display: inline-flex; }
+.figura-imagem:hover .figura-apresentar, .figura-imagem .figura-apresentar:focus-visible { opacity: 1; }
+.figura-imagem .figura-apresentar:hover { background: rgba(6, 10, 18, .9); }
 .figura-fonte a { color: var(--accent); text-decoration: none; }
 .figura-fonte a:hover { text-decoration: underline; }
 /* num relatório o gráfico não se recolhe: a seta some e o cabeçalho deixa de
