@@ -54,10 +54,11 @@ fonte: bce-is | BCE, declaração de política monetária (17/12/2026) | https:/
 - O [Banco do Japão](fonte:boj) diz que a economia deve se apoiar nas "várias medidas do governo" e na demanda global por IA (o investimento público, porém, segue "mais ou menos estável").
 
 ## O iene
-fonte: tb3 | Federal Reserve, título do Tesouro americano de 3 meses (H.15, via FRED DTB3) | https://fred.stlouisfed.org/series/DTB3
+fonte: tb3 | Federal Reserve, títulos do Tesouro americano de 3 meses e de 2 anos (H.15, via FRED DTB3 e DGS2) | https://fred.stlouisfed.org/series/DTB3
+fonte: jgb | Ministério das Finanças do Japão, títulos públicos de 2 anos (JGB) | https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm
 
-Desde o começo de 2025, os juros de 3 meses no Japão subiram de 0,62% para 1,93%, mas o iene está mais fraco, de 157 para 162 ienes por dólar. Parece estranho (juros mais altos costumam fortalecer a moeda), mas aqui entra o carry trade, que é tomar emprestado em iene, onde o juro é baixo, e aplicar em dólar, onde é mais alto.
+Desde o começo de 2025, os juros de 3 meses no Japão subiram de 0,62% para 1,93%, mas o iene está mais fraco, de 157 para 162 ienes por dólar. Parece estranho (juros mais altos costumam fortalecer a moeda), mas o juro japonês segue abaixo da inflação local e bem abaixo do americano. Isso mantém vivo o carry trade, que é tomar emprestado em iene barato para aplicar em dólar.
 
-- Em 2025, a diferença para o título de 3 meses dos [EUA](fonte:tb3) caiu de 3,6 para 2,5 pontos (o Fed cortou e o Japão subiu), e o iene terminou o ano onde começou, perto de 156.
-- Em 2026, o Fed também subiu juros, e a diferença quase não mudou (de 2,5 para 2,35 pontos). A operação segue rendendo, quem a faz continua vendendo iene, e ele enfraqueceu para 162.
-- É crédito barato em iene financiando ativos no resto do mundo. Por isso o desmonte costuma ser brusco quando o Japão aperta de verdade, como em agosto de 2024.
+- Em 2025, o iene chegou a ir a 141 em abril, no susto das tarifas americanas, mas voltou a 156 no fim do ano mesmo com a diferença para o título de 3 meses dos [EUA](fonte:tb3) caindo de 3,6 para 2,5 pontos (o Fed cortou e o Japão subiu), conforme o mercado se acalmou e retomou posições.
+- Em 2026, o petróleo caro pesou nas importações japonesas desde março, e o mercado passou a precificar novas altas do Fed antes mesmo das decisões de setembro e dezembro: a diferença curta ficou em 2,35 pontos e a de 2 anos contra o [Japão](fonte:jgb) reabriu de 2,1 em fevereiro para quase 3,0 pontos. O iene bateu 163,9 em julho e segue em 162.
+- É crédito barato em iene financiando ativos no resto do mundo. O desmonte costuma ser brusco quando uma alta inesperada no Japão coincide com medo de recessão e aposta de corte rápido nos EUA, como em agosto de 2024 (o oposto de agora, com o Fed subindo junto).

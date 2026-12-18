@@ -33,7 +33,10 @@ AS FONTES E AS CONTAS
     diária, do CSV que insumos/bce-boe-dezembro/tibor/extrair_tibor.py monta
     com os PDFs da JBA TIBOR Administration, conferida com a média mensal da
     OCDE (FRED IR3TIB01JPM156N). Dólar-iene diário do Yahoo (JPY=X), conferido
-    com o Fed (H.10, DEXJPUS).
+    com o Fed (H.10, DEXJPUS). Diferença EUA menos Japão (2º botão do iene): título
+    de 3 meses dos EUA (FRED DTB3) menos a TIBOR, e título de 2 anos dos EUA (FRED
+    DGS2, conferido com o CSV diário do Tesouro americano) menos o JGB de 2 anos
+    (Ministério das Finanças do Japão, jgbcme_all.csv + jgbcme.csv).
   - Comunicados: decisões de política monetária do BCE (press release), Monetary
     Policy Summary do Banco da Inglaterra e comunicados do Banco do Japão, desde
     2025. Conferência: a direção lida no texto (alta, corte, manutenção) bate com
@@ -354,6 +357,45 @@ def tibor_3m():
     return t
 
 
+def jgb(prazo):
+    """Juro do título público japonês (JGB) de `prazo` ('2Y', '10Y'...), diário, do Ministério das Finanças do Japão:
+    o histórico (jgbcme_all.csv) mais o mês corrente (jgbcme.csv). Colunas lidas pelo rótulo."""
+    base = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/"
+    out = {}
+    for arq in ("historical/jgbcme_all.csv", "jgbcme.csv"):
+        txt = cf.baixar(base + arq, headers={"User-Agent": "Mozilla/5.0"}).decode("utf-8", "replace")
+        cab = None
+        for l in csv.reader(io.StringIO(txt)):
+            if l and l[0] == "Date":
+                cab = l
+                continue
+            if cab and l and re.match(r"\d{4}/\d+/\d+$", l[0]):
+                v = l[cab.index(prazo)]
+                if v not in ("", "-"):
+                    a, m, d = l[0].split("/")
+                    out["%s-%02d-%02d" % (a, int(m), int(d))] = float(v)
+    return out
+
+
+def tesouro_eua(prazo, ano):
+    """Curva diária do Tesouro americano (par yield) de um ano, coluna `prazo` ('2 Yr'), lida pelo rótulo."""
+    url = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+           "%d/all?type=daily_treasury_yield_curve&field_tdr_date_value=%d&page&_format=csv" % (ano, ano))
+    ls = list(csv.reader(io.StringIO(cf.baixar(url, headers=cf.NAVEGADOR).decode("utf-8-sig", "replace"))))
+    i = ls[0].index(prazo)
+    out = {}
+    for l in ls[1:]:
+        if len(l) > i and l[i]:
+            m, d, a = l[0].split("/")
+            out["%s-%s-%s" % (a, m, d)] = float(l[i])
+    return out
+
+
+def diferenca(a, b, ini):
+    """a - b nos dias em que as duas séries têm dado (os feriados de um país ficam como buraco)."""
+    return {k: a[k] - b[k] for k in sorted(a) if k in b and k >= ini}
+
+
 def grafico_iene_juros():
     """TIBOR de 3 meses e ienes por dólar (Yahoo, fechamento), diários, desde 2025. Conferência: o dólar-iene do Yahoo
     contra o do Fed (H.10) nos dias em comum, desde 2024."""
@@ -391,15 +433,52 @@ def grafico_iene_juros():
               "por dólar (%s)" % (d, tibor_3m.ultimo[kj], kj, tb[kt], kt, tb[kt] - tibor_3m.ultimo[kj], yh[kf], kf))
     print("  iene desde 2025: mais forte %.2f em %s, mais fraco %.2f em %s"
           % (min(fx.values()), min(fx, key=fx.get), max(fx.values()), max(fx, key=fx.get)))
+    # 2º botão (pedido dele, 18/12, para o leitor ver no cartão a diferença do texto): EUA menos Japão em 3 meses
+    # (DTB3 menos TIBOR) e em 2 anos (DGS2 menos JGB de 2 anos do Ministério das Finanças do Japão)
+    us2, jp2 = fred("DGS2", False), jgb("2Y")
+    tes = tesouro_eua("2 Yr", int(max(us2)[:4]))
+    comuns = [k for k in us2 if k in tes]
+    pior = max(comuns, key=lambda k: abs(us2[k] - tes[k])) if comuns else None
+    if len(comuns) < 150 or abs(us2[pior] - tes[pior]) > 0.005 or max(jp2) < "2026-12-10":
+        raise RuntimeError("2 anos EUA: FRED x Tesouro em %d dias, pior %s; JGB 2 anos até %s"
+                           % (len(comuns), pior, max(jp2)))
+    print("  2 anos EUA: FRED (DGS2) x Tesouro em %d dias de %s, pior diferença %.3f ponto; JGB 2 anos até %s (%.3f%%)"
+          % (len(comuns), max(us2)[:4], abs(us2[pior] - tes[pior]), max(jp2), jp2[max(jp2)]))
+    # o FRED publica o DGS2 um dia depois do Tesouro: os dias que ainda faltam vêm do próprio Tesouro (já conferido)
+    us2.update({k: v for k, v in tes.items() if k > max(us2)})
+    d3 = diferenca(tb, tibor_3m.ultimo, "2024-12-01")
+    d2 = diferenca(us2, jp2, "2024-12-01")
+    # conferência: os números do texto, na precisão em que aparecem (último dia com EUA e Japão juntos até a
+    # data; em 18/12 o DTB3 mais recente é o de 16/12). "quase 3,0" = entre 2,85 e 3,0.
+    citados = [(d3, "2024-12-31", 3.6, 0.05), (d3, "2025-12-31", 2.5, 0.05), (d3, max(d3), 2.35, 0.01),
+               (d2, "2026-02-27", 2.1, 0.05), (d2, max(d2), 2.925, 0.075)]
+    for serie_d, dia_, esperado, tol in citados:
+        k = max(x for x in serie_d if x <= dia_)
+        print("  diferença %s em %s: %.2f ponto (texto: %s)" % ("3 meses" if serie_d is d3 else "2 anos", k,
+                                                                 serie_d[k], esperado))
+        if abs(serie_d[k] - esperado) > tol + 1e-9:
+            raise RuntimeError("diferença em %s: %.3f, o texto diz %s" % (k, serie_d[k], esperado))
+    d3 = {k: v for k, v in d3.items() if k >= ini}
+    d2 = {k: v for k, v in d2.items() if k >= ini}
+    japao = [serie("Juros de 3 meses (TIBOR)", BRANCO, j3, 2, largura=3, rotulo=True),
+             dict(serie("Ienes por dólar (dir.)", VERMELHO, fx, 1, largura=2, rotulo=True, dir=True), unidade="ind")]
     return dict(id="iene-juros-3m", titulo="Juros de 3 meses e iene no Japão", unidade="%",
                 subtitulo="Diário, desde 2025; ienes por dólar no eixo da direita",
                 diario=True, buracoMax=12, periodoPadrao="tudo",
                 fonte="JBA TIBOR Administration (TIBOR de 3 meses) e Yahoo Finance; conferidos com a OCDE e o "
                       "Federal Reserve (H.10)",
-                unidade2="ind",
-                series=[serie("Juros de 3 meses (TIBOR)", BRANCO, j3, 2, largura=3, rotulo=True),
-                        dict(serie("Ienes por dólar (dir.)", VERMELHO, fx, 1, largura=2, rotulo=True, dir=True),
-                             unidade="ind")])
+                unidade2="ind", series=japao, varianteNoSubtitulo=False,
+                variantes=[dict(rot="Japão e iene", subtitulo="Diário, desde 2025; ienes por dólar no eixo da direita",
+                                series=[dict(s) for s in japao]),   # cópia: engrossar() não pode passar 2 vezes
+                           dict(rot="Diferença EUA menos Japão",
+                                titulo="Diferença de juros entre os EUA e o Japão", unidade="pp",
+                                subtitulo="Diário, desde 2025, em pontos percentuais", unidade2="pp",
+                                fonte="Federal Reserve (H.15, via FRED: DTB3 e DGS2; 2 anos conferido com o Tesouro "
+                                      "americano), JBA TIBOR Administration e Ministério das Finanças do Japão",
+                                series=[serie("3 meses (título dos EUA menos TIBOR)", BRANCO, d3, 2, largura=3,
+                                              rotulo=True),
+                                        serie("2 anos (título dos EUA menos JGB)", AZUL, d2, 2, largura=2,
+                                              rotulo=True)])])
 
 
 def _juros_quatro():
@@ -759,7 +838,7 @@ def main():
               for t, i in SECOES]
     doc = dict(atualizado=HOJE, referencia=HOJE, formato="artigo", grupo=GRUPO, assunto=ASSUNTO,
                fonte="BCE, Banco da Inglaterra, Banco do Japão, Fed, BIS, Eurostat, ONS, BLS, Statistics Bureau do Japão, "
-                     "JBA TIBOR, OCDE, EIA e Yahoo Finance",
+                     "JBA TIBOR, Ministério das Finanças do Japão, Tesouro americano, OCDE, EIA e Yahoo Finance",
                secoes=secoes)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
