@@ -93,7 +93,3 @@ A necessidade de capital de curto prazo é o déficit em transações correntes 
 - **Na chegada de Levy:** em dezembro de 2014, faltavam US$ 22,8 bilhões, e a necessidade chegou a US$ 30,1 bilhões em abril de 2015. Só zerou em dezembro de 2015, com a recessão.
 - **Comparação:** pelo lado externo, Trabuco começa em situação mais confortável que a de Levy.
 
-##
-fonte: boxe-ce | Banco Central do Brasil, RPM de dezembro de 2026, boxe "Projeções para a evolução das contas externas em 2026 e 2027" | https://www.bcb.gov.br/content/ri/relatorioinflacao/202612/rpm202612b4p.pdf
-
-No RPM, o Banco Central [elevou](fonte:boxe-ce) a projeção do déficit de 2026 de US$ 60 bilhões para US$ 65 bilhões (2,5% do PIB) e reduziu a de 2027 de US$ 55 bilhões para US$ 50 bilhões (2,0% do PIB). A projeção do investimento direto no país em 2026 subiu de US$ 75 bilhões para US$ 90 bilhões.

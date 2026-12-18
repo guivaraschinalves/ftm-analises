@@ -548,46 +548,7 @@ def graficos_contas_externas():
     bp_ftm()
     reservas()
     return [tabela_resultados(), grafico_conta_corrente(), grafico_renda_primaria(), grafico_idp(),
-            grafico_cripto(), grafico_necessidade(), tabela_projecoes()]
-
-
-def tabela_projecoes():
-    tc = sgs_mensal(22701)
-    comp = {c: sgs_mensal(c) for c in (22707, 22719, 22800)}
-    # o boxe do RPM: projeções e o realizado até outubro
-    txt = ler("boxe-contas-externas.txt")
-    bl = bloco(txt, "Tabela 1 –  Projeções das contas externas", "Projeção 2027")
-    rot = [("Transações correntes", "Transações correntes", 22701), ("Balança comercial", "Balança comercial", 22707),
-           ("Exportações", "Exportações", None), ("Importações", "Importações", None),
-           ("Serviços", "Serviços", 22719), ("Renda primária", "Renda primária", 22800),
-           ("IDP", "Investimento direto no país", 22885), ("Inv. Carteira", "Investimento em carteira", 22924)]
-    linhas = []
-    for r, nome, cod in rot:
-        v = linha(bl, r, 6)          # 2025, jan-out 2026, 2026 anterior, 2026 atual, 2027 anterior, 2027 atual
-        if cod:
-            s = sgs_mensal(cod) if cod not in comp and cod != 22701 else (tc if cod == 22701 else comp[cod])
-            jo = sum(s["2026-%02d" % i] for i in range(1, 11)) / 1000
-            jn = sum(s["2026-%02d" % i] for i in range(1, 12)) / 1000
-            if abs(jo - v[1]) > 1.5:
-                raise RuntimeError("%s jan-out 2026: boxe %s, SGS %.1f" % (r, v[1], jo))
-            jn_t = br(jn, 0)
-        else:
-            jn_t = "-"
-        principal = r in ("Transações correntes", "IDP")
-        linhas.append([{"t": nome, "forte": principal}, br(v[0], 0), br(v[1], 0), jn_t,
-                       br(v[2], 0), {"t": br(v[3], 0), "forte": principal}, br(v[4], 0),
-                       {"t": br(v[5], 0), "forte": principal}])
-    tc_lin = linha(bl, "Transações correntes", 6)
-    no_texto(txt, r"reduzido de US\$%d bilhões para US\$%d bilhões" % (-tc_lin[4], -tc_lin[5]))
-    return dict(id="ce-projecoes-bc", tipo="tabela", titulo="Contas externas: realizado e projeções do Banco Central",
-                subtitulo="US$ bilhões; projeções do RPM de setembro e de dezembro de 2026",
-                fonte="Banco Central do Brasil (RPM, dez/2026, e Estatísticas do setor externo) e FtM",
-                colunas=[{"rot": ""}, {"rot": "2025", "num": True}, {"rot": "Jan. a out. 2026", "num": True},
-                         {"rot": "Jan. a nov. 2026", "num": True}, {"rot": "2026, set.", "num": True},
-                         {"rot": "2026, dez.", "num": True}, {"rot": "2027, set.", "num": True},
-                         {"rot": "2027, dez.", "num": True}],
-                linhas=linhas,
-                nota="Jan. a nov. 2026: soma dos meses no SGS do Banco Central, com novembro divulgado em 18/12.")
+            grafico_cripto(), grafico_necessidade()]
 
 
 # ================================================================ seções
@@ -606,7 +567,6 @@ SECOES = [
     ("", "bp-criptos-12m"),
     ("", None),                       # reservas: só texto
     ("", "bp-necessidade-curto-prazo"),
-    ("", "ce-projecoes-bc"),
 ]
 
 
