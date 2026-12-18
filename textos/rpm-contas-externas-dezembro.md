@@ -41,8 +41,11 @@ Expectativas de inflação sobem em TODOS os horizontes a partir do fim de outub
 [figura:picchetti-longo]
 
 ##
+figura: slide-selic | assets/rpm-2026-12/slide36.png | Meta da Selic usada nas projeções (expectativas do Focus) e Selic real, no RPM de setembro e no de dezembro. | Banco Central do Brasil, apresentação do RPM (17/12/2026) | https://www.bcb.gov.br/conteudo/home-ptbr/TextosApresentacoes/RPM%20_4T2026_17_12_26.pdf
 
 A trajetória da Selic nas projeções do RPM não é do Bacen: é a mediana do Focus, pesquisa com economistas do mercado. A do Focus de dezembro é "significativamente mais alta que a considerada no RPM anterior".
+
+[figura:slide-selic]
 
 ## As contas externas
 fonte: setor-externo | Banco Central do Brasil, Estatísticas do setor externo (novembro de 2026) | https://www.bcb.gov.br/estatisticas/estatisticassetorexterno

@@ -565,7 +565,7 @@ SECOES = [
     ("", "qpc-ipca-faixas"),
     ("", None),                       # a fala do Picchetti (o vídeo já mostra o slide 30)
     ("", "focus-ipca-anos"),
-    ("", "focus-selic-trajetoria"),
+    ("", None),                       # slide 36 da apresentação (grafico_focus_selic fica só como conferência)
     ("As contas externas", "ce-resultados"),
     ("", "bp-cc-12m"),
     ("", None),                       # renda primária: só texto (pedido de 18/12/2026)
