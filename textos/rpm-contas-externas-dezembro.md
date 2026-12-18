@@ -3,8 +3,11 @@
 ## O Relatório de Política Monetária
 fonte: rpm | Banco Central do Brasil, Relatório de Política Monetária (dezembro de 2026) | https://www.bcb.gov.br/content/ri/relatorioinflacao/202612/rpm202612p.pdf
 fonte: boxe-pib | Banco Central do Brasil, RPM de dezembro de 2026, boxe "Projeções para a evolução do PIB em 2026 e 2027" | https://www.bcb.gov.br/content/ri/relatorioinflacao/202612/rpm202612b2p.pdf
+figura: galipolo-waze | youtube:eDWMqiZzaPY@0-39 | Gabriel Galípolo, então indicado à presidência do Banco Central, no Senado (08/10/2024), compara as projeções de crescimento a um aplicativo de trânsito que recalcula a rota: "as nossas projeções de crescimento (...) vêm sendo revistas sistematicamente ao longo do ano para cima". | TV Senado, canal no YouTube | https://www.youtube.com/watch?v=eDWMqiZzaPY
 
 No [Relatório de Política Monetária](fonte:rpm), o que chamou a atenção foram as projeções para PIB e IPCA, tanto do Bacen quanto dos participantes do mercado. Para o PIB de 2027, o Bacen reduziu sua previsão de [1,4% de crescimento anual para 0,7%](fonte:boxe-pib), uma redução expressiva e surpreendente do PIB. Houve uma redução idêntica no consumo das famílias, de 1,4% para 0,7%.
+
+[figura:galipolo-waze]
 
 ##
 fonte: boxe-qpc | Banco Central do Brasil, RPM de dezembro de 2026, boxe "Distribuições preditivas agregadas para o IPCA e o PIB a partir do QPC" | https://www.bcb.gov.br/content/ri/relatorioinflacao/202612/rpm202612b1p.pdf
