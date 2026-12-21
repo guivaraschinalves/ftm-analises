@@ -389,6 +389,8 @@
                 valor: function (v) { return "₲ " + nf(2).format(v) + " tri"; } },
     anos: { eixo: function (v, passo) { return nf(Math.max(1, casasDoPasso(passo))).format(v); },
             valor: function (v) { return nf(2).format(v) + " anos"; } },
+    anos1: { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
+             valor: function (v) { return nf(1).format(v) + " anos"; } },
     // desvio-padrão: o tamanho do movimento medido na régua do próprio ano
     dp: { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); },
           valor: function (v) { return nf(2).format(v) + " dp"; } },
@@ -1000,8 +1002,10 @@
     var passo = (y1 - y0) / Math.max(itens.length, 1), alt = passo * 0.66;
     // "sinal": o valor sai com + quando é alta (ranking de variação)
     var rotulo = function (v) { return (g.sinal && v > 0 ? "+" : "") + F.valor(v); };
+    // item com valor null é separador: só o rótulo (as reticências entre os
+    // primeiros, os vizinhos do Brasil e os últimos no ranking do IDH)
     var lw = Math.max.apply(null, [0].concat(itens.map(function (it) { return largura(it[0], fs); })));
-    var vw = Math.max.apply(null, [0].concat(itens.map(function (it) { return largura(rotulo(it[1]), fs, "bold"); })));
+    var vw = Math.max.apply(null, [0].concat(itens.map(function (it) { return it[1] === null ? 0 : largura(rotulo(it[1]), fs, "bold"); })));
     var x0 = L.titulo.x + lw + 18, x1 = L.W - L.titulo.x - vw - 16;
     // valores negativos (quedas) saem para a esquerda de uma linha do zero; o
     // número deles fica do lado direito do zero, para não bater nos nomes
@@ -1011,6 +1015,11 @@
     var xz = x0 + (x1 - x0) * (-mn) / (mx - mn);
     itens.forEach(function (it, k) {
       var yc = y0 + passo * (k + 0.5), w = Math.max(1, (x1 - x0) * Math.abs(it[1]) / (mx - mn));
+      if (it[1] === null) {
+        svg.appendChild(texto(it[0], { x: x0 - 14, y: yc, "font-size": fs, fill: pal.suave, "text-anchor": "end",
+                                       "dominant-baseline": "central" }));
+        return;
+      }
       svg.appendChild(texto(it[0], { x: x0 - 14, y: yc, "font-size": fs, fill: pal.texto, "text-anchor": "end",
                                      "dominant-baseline": "central", "font-weight": it[3] ? "bold" : null }));
       svg.appendChild(el("rect", { x: it[1] >= 0 ? xz : xz - w, y: yc - alt / 2, width: w, height: alt, rx: 3,

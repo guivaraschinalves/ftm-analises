@@ -393,19 +393,164 @@ def idh():
                 dict(nome="Educação (anos de estudo)", cor=VERMELHO, dados=comp["Educação"]),
                 dict(nome="Renda (RNB per capita em PPC)", cor=VERDE, dados=comp["Renda"]),
                 dict(nome="IDH", cor=BRANCO, largura=6, rotulo=True, dados=comp["IDH"])])
-    return g_pares, g_comp, ult, brutos, comp
+    return g_pares, g_comp, ult, brutos, comp, csv_lin
+
+
+# ---------------------------------------------------------------- componentes e ranking
+# nomes em português: o dicionário do gasto_publico.py cobre quase todos; o resto aqui
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gasto_publico import NOMES as NOMES_GP  # noqa: E402
+NOMES_PAISES = dict(NOMES_GP, CUB="Cuba", MCO="Mônaco", PSE="Palestina", HKG="Hong Kong", COD="Congo (RDC)", COG="Congo")
+CINZA = "#8A8A86"
+# início e fim de cada mandato: o ano da eleição (o país que Lula recebeu), o fim do
+# 1º e do 2º mandato e o último dado do RDH 2026 (2025; o de 2026 sai no RDH 2027)
+ANOS_RANKING = [(2002, "2002 (eleição)"), (2006, "2006 (fim do 1º mandato)"),
+                (2010, "2010 (fim do 2º mandato)"), (2022, "2022 (eleição)"), (2025, "2025 (último dado)")]
+
+
+def quebra_mys(csv_lin):
+    """Ano em que os anos médios de estudo do Brasil caem mais de 1 ano de uma vez (quebra de
+    fonte no RDH, não queda real); aborta se não houver exatamente uma."""
+    b = csv_lin["BRA"]
+    quedas = [a for a in ANOS[1:] if valor_csv(b, "mys", a) < valor_csv(b, "mys", a - 1) - 1]
+    if len(quedas) != 1:
+        raise RuntimeError("anos médios de estudo do Brasil: esperava uma quebra, achei %s" % quedas)
+    return quedas[0]
+
+
+def valor_csv(lin, campo, ano):
+    v = lin.get("%s_%d" % (campo, ano), "")
+    try:
+        return float(v)
+    except ValueError:
+        return None
+
+
+def educacao(lin, ano):
+    e, m = valor_csv(lin, "eys", ano), valor_csv(lin, "mys", ano)
+    return None if e is None or m is None else (min(e, 18) / 18 + min(m, 15) / 15) / 2
+
+
+# medida: (título, unidade, subtítulo da unidade, leitor, casas no ranking, fonte com FtM?)
+MEDIDAS = {
+    "idh": ("IDH", "n3", "Índice de 0 a 1", lambda l, a: valor_csv(l, "hdi", a), 3),
+    "vida": ("Expectativa de vida ao nascer", "anos1", "Anos", lambda l, a: valor_csv(l, "le", a), 1),
+    "educ": ("Índice de educação do IDH", "n3", "Índice de 0 a 1, média dos anos esperados e dos anos médios de estudo",
+             educacao, 3),
+    "renda": ("Renda nacional bruta per capita", "usd", "US$ PPC de 2021", lambda l, a: valor_csv(l, "gnipc", a), 0),
+}
+
+
+def posicoes(csv_lin, medida, ano):
+    """Posição de cada país (1 = maior valor; empate divide a posição), só países."""
+    ler = MEDIDAS[medida][3]
+    vals = {iso: ler(l, ano) for iso, l in csv_lin.items() if not iso.startswith("ZZ")}
+    vals = {iso: v for iso, v in vals.items() if v is not None}
+    ordem = sorted(vals, key=lambda i: -vals[i])
+    pos = {iso: 1 + sum(1 for w in vals.values() if w > vals[iso]) for iso in vals}
+    return vals, pos, ordem
+
+
+def rankings(csv_lin):
+    # conferência: a posição calculada no IDH de 2025 tem de ser a do RDH, país a país
+    _, pos25, _ = posicoes(csv_lin, "idh", 2025)
+    for iso, l in csv_lin.items():
+        if l.get("hdi_rank_2025") and pos25.get(iso) != int(l["hdi_rank_2025"]):
+            raise RuntimeError("ranking IDH 2025 %s: calculado %s contra RDH %s" % (iso, pos25.get(iso), l["hdi_rank_2025"]))
+    cores_pares = {iso: cor for iso, _, _, cor, _ in PARES if not iso.startswith("ZZ")}
+    # painel fixo (países com dado nos cinco anos) só para o log: o número de países muda
+    graficos, resumo = [], {}
+    for med, (nome, unid, sub_unid, ler, casas) in MEDIDAS.items():
+        painel = set.intersection(*[set(posicoes(csv_lin, med, a)[0]) for a, _ in ANOS_RANKING])
+        variantes = []
+        for ano, rot in ANOS_RANKING:
+            vals, pos, ordem = posicoes(csv_lin, med, ano)
+            b = ordem.index("BRA")
+            if b - 5 <= 5 or b + 5 >= len(ordem) - 5:
+                raise RuntimeError("ranking %s %d: vizinhos do Brasil encostam nos primeiros ou últimos" % (med, ano))
+            grupos = [ordem[:5], ordem[b - 5:b + 6], ordem[-5:]]
+            itens = []
+            for k, grupo in enumerate(grupos):
+                if k:
+                    itens.append(["…", None])
+                for iso in grupo:
+                    if iso not in NOMES_PAISES:
+                        raise RuntimeError("sem nome em português para %s (%s)" % (iso, csv_lin[iso]["country"]))
+                    v = round(vals[iso], casas) if casas else round(vals[iso])
+                    if iso == "BRA":
+                        itens.append(["%dº %s" % (pos[iso], NOMES_PAISES[iso]), v, BRANCO, True])
+                    else:
+                        itens.append(["%dº %s" % (pos[iso], NOMES_PAISES[iso]), v, cores_pares.get(iso, CINZA)])
+            _, pos_p, _ = posicoes({i: csv_lin[i] for i in painel}, med, ano)
+            resumo[(med, ano)] = (pos["BRA"], len(ordem), pos_p["BRA"], len(painel))
+            sub = "%s; posição entre os %d países com dado no ano" % (sub_unid.split(",")[0], len(ordem))
+            if ano < ANO_QUEBRA_MYS and med in ("idh", "educ"):
+                sub += "; " + AVISO_QUEBRA
+            # o motor junta " · rot" ao subtítulo da BASE e descarta o da variante;
+            # aqui cada ano tem o seu (número de países, aviso), então o ano vai
+            # escrito no próprio subtítulo e varianteNoSubtitulo fica False
+            variantes.append(dict(rot=rot, itens=itens, subtitulo=sub + " · " + rot))
+        g = dict(id="lula12-ranking-" + med, tipo="ranking",
+                 titulo="%s: cinco primeiros, vizinhos do Brasil e cinco últimos" % nome,
+                 subtitulo="%s; posição entre os países com dado no ano" % sub_unid.split(",")[0], unidade=unid,
+                 fonte="PNUD (Relatório de Desenvolvimento Humano 2026) e FtM",
+                 itens=variantes[0]["itens"], variantes=variantes, varianteNoSubtitulo=False)
+        graficos.append(g)
+    return graficos, resumo
+
+
+EIXO_COMPONENTE = {"educ": dict(min=0.3), "renda": dict(min=0)}
+
+
+def componentes_pares(csv_lin):
+    """Os três componentes do IDH, Brasil contra os pares do gráfico do IDH, 1990 a 2025."""
+    graficos = []
+    for med, fonte_ftm in (("vida", False), ("educ", True), ("renda", False)):
+        nome, unid, sub_unid, ler, casas = MEDIDAS[med]
+        series = []
+        for iso, _, nome_p, cor, traco in PARES:
+            dados = []
+            for ano in ANOS:
+                v = ler(csv_lin[iso], ano)
+                if v is None:
+                    raise RuntimeError("%s %s %d vazio no CSV" % (med, iso, ano))
+                dados.append(["%d-01" % ano, round(v, casas) if casas else round(v)])
+            s = dict(nome=nome_p, cor=cor, dados=dados)
+            if iso == "BRA":
+                s.update(largura=6, rotulo=True)
+            if traco:
+                s["traco"] = traco
+            series.append(s)
+        series = series[1:] + series[:1]
+        graficos.append(dict(
+            id="lula12-componente-pares-" + med,
+            titulo="%s, 1990 a 2025" % nome,
+            subtitulo="%s; %ssombra: governos Lula" % (sub_unid, AVISO_QUEBRA + "; " if med == "educ" else ""),
+            unidade=unid, buracoMax=12, presidentes=PRESIDENTES, sombras=SOMBRAS_LULA,
+            fonte="PNUD (Relatório de Desenvolvimento Humano 2026)" + (" e FtM" if fonte_ftm else ""),
+            series=series))
+        if med in EIXO_COMPONENTE:
+            graficos[-1]["eixo"] = EIXO_COMPONENTE[med]
+    return graficos
 
 
 def main():
     linhas = pesquisas_datafolha()
     g_df = grafico_datafolha(linhas)
-    g_pares, g_comp, ult, brutos, comp = idh()
+    g_pares, g_comp, ult, brutos, comp, csv_lin = idh()
+    global ANO_QUEBRA_MYS, AVISO_QUEBRA
+    ANO_QUEBRA_MYS = quebra_mys(csv_lin)
+    AVISO_QUEBRA = "anos de estudo do Brasil com quebra de série em %d" % ANO_QUEBRA_MYS
+    g_rank, resumo = rankings(csv_lin)
+    g_cp = componentes_pares(csv_lin)
     hoje = datetime.date.today()
     doc = dict(assunto="12 anos de Lula", grupo="Análises Variadas",
                fonte="Datafolha e PNUD (Relatório de Desenvolvimento Humano 2026)",
                referencia="2026-10", atualizado=hoje.isoformat(), formato="artigo",
                secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, areas_datafolha(linhas)]),
-                       dict(titulo="IDH", texto="", graficos=[g_pares, g_comp])])
+                       dict(titulo="IDH", texto="", graficos=[g_pares, g_comp]),
+                       dict(titulo="Componentes do IDH: Brasil e pares", texto="", graficos=g_cp),
+                       dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)])
 
     print("Datafolha: %d pesquisas, %s a %s" % (len(linhas), linhas[0]["campo"], linhas[-1]["campo"]))
     for l in linhas[-3:]:
@@ -416,6 +561,11 @@ def main():
         print("  Brasil %d: vida %.1f anos, esperados %.1f, médios %.1f, RNB pc %.0f US$ PPC 2021" %
               (ano, b["le"], b["eys"], b["mys"], b["gni"]))
     print("  componentes 2025: " + ", ".join("%s %.3f" % (k, v[-1][1]) for k, v in comp.items()))
+    print("Posição do Brasil (todos os países com dado / painel fixo dos cinco anos):")
+    for med in MEDIDAS:
+        print("  %-5s " % med + "  ".join("%d: %d/%d (%d/%d)" % ((a,) + resumo[(med, a)]) for a, _ in ANOS_RANKING))
+    for g in g_cp:
+        print("  %s 2025: " % g["id"].split("-")[-1] + ", ".join("%s %s" % (s["nome"], s["dados"][-1][1]) for s in g["series"]))
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     print("gravado %s (%d KB)" % (os.path.relpath(SAIDA, RAIZ), os.path.getsize(SAIDA) // 1024))
