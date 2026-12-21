@@ -94,7 +94,7 @@
                 "dados/cenario-2026-11-08.json", "dados/cenario-2026-10-28-fomc.json",
                 "dados/gave.json",
                 "dados/missao-global-miami.json",
-                "dados/china-shock-uk.json", "dados/gasto-publico.json", "dados/migracao-europa.json", "dados/ministros-fazenda.json",
+                "dados/lula-12-anos.json", "dados/china-shock-uk.json", "dados/gasto-publico.json", "dados/migracao-europa.json", "dados/ministros-fazenda.json",
                 "dados/petroleo.json", "dados/argentina.json", "dados/orcamento-2027.json",
                 "dados/midterms-2026.json", "dados/ueno-bank.json", "dados/eleicoes.json",
                 "dados/defasagem-combustiveis.json"];
@@ -395,6 +395,8 @@
     // razão entre duas medidas (volatilidade depois ÷ antes)
     // número com duas casas (escala de −2 a 2 da Pesquisa Trimestral de Condições de Crédito)
     n2: { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); }, valor: function (v) { return nf(2).format(v); } },
+    // número com três casas (IDH, de 0 a 1)
+    n3: { eixo: function (v, passo) { return nf(casasDoPasso(passo)).format(v); }, valor: function (v) { return nf(3).format(v); } },
     x: { eixo: function (v, passo) { return nf(Math.max(1, casasDoPasso(passo))).format(v); },
          valor: function (v) { return nf(2).format(v) + "\u00d7"; } },
     // reais por litro: preço de combustível, onde o centavo é a unidade que
