@@ -162,6 +162,42 @@ DATAFOLHA = [
 # texto do relatório de out/2026 (p. 17 do mesmo PDF), para conferir a tabela
 TEXTO_OUT_2026 = dict(violencia=20, saude=18, economia=15, corrupcao=7, educacao=6, desemprego=4, fome=3)
 
+# Todas as categorias das três pesquisas de 2026 (mar, jul e out), da tabela
+# histórica da p. 22 do PDF de out/2026 (O2610), transcritas em 21/12/2026.
+# "-" (nenhuma menção) entra como 0. Ordem e rótulos curtos nossos; as sete
+# primeiras repetem as do gráfico e são conferidas contra DATAFOLHA.
+CAMPOS_2026 = ["03 a 05/03/26", "22 e 23/07/26", "13 e 14/10/26"]
+ROTULOS_2026 = ["Mar/2026", "Jul/2026", "Out/2026"]
+TODAS_2026 = [
+    ("violencia", "Violência e segurança", [19, 17, 20]),
+    ("saude", "Saúde", [21, 21, 18]),
+    ("economia", "Economia e inflação", [11, 14, 15]),
+    ("corrupcao", "Corrupção", [9, 9, 7]),
+    ("educacao", "Educação", [9, 8, 6]),
+    ("desemprego", "Desemprego", [4, 5, 4]),
+    ("fome", "Fome e miséria", [3, 3, 3]),
+    ("impostos", "Impostos altos", [1, 1, 3]),
+    ("desigualdade", "Desigualdade social", [3, 2, 2]),
+    ("administracao", "Má administração", [2, 1, 1]),
+    ("gasto", "Gasto público e orçamento", [0, 0, 1]),
+    ("impunidade", "Impunidade e leis", [1, 0, 1]),
+    ("salario", "Salário", [2, 1, 1]),
+    ("politica", "Política e políticos", [1, 1, 1]),
+    ("habitacao", "Habitação", [1, 1, 1]),
+    ("infraestrutura", "Infraestrutura", [1, 1, 0]),
+    ("presidente", "Presidente", [1, 0, 0]),
+]
+RESTO_2026 = [
+    ("Outras respostas", [7, 4, 7]),
+    ("Todas, tudo", [0, 1, 1]),
+    ("Nenhum", [1, 1, 2]),
+    ("Não sabe", [6, 6, 7]),
+]
+# texto do relatório de out/2026 (p. 17): out/2026 e, entre parênteses no texto, jul/2026
+TEXTO_OUT_2026_JUL = dict(violencia=17, saude=21, economia=14, corrupcao=9, educacao=8, desemprego=5, fome=3,
+                          impostos=1, desigualdade=2)
+TEXTO_OUT_2026_EXTRA = dict(impostos=3, desigualdade=2)
+
 NOMES = dict(saude="Saúde", violencia="Violência e segurança", economia="Economia e inflação",
              desemprego="Desemprego", corrupcao="Corrupção", educacao="Educação", fome="Fome e miséria")
 CORES = dict(saude=AZUL, desemprego=VERMELHO, violencia=VERDE, corrupcao=AZUL_ESCURO, economia=AZUL_CLARO,
@@ -247,6 +283,54 @@ def grafico_datafolha(linhas):
         presidentes=PRESIDENTES, sombras=SOMBRAS_LULA,
         fonte="Datafolha (Avaliação de governo)",
         series=series)
+
+
+def tabela_problemas_2026(linhas):
+    """Todas as respostas das pesquisas de 2026, na ordem da mais recente."""
+    por_campo = {l["campo"]: l["v"] for l in linhas}
+    if [l["campo"] for l in linhas if l["chave"] >= "2026-01"] != CAMPOS_2026:
+        raise RuntimeError("Datafolha 2026: as pesquisas do ano mudaram, refazer TODAS_2026")
+    for chave, nome, vals in TODAS_2026:
+        if len(vals) != 3:
+            raise RuntimeError("Datafolha 2026: %s não tem três valores" % nome)
+        if chave in CATS:
+            serie = [por_campo[c][chave] for c in CAMPOS_2026]
+            if serie != vals:
+                raise RuntimeError("Datafolha 2026: %s %s não bate com a série do gráfico %s" % (nome, vals, serie))
+    ult = {chave: vals[2] for chave, _, vals in TODAS_2026}
+    jul = {chave: vals[1] for chave, _, vals in TODAS_2026}
+    for k, x in dict(TEXTO_OUT_2026, **TEXTO_OUT_2026_EXTRA).items():
+        if ult[k] != x:
+            raise RuntimeError("Datafolha out/2026: %s difere do texto do relatório" % k)
+    for k, x in TEXTO_OUT_2026_JUL.items():
+        if jul[k] != x:
+            raise RuntimeError("Datafolha jul/2026: %s difere do texto do relatório de out" % k)
+    resto = dict(RESTO_2026)
+    if (resto["Nenhum"][2], resto["Não sabe"][2], resto["Não sabe"][1]) != (2, 7, 6):
+        raise RuntimeError("Datafolha 2026: nenhum e não sabe diferem do texto do relatório")
+    for j, rot in enumerate(ROTULOS_2026):
+        soma = sum(v[j] for _, _, v in TODAS_2026) + sum(v[j] for _, v in RESTO_2026)
+        if not 97 <= soma <= 103:
+            raise RuntimeError("Datafolha %s: categorias somam %d%%" % (rot, soma))
+        print("  tabela 2026: %s soma %d%%" % (rot, soma))
+
+    def cel(x):
+        return {"t": "%d%%" % x} if x else {"t": "-"}
+    ordem = sorted(TODAS_2026, key=lambda t: (-t[2][2], -t[2][1], -t[2][0]))
+    corpo = []
+    for chave, nome, vals in ordem:
+        pos = 1 + sum(1 for _, _, v in TODAS_2026 if v[2] > vals[2])
+        corpo.append([{"t": "%dº" % pos if vals[2] else "-"}, {"t": nome, "forte": True}] + [cel(x) for x in vals])
+    for nome, vals in RESTO_2026:
+        corpo.append([{"t": ""}, {"t": nome}] + [cel(x) for x in vals])
+    print("  tabela 2026: 1º %s; último com menção em out: %s" % (ordem[0][1], [n for _, n, v in ordem if v[2]][-1]))
+    return dict(
+        id="lula12-principal-problema-2026", tipo="tabela",
+        titulo="Principal problema do país nas pesquisas de 2026",
+        subtitulo="% dos entrevistados, resposta espontânea e única; posição na pesquisa de outubro",
+        fonte="Datafolha (Avaliação de governo)",
+        colunas=[{"rot": "Posição"}, {"rot": "Problema"}] + [{"rot": r, "num": True} for r in ROTULOS_2026],
+        linhas=corpo)
 
 
 def areas_datafolha(linhas):
@@ -566,7 +650,7 @@ def main():
     doc = dict(assunto="12 anos de Lula", grupo="Análises Variadas",
                fonte="Datafolha e PNUD (Relatório de Desenvolvimento Humano 2026)",
                referencia="2026-10", atualizado=hoje.isoformat(), formato="artigo",
-               secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, areas_datafolha(linhas)]),
+               secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, areas_datafolha(linhas), tabela_problemas_2026(linhas)]),
                        dict(titulo="IDH", texto="", graficos=[g_pares, g_comp]),
                        dict(titulo="Componentes do IDH: Brasil e pares", texto="", graficos=g_cp),
                        dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)])
