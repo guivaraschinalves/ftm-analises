@@ -249,6 +249,54 @@ def grafico_datafolha(linhas):
         series=series)
 
 
+def colunas_datafolha(linhas):
+    """A mesma série em colunas empilhadas: uma coluna por pesquisa (eixo de categorias,
+    espaçamento igual), com o resto até 100% (outras respostas, nenhum e não sabe) em cinza."""
+    n = len(linhas)
+    idx = [str(i) for i in range(n)]
+    # rótulo no primeiro levantamento de cada ano, pulando anos que ficariam a menos de
+    # 3 colunas do rótulo anterior (a dica de cada coluna traz o mês e o campo)
+    anos, cats, ultimo = set(), [], -99
+    for i, l in enumerate(linhas):
+        ano = l["chave"][:4]
+        rot = ano not in anos and i - ultimo >= 3
+        cats.append(ano if rot else "")
+        if rot:
+            ultimo = i
+        anos.add(ano)
+    longas = ["%s/%s (campo: %s)" % (MESES_CURTOS[int(l["chave"][5:]) - 1], l["chave"][:4], l["campo"]) for l in linhas]
+
+    def faixa(de, ate):
+        dentro = [i for i, l in enumerate(linhas) if de <= l["chave"] <= ate]
+        return (str(dentro[0]), str(dentro[-1])) if dentro else None
+    pres = []
+    for p in PRESIDENTES:
+        f = faixa(p["de"], p["ate"])
+        if f:
+            pres.append(dict(nome=p["nome"], de=f[0], ate=f[1]))
+    series = []
+    for c in CORES:
+        series.append(dict(nome=NOMES[c], cor=CORES[c], tipo="barra",
+                           dados=[[idx[i], l["v"][c]] for i, l in enumerate(linhas)]))
+    resto = [100 - sum(l["v"].values()) for l in linhas]
+    if min(resto) < 0:
+        raise RuntimeError("Datafolha: categorias passam de 100% em alguma pesquisa")
+    series.append(dict(nome="Outras respostas e não sabe", cor="#8A8A86", tipo="barra",
+                       dados=[[idx[i], r] for i, r in enumerate(resto)]))
+    return dict(
+        id="lula12-principal-problema-colunas",
+        titulo="Principal problema do país por pesquisa, 1996 a 2026",
+        subtitulo="% dos entrevistados, resposta espontânea e única; economia inclui inflação",
+        unidade="pct0", barra=1, eixo=dict(min=0, max=100),
+        categorias=cats, categoriasLongas=longas, categoriasInclinadas=True,
+        presidentes=pres,
+        fonte="Datafolha (Avaliação de governo) e FtM",
+        series=series)
+
+
+MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+
+
 # ---------------------------------------------------------------- IDH
 HDR_CSV = "https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv"
 HDR_TAB2 = "https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Statistical_Annex_HDI_Trends_Table.xlsx"
@@ -381,7 +429,7 @@ def main():
     doc = dict(assunto="12 anos de Lula", grupo="Análises Variadas",
                fonte="Datafolha e PNUD (Relatório de Desenvolvimento Humano 2026)",
                referencia="2026-10", atualizado=hoje.isoformat(), formato="artigo",
-               secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df]),
+               secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, colunas_datafolha(linhas)]),
                        dict(titulo="IDH", texto="", graficos=[g_pares, g_comp])])
 
     print("Datafolha: %d pesquisas, %s a %s" % (len(linhas), linhas[0]["campo"], linhas[-1]["campo"]))
