@@ -198,6 +198,33 @@ TEXTO_OUT_2026_JUL = dict(violencia=17, saude=21, economia=14, corrupcao=9, educ
                           impostos=1, desigualdade=2)
 TEXTO_OUT_2026_EXTRA = dict(impostos=3, desigualdade=2)
 
+# Última divulgação de outros institutos sobre o mesmo tema, para comparar com o
+# Datafolha de out/2026. Nenhum dos dois publica PDF oficial desta rodada, então
+# os valores foram transcritos em 21/12/2026 e são conferidos abaixo.
+# Quaest/Pax, Pesquisa Nacional de Segurança e Tecnologia, campo 12 a 15/09/2026,
+# divulgada em 18/09/2026: lista completa no texto de NSC Total e Gazeta do Povo.
+QUAEST_CAMPO = "set/2026"
+QUAEST = [("Violência", 28), ("Corrupção", 22), ("Economia", 19), ("Saúde", 15),
+          ("Desemprego", 5), ("Educação", 5), ("Infraestrutura", 1)]
+QUAEST_RESTO = [("Outros", 2), ("Não sabe ou não respondeu", 4)]
+QUAEST_TEXTO = dict(Violência=28, Corrupção=22, Economia=19, Saúde=15)  # Gazeta do Povo
+# AtlasIntel/Bloomberg, campo 11 a 14/12/2026, divulgada em 16/12/2026: gráfico da
+# AtlasIntel reproduzido pela CartaCapital, em décimos de ponto percentual; cada
+# pessoa pode citar mais de um problema. Os oito primeiros estão no texto da CNN.
+ATLAS_CAMPO = "dez/2026"
+ATLAS = [("Corrupção", 573), ("Criminalidade e tráfico de drogas", 529), ("Situação da saúde", 225),
+         ("Situação da educação", 213), ("Mau funcionamento da justiça", 168),
+         ("Violência contra a mulher e feminicídio", 163), ("Impostos altos e ambiente de negócios", 147),
+         ("Economia e inflação", 143), ("Extremismo e polarização política", 125),
+         ("Pobreza, desemprego e desigualdade", 116), ("Enfraquecimento da democracia", 83),
+         ("Equilíbrio fiscal e gestão das finanças públicas", 78), ("Degradação do meio ambiente", 76),
+         ("Racismo, homofobia e xenofobia", 75), ("Endividamento das famílias", 64), ("Violência policial", 58),
+         ("Conservadorismo", 29), ("Mudança dos valores tradicionais", 29),
+         ("Ameaças externas (guerras e terrorismo)", 8), ("Estradas, portos e aeroportos", 5),
+         ("Migração e controle das fronteiras", 3)]
+ATLAS_RESTO = [("Outro", 7)]
+ATLAS_TEXTO = [573, 529, 225, 213, 168, 163, 147, 143]  # CNN Brasil, 16/12/2026
+
 NOMES = dict(saude="Saúde", violencia="Violência e segurança", economia="Economia e inflação",
              desemprego="Desemprego", corrupcao="Corrupção", educacao="Educação", fome="Fome e miséria")
 CORES = dict(saude=AZUL, desemprego=VERMELHO, violencia=VERDE, corrupcao=AZUL_ESCURO, economia=AZUL_CLARO,
@@ -330,6 +357,71 @@ def tabela_problemas_2026(linhas):
         subtitulo="% dos entrevistados, resposta espontânea e única; posição na pesquisa de outubro",
         fonte="Datafolha (Avaliação de governo)",
         colunas=[{"rot": "Posição"}, {"rot": "Problema"}] + [{"rot": r, "num": True} for r in ROTULOS_2026],
+        linhas=corpo)
+
+
+def tabela_institutos():
+    """Datafolha (out/2026), Quaest e AtlasIntel lado a lado, cada um na sua ordem."""
+    df = sorted([(n, v[2]) for _, n, v in TODAS_2026 if v[2]],
+                key=lambda t: (-t[1], -dict((n, v[1]) for _, n, v in TODAS_2026)[t[0]],
+                               -dict((n, v[0]) for _, n, v in TODAS_2026)[t[0]]))
+    df_resto = [(n, v[2]) for n, v in RESTO_2026 if v[2]]
+    # conferências
+    for nome, lista, resto, escala, faixa in (("Datafolha", df, df_resto, 1, (97, 103)),
+                                             ("Quaest", QUAEST, QUAEST_RESTO, 1, (97, 103)),
+                                             ("AtlasIntel", ATLAS, ATLAS_RESTO, 10, (2900, 2934))):
+        vals = [v for _, v in lista]
+        if vals != sorted(vals, reverse=True):
+            raise RuntimeError("%s: itens fora de ordem decrescente" % nome)
+        if len({n for n, _ in lista}) != len(lista):
+            raise RuntimeError("%s: item repetido" % nome)
+        soma = sum(vals) + sum(v for _, v in resto)
+        if not faixa[0] <= soma <= faixa[1]:
+            raise RuntimeError("%s: respostas somam %s" % (nome, soma))
+        print("  comparação: %s soma %s%%, 1º %s" % (nome, soma / escala if escala > 1 else soma, lista[0][0]))
+    q = dict(QUAEST)
+    if any(q[k] != x for k, x in QUAEST_TEXTO.items()):
+        raise RuntimeError("Quaest: lista difere do texto da Gazeta do Povo")
+    if [v for _, v in ATLAS[:8]] != ATLAS_TEXTO:
+        raise RuntimeError("AtlasIntel: oito primeiros diferem do texto da CNN")
+    if sum(v for _, v in ATLAS) + sum(v for _, v in ATLAS_RESTO) != 2917:
+        raise RuntimeError("AtlasIntel: soma das menções deveria ser 291,7%")
+
+    def ranqueia(lista, escala):
+        out = []
+        for n, v in lista:
+            pos = 1 + sum(1 for _, x in lista if x > v)
+            txt = ("%.1f%%" % (v / 10)).replace(".", ",") if escala == 10 else "%d%%" % v
+            out.append(({"t": "%dº %s" % (pos, n), "forte": True}, {"t": txt}))
+        return out
+
+    def resto_cel(lista, escala):
+        return [({"t": n}, {"t": ("%.1f%%" % (v / 10)).replace(".", ",") if escala == 10 else "%d%%" % v})
+                for n, v in lista]
+
+    cols = [(ranqueia(df, 1), resto_cel(df_resto, 1)),
+            (ranqueia(QUAEST, 1), resto_cel(QUAEST_RESTO, 1)),
+            (ranqueia(ATLAS, 10), resto_cel(ATLAS_RESTO, 10))]
+    vazio = ({"t": ""}, {"t": ""})
+    corpo = []
+    for i in range(max(len(c[0]) for c in cols)):
+        corpo.append([x for c in cols for x in (c[0][i] if i < len(c[0]) else vazio)])
+    for i in range(max(len(c[1]) for c in cols)):
+        corpo.append([x for c in cols for x in (c[1][i] if i < len(c[1]) else vazio)])
+    somas = [sum(v for _, v in df + df_resto), sum(v for _, v in QUAEST + QUAEST_RESTO),
+             sum(v for _, v in ATLAS + ATLAS_RESTO)]
+    corpo.append([{"t": "Soma", "forte": True}, {"t": "%d%%" % somas[0], "forte": True},
+                  {"t": ""}, {"t": "%d%%" % somas[1], "forte": True},
+                  {"t": ""}, {"t": ("%.1f%%" % (somas[2] / 10)).replace(".", ","), "forte": True}])
+    return dict(
+        id="lula12-principal-problema-institutos", tipo="tabela",
+        titulo="Problemas do país mais citados na última pesquisa do Datafolha, da Quaest e da AtlasIntel",
+        subtitulo="% dos entrevistados; na AtlasIntel cada pessoa pode citar mais de um problema",
+        fonte="Datafolha (Avaliação de governo), Quaest/Pax (Pesquisa Nacional de Segurança e Tecnologia) "
+              "e AtlasIntel/Bloomberg (Latam Pulse)",
+        colunas=[{"rot": "Datafolha, out/2026"}, {"rot": "%", "num": True},
+                 {"rot": "Quaest/Pax, " + QUAEST_CAMPO}, {"rot": "%", "num": True},
+                 {"rot": "AtlasIntel/Bloomberg, " + ATLAS_CAMPO}, {"rot": "%", "num": True}],
         linhas=corpo)
 
 
@@ -648,9 +740,10 @@ def main():
     g_cp = componentes_pares(csv_lin)
     hoje = datetime.date.today()
     doc = dict(assunto="12 anos de Lula", grupo="Análises Variadas",
-               fonte="Datafolha e PNUD (Relatório de Desenvolvimento Humano 2026)",
+               fonte="Datafolha, Quaest, AtlasIntel e PNUD (Relatório de Desenvolvimento Humano 2026)",
                referencia="2026-10", atualizado=hoje.isoformat(), formato="artigo",
-               secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, areas_datafolha(linhas), tabela_problemas_2026(linhas)]),
+               secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, areas_datafolha(linhas), tabela_problemas_2026(linhas),
+                                                                                         tabela_institutos()]),
                        dict(titulo="IDH", texto="", graficos=[g_pares, g_comp]),
                        dict(titulo="Componentes do IDH: Brasil e pares", texto="", graficos=g_cp),
                        dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)])
