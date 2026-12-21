@@ -41,6 +41,10 @@ Dois conjuntos de gráficos, só gráficos (sem texto):
 4. Trabalho e empreendedorismo: lula_12_anos_trabalho.py (IBGE: PNAD, PME, PNAD
    Contínua, IPCA, INPC e Demografia das Empresas; MTE via Ipeadata; FGV Ibre;
    CVM; Tax Foundation; Banco Mundial), com quebras e conferências no cabeçalho.
+
+5. Saúde, saneamento e alimentação: lula_12_anos_saude.py (IBGE: Projeções da
+   População, ODS, PNAD, PNAD Contínua e POF; Ministério da Saúde: SI-PNI, Sinan e
+   CNES; OMS e Unicef; ANS; Banco Mundial), com quebras e conferências no cabeçalho.
 """
 import csv
 import datetime
@@ -586,6 +590,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gasto_publico import NOMES as NOMES_GP  # noqa: E402
 import lula_12_anos_seguranca as seguranca  # noqa: E402
 import lula_12_anos_trabalho as trabalho  # noqa: E402
+import lula_12_anos_saude as saude  # noqa: E402
 NOMES_PAISES = dict(NOMES_GP, CUB="Cuba", MCO="Mônaco", PSE="Palestina", HKG="Hong Kong", COD="Congo (RDC)", COG="Congo")
 CINZA = "#8A8A86"
 # início e fim de cada mandato: o ano da eleição (o país que Lula recebeu), o fim do
@@ -750,18 +755,20 @@ def main():
     g_cp = componentes_pares(csv_lin)
     sec_seg = seguranca.secoes(PRESIDENTES, SOMBRAS_LULA)
     sec_trab = trabalho.secoes(PRESIDENTES, SOMBRAS_LULA)
+    sec_sau = saude.secoes(PRESIDENTES, SOMBRAS_LULA)
     hoje = datetime.date.today()
     doc = dict(assunto="12 anos de Lula", grupo="Análises Variadas",
                fonte="Datafolha, Quaest, AtlasIntel, PNUD (Relatório de Desenvolvimento Humano 2026), "
                      "Ministério da Saúde (SIM), UNODC, FBSP (Anuário Brasileiro de Segurança Pública 2026), "
                      "Sinesp/MJSP, Sinase, IBGE (PNAD, PME, PNAD Contínua, IPCA, INPC e Demografia das Empresas), "
-                     "MTE, FGV Ibre, CVM, Tax Foundation e Banco Mundial (Doing Business)",
+                     "MTE, FGV Ibre, CVM, Tax Foundation, Banco Mundial, Ministério da Saúde (SI-PNI, Sinan e CNES), "
+                     "OMS, Unicef e ANS",
                referencia="2026-10", atualizado=hoje.isoformat(), formato="artigo",
                secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, areas_datafolha(linhas), tabela_problemas_2026(linhas),
                                                                                          tabela_institutos()]),
                        dict(titulo="IDH", texto="", graficos=[g_pares, g_comp]),
                        dict(titulo="Componentes do IDH: Brasil e pares", texto="", graficos=g_cp),
-                       dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)] + sec_seg + sec_trab)
+                       dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)] + sec_seg + sec_trab + sec_sau)
 
     print("Datafolha: %d pesquisas, %s a %s" % (len(linhas), linhas[0]["campo"], linhas[-1]["campo"]))
     for l in linhas[-3:]:
