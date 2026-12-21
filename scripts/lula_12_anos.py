@@ -33,6 +33,10 @@ Dois conjuntos de gráficos, só gráficos (sem texto):
    do anexo estatístico (HDI trends). Os componentes do Brasil são refeitos com
    as metas do PNUD (nota técnica do RDH) e o IDH refeito como média geométrica
    dos três tem de bater com o publicado.
+
+3. Segurança pública: lula_12_anos_seguranca.py (SIM/DataSUS, UNODC, Anuário
+   Brasileiro de Segurança Pública 2026, Sinesp/MJSP e Sinase); fontes,
+   definições e conferências no cabeçalho daquele arquivo.
 """
 import csv
 import datetime
@@ -576,6 +580,7 @@ def idh():
 # nomes em português: o dicionário do gasto_publico.py cobre quase todos; o resto aqui
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gasto_publico import NOMES as NOMES_GP  # noqa: E402
+import lula_12_anos_seguranca as seguranca  # noqa: E402
 NOMES_PAISES = dict(NOMES_GP, CUB="Cuba", MCO="Mônaco", PSE="Palestina", HKG="Hong Kong", COD="Congo (RDC)", COG="Congo")
 CINZA = "#8A8A86"
 # início e fim de cada mandato: o ano da eleição (o país que Lula recebeu), o fim do
@@ -738,15 +743,18 @@ def main():
     g_rank, resumo = rankings(csv_lin)
     g_rank = [tabela_posicoes(resumo)] + g_rank
     g_cp = componentes_pares(csv_lin)
+    sec_seg = seguranca.secoes(PRESIDENTES, SOMBRAS_LULA)
     hoje = datetime.date.today()
     doc = dict(assunto="12 anos de Lula", grupo="Análises Variadas",
-               fonte="Datafolha, Quaest, AtlasIntel e PNUD (Relatório de Desenvolvimento Humano 2026)",
+               fonte="Datafolha, Quaest, AtlasIntel, PNUD (Relatório de Desenvolvimento Humano 2026), "
+                     "Ministério da Saúde (SIM), UNODC, FBSP (Anuário Brasileiro de Segurança Pública 2026), "
+                     "Sinesp/MJSP e Sinase",
                referencia="2026-10", atualizado=hoje.isoformat(), formato="artigo",
                secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, areas_datafolha(linhas), tabela_problemas_2026(linhas),
                                                                                          tabela_institutos()]),
                        dict(titulo="IDH", texto="", graficos=[g_pares, g_comp]),
                        dict(titulo="Componentes do IDH: Brasil e pares", texto="", graficos=g_cp),
-                       dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)])
+                       dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)] + sec_seg)
 
     print("Datafolha: %d pesquisas, %s a %s" % (len(linhas), linhas[0]["campo"], linhas[-1]["campo"]))
     for l in linhas[-3:]:
