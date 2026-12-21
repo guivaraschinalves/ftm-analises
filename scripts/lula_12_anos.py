@@ -534,6 +534,24 @@ def componentes_pares(csv_lin):
     return graficos
 
 
+def tabela_posicoes(resumo):
+    """Posição do Brasil em cada medida e ano do ranking, tirada do mesmo
+    cálculo dos gráficos de ranking."""
+    linhas = []
+    for med, (nome, *_resto) in MEDIDAS.items():
+        cel = [{"t": nome, "forte": True}]
+        for ano, _ in ANOS_RANKING:
+            pos, n, _pp, _np = resumo[(med, ano)]
+            cel.append({"t": "%dº de %d" % (pos, n)})
+        linhas.append(cel)
+    return dict(id="lula12-ranking-tabela", tipo="tabela",
+                titulo="Posição do Brasil no IDH e nos componentes, 2002 a 2025",
+                subtitulo="Posição entre os países com dado no ano; " + AVISO_QUEBRA,
+                fonte="PNUD (Relatório de Desenvolvimento Humano 2026) e FtM",
+                colunas=[{"rot": "Medida"}] + [{"rot": rot, "num": True} for _, rot in ANOS_RANKING],
+                linhas=linhas)
+
+
 def main():
     linhas = pesquisas_datafolha()
     g_df = grafico_datafolha(linhas)
@@ -542,6 +560,7 @@ def main():
     ANO_QUEBRA_MYS = quebra_mys(csv_lin)
     AVISO_QUEBRA = "anos de estudo do Brasil com quebra de série em %d" % ANO_QUEBRA_MYS
     g_rank, resumo = rankings(csv_lin)
+    g_rank = [tabela_posicoes(resumo)] + g_rank
     g_cp = componentes_pares(csv_lin)
     hoje = datetime.date.today()
     doc = dict(assunto="12 anos de Lula", grupo="Análises Variadas",
