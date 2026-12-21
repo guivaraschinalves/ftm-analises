@@ -3017,6 +3017,10 @@
     g.series.forEach(function (s, k) {
       if (s.tipo !== "barra" || g.agrupadas || s.dentro) return;
       var cor = corNoTema(s.cor, pal), idHach = null, degraus = [], ultRec = null;
+      // "areaEmpilhada": em vez de uma coluna por ponto, a camada vira uma área
+      // entre a pilha de baixo e a de cima, ligando os pontos (a fatia de cada
+      // resposta no principal problema do país, pesquisa a pesquisa)
+      var camadaCima = [], camadaBaixo = [];
       // "hachura" (do ftm-dados): listras na cor da série sobre o fundo
       if (s.hachura) {
         idHach = idClip + "-hach-" + k;
@@ -3029,7 +3033,7 @@
         ]), svg.firstChild);
       }
       vis[k].forEach(function (p) {
-        if (!p.v) return;
+        if (!p.v && !g.areaEmpilhada) return;
         var b = p.v >= 0 ? baseP : baseN, antes, depois;
         if (s.recorte) {
           // a parcela fica na ponta da coluna já desenhada, sem mexer na pilha;
@@ -3041,6 +3045,11 @@
           b[p.i] = depois;
         }
         var ya = Y(antes), yb = Y(depois), h = Math.max(0.6, Math.abs(yb - ya)), xb = X(p.i + 0.5) - bw / 2;
+        if (g.areaEmpilhada && !s.recorte) {
+          camadaCima.push(X(p.i + 0.5).toFixed(1) + " " + yb.toFixed(1));
+          camadaBaixo.unshift(X(p.i + 0.5).toFixed(1) + " " + ya.toFixed(1));
+          return;
+        }
         // "tracejado" no recorte: degrau pontilhado na primeira divulgação
         if (s.recorte && s.tracejado) {
           var xEsq = X(p.i), xDir = X(p.i + 1);
@@ -3063,6 +3072,13 @@
           "data-serie": s.nome
         }));
       });
+      if (camadaCima.length > 1) {
+        // contorno fino na mesma cor tapa a fresta de antialias entre camadas
+        area.appendChild(el("path", {
+          d: "M" + camadaCima.join("L") + "L" + camadaBaixo.join("L") + "Z", fill: cor, stroke: cor,
+          "stroke-width": 0.6, "stroke-linejoin": "round", opacity: s.opacidade || null, "data-serie": s.nome
+        }));
+      }
       if (degraus.length) {
         area.appendChild(el("path", {
           d: degraus.join(""), fill: "none", stroke: pal.texto, "stroke-width": 2.4,
