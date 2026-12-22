@@ -1706,7 +1706,8 @@
     });
   }
   function linhasDica(g, p) {
-    if (!g.dicaModelo) return p.dica ? [p.dica] : [];
+    // "Nome: um dado; outro dado" vira uma linha para o nome e uma por dado
+    if (!g.dicaModelo) return p.dica ? p.dica.replace(": ", "; ").split("; ") : [];
     return g.dicaModelo.map(function (m) {
       return m.replace(/\{(\w+)(?::(\d))?\}/g, function (_, k, c) {
         var v = p[k];
@@ -1835,12 +1836,6 @@
       }
       gp.appendChild(el("circle", { cx: cx, cy: cy, r: rr, fill: cor, "fill-opacity": p.opacidade || null,
                                     stroke: pal.bg, "stroke-width": p.raio ? 1 : 2 }));
-      if (p.dica && !g.dicaModelo) { var t = el("title", {}); t.textContent = p.dica; gp.appendChild(t); }
-      if (g.dicaModelo) {
-        gp.addEventListener("mouseenter", function () { mostrarDica(p, cx, cy, rr); });
-        gp.addEventListener("mouseleave", esconderDica);
-        gp.addEventListener("touchstart", function () { mostrarDica(p, cx, cy, rr); }, { passive: true });
-      }
       svg.appendChild(gp);
       var lado = posRot[k];
       if (lado) {
@@ -1856,6 +1851,34 @@
         svg.appendChild(texto(p.nota, Object.assign({}, an, { fill: cor })));
       }
     });
+    // O mouse vale pelo ponto mais próximo, até ALCANCE da borda dele, e não só
+    // em cima da bolinha. Dentro de bolhas sobrepostas ganha a de centro mais
+    // perto na proporção do raio (senão a grande esconderia a pequena).
+    var ALCANCE = fs * 3;
+    function pontoPerto(mx, my) {
+      var melhor = null, nota = ALCANCE;
+      pts.forEach(function (p) {
+        if (!g.dicaModelo && !p.dica) return;
+        var rr = raioDe(p), cx = X(p.x), d = Math.hypot(mx - cx, my - Y(p.y));
+        if (p.ate !== undefined) d = Math.min(d, Math.hypot(mx - cx, my - Y(p.ate)));
+        var n = d <= rr ? d / rr - 1 : d - rr;
+        if (n < nota) { nota = n; melhor = p; }
+      });
+      return melhor;
+    }
+    var alvo = el("rect", { x: x0 - ALCANCE, y: y0 - ALCANCE, width: x1 - x0 + 2 * ALCANCE, height: y1 - y0 + 2 * ALCANCE,
+                            fill: "transparent" });
+    function apontar(ev) {
+      var m = svg.createSVGPoint();
+      m.x = ev.clientX; m.y = ev.clientY;
+      m = m.matrixTransform(svg.getScreenCTM().inverse());
+      var p = pontoPerto(m.x, m.y);
+      if (p) mostrarDica(p, X(p.x), Y(p.y), raioDe(p)); else esconderDica();
+    }
+    alvo.addEventListener("pointermove", apontar);
+    alvo.addEventListener("pointerdown", apontar);
+    alvo.addEventListener("pointerleave", esconderDica);
+    svg.appendChild(alvo);
     // a caixa do mouse fica numa camada por cima de tudo e não captura o mouse
     var camadaDica = el("g", { "pointer-events": "none" });
     svg.appendChild(camadaDica);
@@ -1865,7 +1888,7 @@
       var linhas = linhasDica(g, p), f = Math.round(fs * 0.8), pad = f * 0.7, lh = f * 1.4;
       var w = Math.max.apply(null, linhas.map(function (t, k) { return largura(t, f, k ? "normal" : "bold"); })) + pad * 2;
       var h = linhas.length * lh + pad * 0.9;
-      var bx = cx + rr + 10 + w > x1 ? cx - rr - 10 - w : cx + rr + 10;
+      var bx = cx + rr + 10 + w > x1 ? Math.max(x0, cx - rr - 10 - w) : cx + rr + 10;
       var by = Math.max(y0, Math.min(y1 - h, cy - h / 2));
       camadaDica.appendChild(el("circle", { cx: cx, cy: cy, r: rr + 3, fill: "none", stroke: pal.texto, "stroke-width": 2 }));
       camadaDica.appendChild(el("rect", { x: bx, y: by, width: w, height: h, rx: 6, fill: pal.bg, "fill-opacity": 0.95,
@@ -3399,6 +3422,21 @@
       return pts.reduce(function (o, p) { o[p.i] = p.v2 === undefined ? p.v : [p.v, p.v2]; return o; }, {});
     });
 
+    // posições do eixo em que alguma série à vista tem valor, em ordem
+    var comValor = Object.keys(porSerie.reduce(function (o, m) {
+      Object.keys(m).forEach(function (j) { o[j] = 1; });
+      return o;
+    }, {})).map(Number).sort(function (a, b) { return a - b; });
+    function maisPerto(alvoX) {
+      if (!comValor.length) return null;
+      var a = 0, b = comValor.length - 1;
+      while (b - a > 1) {
+        var m = (a + b) >> 1;
+        if (comValor[m] <= alvoX) a = m; else b = m;
+      }
+      return alvoX - comValor[a] <= comValor[b] - alvoX ? comValor[a] : comValor[b];
+    }
+
     function limpar() { while (camada.firstChild) camada.removeChild(camada.firstChild); }
     // a faixa mostra os dois extremos
     function valorTip(v, s) {
@@ -3409,25 +3447,12 @@
       var pt = svg.createSVGPoint();
       pt.x = ev.clientX; pt.y = ev.clientY;
       var p = pt.matrixTransform(svg.getScreenCTM().inverse());
-      var i = Math.floor(desenho.d0 + (p.x - L.x0) / (L.x1 - L.x0) * (desenho.d1 - desenho.d0));
-      if (g.esparso) {
-        // eixo de prazos em escala logarítmica: os pontos ficam espaçados, e
-        // o mouse vale pelo prazo mais próximo
-        for (var dist = 0; dist < 200; dist++) {
-          var perto = [i - dist, i + dist].filter(function (j) {
-            return porSerie.some(function (m) { return m[j] !== undefined; });
-          })[0];
-          if (perto !== undefined) { i = perto; break; }
-        }
-      }
-      if (g.diario || g.intradiario) {
-        // fim de semana e feriado não têm pregão: vale a última cotação antes
-        var limite = g.intradiario ? 9 : 7;
-        for (var volta = 0; volta < limite; volta++) {
-          var achou = porSerie.some(function (m) { return m[i - volta] !== undefined; });
-          if (achou) { i -= volta; break; }
-        }
-      }
+      // o mouse vale pelo ponto mais próximo na horizontal: num gráfico anual o
+      // eixo anda mês a mês, e exigir o mês exato deixava 11 de cada 12
+      // posições sem caixa (o mesmo no fim de semana e no feriado do diário)
+      var alvoX = desenho.d0 + (p.x - L.x0) / (L.x1 - L.x0) * (desenho.d1 - desenho.d0) - 0.5;
+      var i = maisPerto(alvoX);
+      if (i === null) { limpar(); return; }
       // ficar fora da legenda não é ficar fora da caixa: o que sai daqui é a
       // série repetida (mesmo nome), como as duas metades de uma banda
       var linhas = [];
