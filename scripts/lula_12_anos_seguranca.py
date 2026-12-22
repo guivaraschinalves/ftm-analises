@@ -22,11 +22,16 @@ Registros policiais (só existem a partir de 2009 a 2018, conforme o crime):
 - FBSP, Anuário Brasileiro de Segurança Pública 2026 (planilha oficial):
   MVI, mortes por intervenção policial, celulares, estelionato, estupro,
   homicídios de mulheres e feminicídios, adolescentes em meio fechado (Sinase).
-- Sinesp/MJSP (bases VDE anuais de 2015 em diante): latrocínio, roubo e furto
-  de veículos e estupro por tipo, que o Anuário só traz para 2024 e 2025.
-  Conferidos contra o Anuário nos anos em comum.
+- Sinesp/MJSP (bases VDE mensais de 2015 em diante): latrocínio, roubo e furto
+  de veículos e estupro por tipo, que o Anuário só traz para 2024 e 2025, e a
+  continuação de 2026 das séries que o Anuário fecha em 2025 (MVI, mortes por
+  intervenção policial, estupro e feminicídio), em linha própria, pontilhada.
+  Sempre a soma de 12 meses; os números anuais do Anuário entram em dezembro.
+  Conferidos contra o Anuário nos anos em comum. O mês final é cortado quando um
+  estado com 10 ou mais casos por mês aparece zerado (dado que ainda não chegou).
 """
 import codecs
+import concurrent.futures
 import csv
 import datetime
 import html
@@ -53,7 +58,7 @@ UNODC = ("https://data.unodc.org/datareport/hom-victim?submitted=1&indicator%5B0
 FBSP = "https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.xlsx"
 VDE = ("https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/download/"
        "dnsp-base-de-dados/bancovde-%d.xlsx/@@download/file")
-ANOS_VDE = range(2015, 2026)
+ANOS_VDE = range(2015, datetime.date.today().year + 1)
 
 F_SIM = "Ministério da Saúde (SIM) e FtM"
 F_UNODC = "UNODC (Estatísticas de homicídio, indicador 16.1.1 dos ODS)"
@@ -149,9 +154,14 @@ def sim(anos):
         pop_idade=(DEF_POP, "Faixa_Etária_1", "Ano", pop, {}),
     )
     t = {}
+
+    def consulta(c):
+        d, lin, col, arq, filt = c
+        return tabnet(d, lin, col, arq, filt, "População_residente" if d == DEF_POP else "Óbitos_p/Residênc")
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+        respostas = dict(zip(consultas, ex.map(consulta, consultas.values())))
     for k, (d, lin, col, arq, filt) in consultas.items():
-        inc = "População_residente" if d == DEF_POP else "Óbitos_p/Residênc"
-        cab, corpo, _ = tabnet(d, lin, col, arq, filt, inc)
+        cab, corpo, _ = respostas[k]
         confere_total_coluna(k, cab, corpo)
         if col in ("Ano_do_Óbito", "Ano"):
             if [c for c in cab[1:] if c != "Total"] != esperado:
@@ -163,6 +173,15 @@ def sim(anos):
                 raise RuntimeError("TabNet %s: anos %s" % (k, sorted(linhas_ano)))
             t[k] = linhas_ano
     return t
+
+
+def populacao(anos):
+    """(total, mulheres) por ano; para os anos que o SIM ainda não tem fechados."""
+    cab, corpo, _ = tabnet(DEF_POP, "Ano", "Sexo", ["pop%02d.dbf" % (a % 100) for a in anos], {}, "População_residente")
+    d = {int(rot): dict(zip(cab[1:], v)) for rot, v in corpo if rot != "Total"}
+    if sorted(d) != sorted(anos) or any(x["Masculino"] + x["Feminino"] != x["Total"] for x in d.values()):
+        raise RuntimeError("TabNet população: anos %s" % sorted(d))
+    return {a: x["Total"] for a, x in d.items()}, {a: x["Feminino"] for a, x in d.items()}
 
 
 def rotulo(tab, prefixo, exato=False):
@@ -182,7 +201,8 @@ def taxa(num, pop, por=1e5, casas=2):
 
 
 def serie(nome, cor, d, **extra):
-    s = dict(nome=nome, cor=cor, dados=[["%d-01" % a, v] for a, v in sorted(d.items())])
+    """Chaves: ano (vira janeiro) ou mês "AAAA-MM"."""
+    s = dict(nome=nome, cor=cor, dados=[[a if isinstance(a, str) else "%d-01" % a, v] for a, v in sorted(d.items())])
     s.update(extra)
     return s
 
@@ -541,19 +561,21 @@ def fbsp():
 
 
 # ---------------------------------------------------------------- Sinesp (VDE)
-EVENTOS_VDE = {"Roubo seguido de morte (latrocínio)": "K", "Roubo de veículo": "L", "Furto de veículo": "L",
-               "Estupro": "K", "Estupro de vulnerável": "K"}  # K = vítimas, L = ocorrências
+HOM, LES, INT = "Homicídio doloso", "Lesão corporal seguida de morte", "Morte por intervenção de Agente do Estado"
+LAT, ROUBO_V, FURTO_V = "Roubo seguido de morte (latrocínio)", "Roubo de veículo", "Furto de veículo"
+EST, VUL, FEM = "Estupro", "Estupro de vulnerável", "Feminicídio"
+EVENTOS_VDE = {LAT: "K", ROUBO_V: "L", FURTO_V: "L", EST: "K", VUL: "K", HOM: "K", LES: "K", INT: "K",
+               FEM: "K"}  # K = vítimas, L = ocorrências
 CEL = re.compile(r'<c r="([A-Z]+)\d+"[^>]*?(?:/>|>(?:<is><t[^>]*>(.*?)</t></is>|<v>(.*?)</v>)?</c>)')
 CAB_VDE = dict(C="evento", D="data_referencia", K="total_vitima", L="total", N="abrangencia")
+UF_GRANDE = 10  # casos por mês a partir dos quais um mês zerado no estado é dado que falta
 
 
-def vde_ano(conteudo, ano):
-    """Total nacional de cada evento num ano da base VDE (só registros estaduais)."""
-    z = zipfile.ZipFile(io.BytesIO(conteudo))
-    tot = {e: 0.0 for e in EVENTOS_VDE}
+def vde_ano(ano):
+    """{evento: {"AAAA-MM": total nacional}} de um ano da base VDE (só registros estaduais)."""
+    z = zipfile.ZipFile(io.BytesIO(baixar(VDE % ano, prazo=300)))
+    tot = {e: {} for e in EVENTOS_VDE}  # evento -> (mês, UF) -> soma
     linhas = {e: 0 for e in EVENTOS_VDE}
-    ufs = {e: set() for e in EVENTOS_VDE}
-    anos_datas = set()
     dec = codecs.getincrementaldecoder("utf-8")()
     cab = None
     with z.open("xl/worksheets/sheet1.xml") as fh:
@@ -570,40 +592,83 @@ def vde_ano(conteudo, ano):
                         if cab.get(c) != nome:
                             raise RuntimeError("Sinesp VDE %d: coluna %s é %r, esperava %r" % (ano, c, cab.get(c), nome))
                     continue
-                if "Estupro" not in p and "veículo" not in p and "latrocínio" not in p:
+                if not any(e in p for e in EVENTOS_VDE):
                     continue
                 c = {m.group(1): (m.group(2) if m.group(2) is not None else m.group(3)) for m in CEL.finditer(p)}
                 ev = c.get("C")
                 if ev in EVENTOS_VDE and c.get("N") == "Estadual":
                     v = c.get(EVENTOS_VDE[ev])
-                    tot[ev] += float(v) if v else 0.0
+                    dia = datetime.date(1899, 12, 30) + datetime.timedelta(days=int(float(c["D"])))
+                    if dia.year != ano:
+                        raise RuntimeError("Sinesp VDE %d: data de outro ano (%s)" % (ano, dia))
+                    k = (dia.strftime("%Y-%m"), c.get("A"))
+                    tot[ev][k] = tot[ev].get(k, 0.0) + (float(v) if v else 0.0)
                     linhas[ev] += 1
-                    ufs[ev].add(c.get("A"))
-                    anos_datas.add((datetime.date(1899, 12, 30) + datetime.timedelta(days=int(float(c["D"])))).year)
             if not bloco:
                 break
-    if anos_datas != {ano}:
-        raise RuntimeError("Sinesp VDE %d: datas de outros anos %s" % (ano, sorted(anos_datas)))
-    # eventos de veículo vêm por UF e mês (até 27 x 12 linhas); os demais, por município
-    for e, n in linhas.items():
-        if n < 250 or len(ufs[e]) < 26:
-            raise RuntimeError("Sinesp VDE %d: %s com %d linhas e %d UFs" % (ano, e, n, len(ufs[e])))
-    return {e: int(round(v)) for e, v in tot.items()}
+    out = {}
+    for e, d in tot.items():
+        meses, ufs = sorted({m for m, _ in d}), {u for _, u in d}
+        # eventos de veículo vêm por UF e mês (até 27 linhas por mês); os demais, por município
+        if linhas[e] < 20 * len(meses) or len(ufs) < 26:
+            raise RuntimeError("Sinesp VDE %d: %s com %d linhas e %d UFs" % (ano, e, linhas[e], len(ufs)))
+        if meses != ["%d-%02d" % (ano, m) for m in range(1, len(meses) + 1)]:
+            raise RuntimeError("Sinesp VDE %d: %s com meses %s" % (ano, e, meses))
+        grandes = [u for u in ufs if sum(d.get((m, u), 0) for m in meses) >= UF_GRANDE * len(meses)]
+        while ano == max(ANOS_VDE) and meses and any(not d.get((meses[-1], u)) for u in grandes):
+            meses.pop()
+        out[e] = {m: int(round(sum(v for (mm, _), v in d.items() if mm == m))) for m in meses}
+    return out
 
 
 def sinesp():
+    """{evento: {mês: total}} de 2015 até o último mês publicado."""
+    with concurrent.futures.ProcessPoolExecutor(4) as ex:
+        partes = list(ex.map(vde_ano, ANOS_VDE))
+    out = {e: {m: v for p in partes for m, v in p[e].items()} for e in EVENTOS_VDE}
+    for e, d in out.items():
+        a, m = map(int, max(d).split("-"))
+        if len(d) != (a - 2015) * 12 + m:
+            raise RuntimeError("Sinesp: %s com meses faltando" % e)
+    return out
+
+
+def soma12(mensal):
+    """Soma móvel de 12 meses, na data do último mês."""
+    ks = sorted(mensal)
+    return {ks[i]: sum(mensal[k] for k in ks[i - 11:i + 1]) for i in range(11, len(ks))}
+
+
+def taxa12(mensal, pop, casas=2):
+    """Soma de 12 meses por 100 mil; população ponderada pelos meses de cada ano (em dezembro, a do ano)."""
     out = {}
-    for a in ANOS_VDE:
-        out[a] = vde_ano(baixar(VDE % a, prazo=300), a)
-    return {e: {a: out[a][e] for a in out} for e in EVENTOS_VDE}
+    for k, v in soma12(mensal).items():
+        a, m = map(int, k.split("-"))
+        out[k] = round(v / ((pop[a] * m + pop[a - 1] * (12 - m)) / 12) * 1e5, casas)
+    return out
+
+
+def em_dezembro(d):
+    """Total do ano na mesma data da soma de 12 meses que ele representa."""
+    return {"%d-12" % a: v for a, v in d.items()}
+
+
+MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
+
+
+def rot_mes(k):
+    return "%s/%s" % (MESES[int(k[5:]) - 1], k[:4])
 
 
 # ---------------------------------------------------------------- registros policiais
 def bloco_policial(pop, pop_f, PRESIDENTES, SOMBRAS):
     fb = fbsp()
-    sn = sinesp()
-    latro, rv, fv = sn["Roubo seguido de morte (latrocínio)"], sn["Roubo de veículo"], sn["Furto de veículo"]
-    est_s, vul_s = sn["Estupro"], sn["Estupro de vulnerável"]
+    sm = sinesp()
+    mvi_m = {k: sm[HOM][k] + sm[LES][k] + sm[INT][k] + sm[LAT][k] for k in sm[INT] if all(k in sm[e] for e in (HOM, LES, LAT))}
+    estupro_m = {k: sm[EST][k] + sm[VUL][k] for k in sm[EST] if k in sm[VUL]}
+    ano = lambda d: {int(k[:4]): v for k, v in soma12(d).items() if k.endswith("-12")}  # noqa: E731
+    sn = {e: ano(d) for e, d in sm.items()}
+    latro, rv, fv, est_s, vul_s = sn[LAT], sn[ROUBO_V], sn[FURTO_V], sn[EST], sn[VUL]
     # Sinesp contra o Anuário nos anos em comum (fontes diferentes: tolerância pequena)
     perto("latrocínio 2025 Sinesp x Anuário", latro[2025], fb["latro_2025"], 0.02)
     perto("latrocínio 2024 Sinesp x Anuário", latro[2024], fb["latro_2024"], 0.02)
@@ -611,6 +676,14 @@ def bloco_policial(pop, pop_f, PRESIDENTES, SOMBRAS):
     perto("furto de veículo 2025 Sinesp x Anuário", fv[2025], fb["furto_veic_2025"], 0.03)
     perto("estupro 2025 Sinesp x Anuário", est_s[2025], fb["estupro_s_2025"], 0.05)
     perto("estupro de vulnerável 2025 Sinesp x Anuário", vul_s[2025], fb["vulneravel_2025"], 0.05)
+    for a in (2024, 2025):  # as séries que o Sinesp continua em 2026
+        perto("MVI %d Sinesp x Anuário" % a, ano(mvi_m)[a], fb["mvi_n"][a], 0.05)
+        perto("intervenção policial %d Sinesp x Anuário" % a, sn[INT][a], fb["mdip"][a], 0.05)
+        perto("feminicídio %d Sinesp x Anuário" % a, sn[FEM][a], fb["femin"][a], 0.05)
+        perto("estupro total %d Sinesp x Anuário" % a, ano(estupro_m)[a], fb["estupro"][a], 0.05)
+        print("  Sinesp / Anuário %d: MVI %.3f, intervenção %.3f, feminicídio %.3f, estupro %.3f" % (
+            a, ano(mvi_m)[a] / fb["mvi_n"][a], sn[INT][a] / fb["mdip"][a], sn[FEM][a] / fb["femin"][a],
+            ano(estupro_m)[a] / fb["estupro"][a]))
     # taxas nossas (população RIPSA/IBGE) contra as do Anuário
     tx = lambda d, p=pop, c=2: taxa({a: v for a, v in d.items() if a in p}, p, casas=c)  # noqa: E731
     mdip_tx, estel_tx, estupro_tx = tx(fb["mdip"]), tx(fb["estel"]), tx(fb["estupro"])
@@ -627,41 +700,63 @@ def bloco_policial(pop, pop_f, PRESIDENTES, SOMBRAS):
     if round(var_estel, 1) != 429.8:
         raise RuntimeError("Anuário: estelionato 2018-2025 %.1f%%, divulgado +429,8%%" % var_estel)
 
+    # população até o ano do último mês do Sinesp
+    novos = [a for a in ANOS_VDE if a > max(pop)]
+    if novos:
+        p_t, p_f = populacao(novos)
+        perto("população %d contra %d" % (novos[0], novos[0] - 1), p_t[novos[0]], pop[novos[0] - 1], 0.01)
+        pop, pop_f = {**pop, **p_t}, {**pop_f, **p_f}
+    # soma de 12 meses, mês a mês; "cont": só o que passa do último ano do Anuário (dez/2025 em diante)
+    ult_fb = "%d-12" % max(fb["mvi_n"])
+    cont = lambda d: {k: v for k, v in d.items() if k >= ult_fb}  # noqa: E731
+    t_mvi, t_int, t_lat = taxa12(mvi_m, pop), taxa12(sm[INT], pop), taxa12(sm[LAT], pop, 3)
+    t_rv, t_fv, t_est, t_vul = (taxa12(sm[e], pop) for e in (ROUBO_V, FURTO_V, EST, VUL))
+    t_estt, t_fem = taxa12(estupro_m, pop), taxa12(sm[FEM], pop_f)
+    dez = em_dezembro
+
     base = dict(unidade="ind", buracoMax=12, presidentes=PRESIDENTES, sombras=SOMBRAS, eixo=dict(min=0))
     F_FP = F_FBSP + ", " + F_POP
-    F_SN = "Sinesp/MJSP (Dados Nacionais de Segurança Pública), " + F_POP
+    N_SN = "Sinesp/MJSP (Dados Nacionais de Segurança Pública)"
+    F_SN = N_SN + ", " + F_POP
+    F_FS = F_FBSP + ", " + N_SN + ", " + F_POP
+    S_12 = "Por 100 mil habitantes; soma de 12 meses; sombra: governos Lula"
+    S_FS = "Por 100 mil habitantes; soma de 12 meses; pontilhado: Sinesp; sombra: governos Lula"
     g = []
     g.append(dict(base, id="lula12-seg-mvi",
-                  titulo="Mortes violentas intencionais e mortes por intervenção policial, 2012 a 2025",
-                  subtitulo="Por 100 mil habitantes; registros policiais; sombra: governos Lula", fonte=F_FP,
-                  series=[serie("Mortes por intervenção policial", VERMELHO, mdip_tx),
-                          serie("Mortes violentas intencionais", AZUL, {a: round(v, 2) for a, v in fb["mvi_tx"].items()},
-                                rotulo=True)]))
-    g.append(dict(base, id="lula12-seg-latrocinio", titulo="Vítimas de latrocínio, 2015 a 2025",
-                  subtitulo="Por 100 mil habitantes; registros policiais; sombra: governos Lula", unidade="n2",
-                  fonte=F_SN, series=[serie("Latrocínio", AZUL, tx(latro, c=3), rotulo=True)]))
+                  titulo="Mortes violentas intencionais e mortes por intervenção policial, 2012 a %s" % rot_mes(max(t_mvi)),
+                  subtitulo=S_FS, fonte=F_FS,
+                  series=[serie("Mortes por intervenção policial", VERMELHO, dez(mdip_tx)),
+                          serie("Mortes por intervenção policial (Sinesp)", VERMELHO, cont(t_int), traco="pontilhado", rotulo=True),
+                          serie("Mortes violentas intencionais", AZUL, dez({a: round(v, 2) for a, v in fb["mvi_tx"].items()})),
+                          serie("Mortes violentas intencionais (Sinesp)", AZUL, cont(t_mvi), traco="pontilhado", rotulo=True)]))
+    g.append(dict(base, id="lula12-seg-latrocinio", titulo="Vítimas de latrocínio, 2015 a %s" % rot_mes(max(t_lat)),
+                  subtitulo=S_12, unidade="n2",
+                  fonte=F_SN, series=[serie("Latrocínio", AZUL, t_lat, rotulo=True)]))
     g.append(dict(base, id="lula12-seg-estelionato", titulo="Estelionatos registrados, 2018 a 2025",
                   subtitulo="Por 100 mil habitantes; registros policiais; sombra: governos Lula", fonte=F_FP,
                   series=[serie("Estelionato", AZUL, estel_tx, rotulo=True)]))
-    g.append(dict(base, id="lula12-seg-patrimonio", titulo="Roubos e furtos de celulares e de veículos, 2015 a 2025",
-                  subtitulo="Por 100 mil habitantes; registros policiais; sombra: governos Lula",
-                  fonte=F_FBSP + ", Sinesp/MJSP (Dados Nacionais de Segurança Pública), " + F_POP,
-                  series=[serie("Furto de celular", AZUL, tx(fb["cel_f"])),
-                          serie("Roubo de celular", VERMELHO, tx(fb["cel_r"])),
-                          serie("Furto de veículo", VERDE, tx(fv)),
-                          serie("Roubo de veículo", AZUL_ESCURO, tx(rv))]))
-    s_tot = [serie("Estupro e estupro de vulnerável", AZUL, estupro_tx, rotulo=True)]
-    s_tipo = [serie("Estupro de vulnerável", AZUL, tx(vul_s)), serie("Estupro", VERMELHO, tx(est_s))]
-    g.append(dict(base, id="lula12-seg-estupro", titulo="Estupros registrados, 2009 a 2025",
-                  subtitulo="Por 100 mil habitantes; registros policiais; sombra: governos Lula", fonte=F_FP,
-                  series=s_tot,
-                  variantes=[dict(rot="Total", series=s_tot, fonte=F_FP),
-                             dict(rot="Por tipo, desde 2015", series=s_tipo, fonte=F_SN)]))
-    g.append(dict(base, id="lula12-seg-feminicidio", titulo="Homicídios de mulheres e feminicídios, 2016 a 2025",
-                  subtitulo="Por 100 mil mulheres; registros policiais; sombra: governos Lula", fonte=F_FP,
-                  unidade="n2",
-                  series=[serie("Homicídios de mulheres (inclui feminicídios)", AZUL, hom_m_tx, rotulo=True),
-                          serie("Feminicídios", VERMELHO, femin_tx)]))
+    g.append(dict(base, id="lula12-seg-patrimonio",
+                  titulo="Roubos e furtos de celulares e de veículos, 2015 a %s" % rot_mes(min(max(t_rv), max(t_fv))),
+                  subtitulo="Por 100 mil habitantes; soma de 12 meses; celulares até %d; sombra: governos Lula"
+                  % max(fb["cel_r"]), fonte=F_FS,
+                  series=[serie("Furto de celular", AZUL, dez(tx(fb["cel_f"]))),
+                          serie("Roubo de celular", VERMELHO, dez(tx(fb["cel_r"]))),
+                          serie("Furto de veículo", VERDE, t_fv),
+                          serie("Roubo de veículo", AZUL_ESCURO, t_rv)]))
+    s_tot = [serie("Estupro e estupro de vulnerável", AZUL, dez(estupro_tx)),
+             serie("Estupro e estupro de vulnerável (Sinesp)", AZUL, cont(t_estt), traco="pontilhado", rotulo=True)]
+    s_tipo = [serie("Estupro de vulnerável", AZUL, t_vul), serie("Estupro", VERMELHO, t_est)]
+    g.append(dict(base, id="lula12-seg-estupro", titulo="Estupros registrados, 2009 a %s" % rot_mes(max(t_estt)),
+                  subtitulo=S_FS, fonte=F_FS, series=s_tot, varianteNoSubtitulo=False,
+                  variantes=[dict(rot="Total", series=s_tot, fonte=F_FS, subtitulo=S_FS),
+                             dict(rot="Por tipo, desde 2015", series=s_tipo, fonte=F_SN, subtitulo=S_12)]))
+    g.append(dict(base, id="lula12-seg-feminicidio",
+                  titulo="Homicídios de mulheres e feminicídios, 2016 a %s" % rot_mes(max(t_fem)),
+                  subtitulo="Por 100 mil mulheres; soma de 12 meses; pontilhado: Sinesp; sombra: governos Lula",
+                  fonte=F_FS, unidade="n2",
+                  series=[serie("Homicídios de mulheres (inclui feminicídios)", AZUL, dez(hom_m_tx), rotulo=True),
+                          serie("Feminicídios", VERMELHO, dez(femin_tx)),
+                          serie("Feminicídios (Sinesp)", VERMELHO, cont(t_fem), traco="pontilhado", rotulo=True)]))
     g.append(dict(base, id="lula12-seg-socioeducativo",
                   titulo="Adolescentes em medida socioeducativa de meio fechado, 1996 a 2025",
                   subtitulo="Número de adolescentes; levantamento sem edição em alguns anos; sombra: governos Lula",
@@ -669,6 +764,10 @@ def bloco_policial(pop, pop_f, PRESIDENTES, SOMBRAS):
                   series=[serie("Internação", VERMELHO, {a: int(v) for a, v in fb["intern"].items()}),
                           serie("Meio fechado (total)", AZUL, {a: int(v) for a, v in fb["socio"].items()},
                                 rotulo=True, buracoMax=36)]))
+    print("  Sinesp, 12 meses: " + "; ".join("%s %s %.2f (dez/2025 %.2f)" % (n, rot_mes(max(d)), d[max(d)], d["2025-12"])
+          for n, d in (("MVI", t_mvi), ("intervenção", t_int), ("latrocínio", t_lat), ("roubo veíc.", t_rv),
+                       ("furto veíc.", t_fv), ("estupro", t_est), ("vulnerável", t_vul), ("estupro total", t_estt),
+                       ("feminicídio", t_fem))))
     resumo = dict(mvi_tx=fb["mvi_tx"], mvi_n=fb["mvi_n"], mdip=fb["mdip"], mdip_tx=mdip_tx, latro=latro,
                   latro_tx=tx(latro, c=3), estel=fb["estel"], estel_tx=estel_tx, var_estel=var_estel,
                   cel_r_tx=tx(fb["cel_r"]), cel_f_tx=tx(fb["cel_f"]), rv_tx=tx(rv), fv_tx=tx(fv),

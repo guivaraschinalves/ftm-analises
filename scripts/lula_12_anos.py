@@ -53,6 +53,10 @@ Dois conjuntos de gráficos, só gráficos (sem texto):
 7. Prioridades no Better Life Index da OCDE: lula_12_anos_bli.py (tabela da OCDE
    com o peso médio de cada tema por país, nas cópias do Internet Archive), com
    a leitura dos dados e as conferências no cabeçalho.
+
+8. Contas do governo, custo de vida, renda, pobreza, dívida e moradia:
+   lula_12_anos_economia.py (Tesouro, FMI, Banco Central, Dieese, IBGE e Banco
+   Mundial), com quebras e conferências no cabeçalho.
 """
 import csv
 import datetime
@@ -601,6 +605,7 @@ import lula_12_anos_trabalho as trabalho  # noqa: E402
 import lula_12_anos_saude as saude  # noqa: E402
 import lula_12_anos_educacao as educ_mod  # noqa: E402
 import lula_12_anos_bli as bli  # noqa: E402
+import lula_12_anos_economia as economia  # noqa: E402
 NOMES_PAISES = dict(NOMES_GP, CUB="Cuba", MCO="Mônaco", PSE="Palestina", HKG="Hong Kong", COD="Congo (RDC)", COG="Congo")
 CINZA = "#8A8A86"
 # início e fim de cada mandato: o ano da eleição (o país que Lula recebeu), o fim do
@@ -764,6 +769,7 @@ def main():
     g_rank = [tabela_posicoes(resumo)] + g_rank
     g_cp = componentes_pares(csv_lin)
     sec_seg = seguranca.secoes(PRESIDENTES, SOMBRAS_LULA)
+    sec_eco = economia.secoes(PRESIDENTES, SOMBRAS_LULA)
     sec_trab = trabalho.secoes(PRESIDENTES, SOMBRAS_LULA)
     sec_sau = saude.secoes(PRESIDENTES, SOMBRAS_LULA)
     sec_edu = educ_mod.secoes(PRESIDENTES, SOMBRAS_LULA)
@@ -774,13 +780,14 @@ def main():
                      "Ministério da Saúde (SIM), UNODC, FBSP (Anuário Brasileiro de Segurança Pública 2026), "
                      "Sinesp/MJSP, Sinase, IBGE (PNAD, PME, PNAD Contínua, IPCA, INPC e Demografia das Empresas), "
                      "MTE, FGV Ibre, CVM, Tax Foundation, Banco Mundial, Ministério da Saúde (SI-PNI, Sinan e CNES), "
-                     "OMS, Unicef, ANS, OCDE (PISA), Inep (Ideb), Ação Educativa e Instituto Itaú (Inaf) e OCDE (Better Life Index)",
-               referencia="2026-10", atualizado=hoje.isoformat(), formato="artigo",
+                     "Tesouro Nacional, FMI, Banco Central, Dieese, IBGE (Contas Nacionais, POF e Síntese de Indicadores Sociais), "
+                     "Ministério da Saúde (Vigitel), OMS, Unicef, ANS, OCDE (PISA), Inep (Ideb), Ação Educativa e Instituto Itaú (Inaf) e OCDE (Better Life Index)",
+               referencia="2026-11", atualizado=hoje.isoformat(), formato="artigo",
                secoes=[dict(titulo="Principal problema do país", texto="", graficos=[g_df, areas_datafolha(linhas), tabela_problemas_2026(linhas),
                                                                                          tabela_institutos()])] + sec_bli + [
                        dict(titulo="IDH", texto="", graficos=[g_pares, g_comp]),
                        dict(titulo="Componentes do IDH: Brasil e pares", texto="", graficos=g_cp),
-                       dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)] + sec_seg + sec_trab + sec_sau + sec_edu)
+                       dict(titulo="Ranking do IDH e dos componentes", texto="", graficos=g_rank)] + sec_seg + sec_eco + sec_trab + sec_sau + sec_edu)
 
     print("Datafolha: %d pesquisas, %s a %s" % (len(linhas), linhas[0]["campo"], linhas[-1]["campo"]))
     for l in linhas[-3:]:

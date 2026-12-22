@@ -3,7 +3,7 @@
 
 Pedido de 21/12/2026 (roteiro do Fernando Ulrich): só gráficos, com a faixa dos
 presidentes e sombra nos governos Lula. Tudo baixado das fontes oficiais a cada
-rodada; nenhum número digitado.
+rodada, menos a constante VIGITEL (o Ministério da Saúde só publica a série em PDF).
 
 Fontes:
 - IBGE, Projeções da População, revisão 2024 (indicadores implícitos): esperança
@@ -15,6 +15,8 @@ Fontes:
   (dengue) e CNES (leitos e médicos).
 - OMS e Unicef (WUENIC, via GHO): cobertura vacinal até o último ano e casos de
   sarampo e coqueluche notificados à OMS; OMS (NHWA): médicos por 10 mil.
+- Ministério da Saúde, Vigitel (obesidade nas capitais, por telefone, peso e altura
+  informados pela pessoa) e OMS (NCD_BMI_30A, estimativa para o país todo).
 - ANS, Caderno de Informação da Saúde Suplementar (dados abertos, ODS).
 - Banco Mundial (dados da OMS, Global Health Expenditure Database): gasto em saúde.
 - IBGE, PNAD (2001 a 2015) e PNAD Contínua (2016 em diante): água, esgoto, lixo;
@@ -65,9 +67,20 @@ PNI = "http://tabnet.datasus.gov.br/cgi/dhdat.exe?bd_pni/cpnibr.def"
 PNI_POST = "http://tabnet.datasus.gov.br/cgi/webtabx.exe?bd_pni/cpnibr.def"
 
 
+# Adultos com obesidade (IMC de 30 ou mais), % nas capitais e no DF. Ministério da Saúde, Vigitel Brasil
+# 2006-2024, tabela 3, p. 44 (https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/svsa/vigitel/
+# vigitel-brasil-2006-2024.pdf). Não houve pesquisa em 2022. Lido em 22/12/2026; trocar a cada nova edição.
+VIGITEL_ANOS = list(range(2006, 2022)) + [2023, 2024]
+VIGITEL = dict(
+    total=[11.8, 13.3, 13.7, 14.3, 15.2, 16.1, 17.4, 17.5, 18.0, 18.9, 19.0, 18.9, 19.9, 20.2, 21.7, 22.5, 24.1, 25.7],
+    homens=[11.4, 13.6, 13.4, 13.9, 14.7, 15.6, 16.5, 17.5, 17.7, 18.3, 18.2, 19.2, 18.9, 19.6, 20.5, 21.6, 23.5, 24.4],
+    mulheres=[12.1, 13.1, 13.9, 14.7, 15.7, 16.6, 18.2, 17.6, 18.2, 19.5, 19.6, 18.7, 20.7, 20.7, 22.6, 23.2, 24.6, 26.7])
+VIGITEL_VARIACAO = dict(total=0.71, homens=0.66, mulheres=0.73)  # pontos por ano, p. 42
+
+
 def mostra(nome, d, anos_log=(2003, 2010, 2022)):
-    ks = [a for a in anos_log if a in d] + [max(d)]
-    print("  %-28s " % nome + "  ".join("%d: %s" % (a, ("%.1f" % d[a]) if isinstance(d[a], float) else d[a]) for a in ks))
+    ks = [k for a in anos_log for k in (a, "%d-12" % a) if k in d] + [max(d)]
+    print("  %-28s " % nome + "  ".join("%s: %s" % (a, ("%.1f" % d[a]) if isinstance(d[a], float) else d[a]) for a in ks))
 
 
 def ate(d, ultimo):
@@ -101,6 +114,43 @@ def gho(cod):
     if not out:
         raise RuntimeError("GHO %s: vazio" % cod)
     return {a: v for a, v in out.items() if a >= 2000}
+
+
+def prais_winsten(anos, y):
+    """Inclinação da reta no tempo com erros autocorrelacionados, o método do Vigitel."""
+    def reta(X, z):
+        a, b, c = (sum(p[i] * p[j] for p in X) for i, j in ((0, 0), (0, 1), (1, 1)))
+        u, v = (sum(p[i] * k for p, k in zip(X, z)) for i in (0, 1))
+        det = a * c - b * b
+        return (c * u - b * v) / det, (a * v - b * u) / det
+    t = [a - anos[0] for a in anos]
+    b0, b1 = reta([(1, x) for x in t], y)
+    for _ in range(200):
+        e = [z - b0 - b1 * x for x, z in zip(t, y)]
+        r = sum(p * q for p, q in zip(e, e[1:])) / sum(x * x for x in e)
+        w = (1 - r * r) ** 0.5
+        X = [(w, w * t[0])] + [(1 - r, q - r * p) for p, q in zip(t, t[1:])]
+        antes, (b0, b1) = b1, reta(X, [w * y[0]] + [q - r * p for p, q in zip(y, y[1:])])
+        if abs(b1 - antes) < 1e-9:
+            return b1
+    raise RuntimeError("Prais-Winsten não convergiu")
+
+
+def vigitel():
+    """Constante conferida com a variação anual que o ministério publica (Prais-Winsten sobre os dados sem
+    arredondar; com os arredondados, a diferença fica em até 0,01)."""
+    out = {k: dict(zip(VIGITEL_ANOS, v)) for k, v in VIGITEL.items()}
+    for k, d in out.items():
+        if len(VIGITEL[k]) != len(VIGITEL_ANOS):
+            raise RuntimeError("Vigitel %s: %d valores para %d anos" % (k, len(VIGITEL[k]), len(VIGITEL_ANOS)))
+        b = prais_winsten(VIGITEL_ANOS, VIGITEL[k])
+        if abs(b - VIGITEL_VARIACAO[k]) > 0.012:
+            raise RuntimeError("Vigitel %s: variação de %.3f contra %.2f publicada" % (k, b, VIGITEL_VARIACAO[k]))
+    for a in VIGITEL_ANOS:
+        t, h, m = (out[k][a] for k in ("total", "homens", "mulheres"))
+        if not min(h, m) <= t <= max(h, m):
+            raise RuntimeError("Vigitel %d: total fora do intervalo entre homens e mulheres" % a)
+    return out
 
 
 def wb(cod):
@@ -183,15 +233,17 @@ def dengue():
 
 # ---------------------------------------------------------------- CNES: leitos e médicos
 def cnes_dezembros(defn, prefixo, linha, incrementos):
-    arq = [a for a in arquivos_tabnet(defn, prefixo + r"\d{4}\.dbf") if a.lower().endswith("12.dbf")]
+    """{"AAAA-MM": {coluna: total}} dos dezembros e do último mês."""
+    todos = arquivos_tabnet(defn, prefixo + r"\d{4}\.dbf")
+    arq = [a for a in todos if a.lower().endswith("12.dbf") or a == max(todos)]
     out = {}
     for a in arq:
-        ano = 2000 + int(a[len(prefixo):len(prefixo) + 2])
+        mes = "20%s-%s" % (a[len(prefixo):len(prefixo) + 2], a[len(prefixo) + 2:len(prefixo) + 4])
         cab, corpo, _ = tabnet(defn, linha, "--Não-Ativa--", [a], {"Incremento": incrementos[1:]}, incrementos[0])
         tot = [v for r, v in corpo if r == "Total"]
         if len(tot) != 1:
             raise RuntimeError("CNES %s %s: sem total" % (defn, a))
-        out[ano] = dict(zip(cab[1:], tot[0]))
+        out[mes] = dict(zip(cab[1:], tot[0]))
     return out
 
 
@@ -230,6 +282,7 @@ def ans():
     t1, g5 = ods_tabela(conteudo, "tab_1"), ods_tabela(conteudo, "graf_5")
 
     def dezembros(linhas, rotulo, col):
+        """Dezembros e o último mês do caderno."""
         cab = [i for i, l in enumerate(linhas) if rotulo in l]
         if len(cab) != 1:
             raise RuntimeError("ANS: cabeçalho %r" % rotulo)
@@ -238,9 +291,10 @@ def ans():
         for l in linhas[cab[0] + 1:]:
             m = re.fullmatch(r"([a-z]{3})/(\d\d)", l[0])
             if m:
-                ultimo = (l[0], round(float(l[k]), 1))
+                ultimo = ("20%s-%02d" % (m.group(2), meses[m.group(1)]), round(float(l[k]), 1))
                 if m.group(1) == "dez":
-                    out[2000 + int(m.group(2))] = round(float(l[k]), 1)
+                    out[ultimo[0]] = ultimo[1]
+        out[ultimo[0]] = ultimo[1]
         return out, ultimo
     benef, ult_b = dezembros(t1, "Assistência médica com ou sem odontologia", 0)
     taxa, ult_t = dezembros(g5, "Total", 0)
@@ -320,16 +374,17 @@ def secoes(PRESIDENTES, SOMBRAS):
     casos, obitos, not_ant, ob_ant = dengue()
 
     benef, taxa_ans, ult_b, ult_t, arq_ans, ods_ans = ans()
-    taxa_nossa = {a: benef[a] / pj["pop"][a] * 100 for a in benef if a in pj["pop"]}
+    pop = lambda k: pj["pop"][int(k[:4])]  # noqa: E731  população de 1º de julho do ano
+    taxa_nossa = {a: benef[a] / pop(a) * 100 for a in benef}
     for a in taxa_ans:  # a taxa da ANS só conta vínculos com município informado (falta grande até ~2010)
-        if not -0.5 <= taxa_nossa[a] - taxa_ans[a] <= (1.0 if a >= 2015 else 4.0):
-            raise RuntimeError("cobertura de planos %d: %.1f nossa x %.1f ANS" % (a, taxa_nossa[a], taxa_ans[a]))
+        if not -0.5 <= taxa_nossa[a] - taxa_ans[a] <= (1.0 if a >= "2015" else 4.0):
+            raise RuntimeError("cobertura de planos %s: %.1f nossa x %.1f ANS" % (a, taxa_nossa[a], taxa_ans[a]))
 
     leitos = cnes_dezembros("cnes/cnv/leiintbr.def", "ltbr", "Região",
                             ["Quantidade_existente", "Quantidade_SUS", "Quantidade_Não_SUS"])
     for a, d in leitos.items():
         if d["Quantidade SUS"] + d["Quantidade Não SUS"] != d["Quantidade existente"]:
-            raise RuntimeError("leitos %d: SUS + não SUS diferente do total" % a)
+            raise RuntimeError("leitos %s: SUS + não SUS diferente do total" % a)
     t13 = ods_tabela(ods_ans, "tab_13")
     mes_ans = re.search(r"CNES/MS - (\d\d)/(\d{4})", " ".join(sum(t13, [])))
     br = [l for l in t13 if l[0] == "Brasil"]
@@ -337,16 +392,16 @@ def secoes(PRESIDENTES, SOMBRAS):
         raise RuntimeError("ANS tab_13: mês ou linha Brasil não encontrados")
     arq_mes = "ltbr%s%s.dbf" % (mes_ans.group(2)[2:], mes_ans.group(1))
     perto("leitos %s: TabNet x ANS" % arq_mes, leito_mes(arq_mes), float(br[0][1]), 0.01)
-    sus_mil = {a: d["Quantidade SUS"] / pj["pop"][a] * 1000 for a, d in leitos.items() if a in pj["pop"]}
-    nsus_mil = {a: d["Quantidade Não SUS"] / pj["pop"][a] * 1000 for a, d in leitos.items() if a in pj["pop"]}
+    sus_mil = {a: d["Quantidade SUS"] / pop(a) * 1000 for a, d in leitos.items()}
+    nsus_mil = {a: d["Quantidade Não SUS"] / pop(a) * 1000 for a, d in leitos.items()}
 
     med = cnes_dezembros("cnes/cnv/prid02br.def", "pfbr", "Médicos", ["Quantidade"])
-    med_mil = {a: d["Quantidade"] / pj["pop"][a] * 1000 for a, d in med.items() if a in pj["pop"]}
-    med_oms = {a: v / 10 for a, v in gho("HWF_0001").items()}
+    med_mil = {a: d["Quantidade"] / pop(a) * 1000 for a, d in med.items()}
+    med_oms = {"%d-12" % a: v / 10 for a, v in gho("HWF_0001").items()}
     for a in sorted(set(med_mil) & set(med_oms)):
-        print("  médicos %d: CNES %.2f x OMS %.2f" % (a, med_mil[a], med_oms[a]))
+        print("  médicos %s: CNES %.2f x OMS %.2f" % (a, med_mil[a], med_oms[a]))
     a = max(set(med_mil) & set(med_oms))
-    perto("médicos por mil %d: CNES x OMS" % a, med_mil[a], med_oms[a], 0.15)
+    perto("médicos por mil %s: CNES x OMS" % a, med_mil[a], med_oms[a], 0.15)
 
     che, gov, oop, pvt = (wb(c) for c in ("SH.XPD.CHEX.GD.ZS", "SH.XPD.GHED.GD.ZS", "SH.XPD.OOPC.CH.ZS",
                                           "SH.XPD.PVTD.CH.ZS"))
@@ -388,6 +443,18 @@ def secoes(PRESIDENTES, SOMBRAS):
                    fonte="IBGE (ODS 3.1.1, com dados do SIM e do Sinasc) e OMS (estimativas do MMEIG)",
                    series=[serie("OMS (estimativa)", AZUL, arred(rmm_oms), rotulo=True),
                            serie("ODS (Ministério da Saúde)", BRANCO, rmm, rotulo=True)]))
+    vig, obes = vigitel(), {a: v for a, v in gho("NCD_BMI_30A").items() if a <= ult_completo}
+    a = max(set(vig["total"]) & set(obes))
+    if not 0 < obes[a] - vig["total"][a] < 8:  # peso informado por telefone fica abaixo do medido
+        raise RuntimeError("obesidade %d: Vigitel %.1f x OMS %.1f" % (a, vig["total"][a], obes[a]))
+    g1.append(dict(base, id="lula12-sau-obesidade", unidade="pct1", eixo=dict(min=0), buracoMax=24,
+                   titulo="Adultos com obesidade, %d a %d" % (min(obes), max(max(obes), VIGITEL_ANOS[-1])),
+                   subtitulo="% dos adultos; Vigitel: só capitais, sem 2022; OMS: estimativa para o país" + SUB,
+                   fonte="Ministério da Saúde (Vigitel) e OMS (Global Health Observatory)",
+                   series=[serie("Vigitel, total", BRANCO, vig["total"], rotulo=True),
+                           serie("Vigitel, homens", AZUL, vig["homens"]),
+                           serie("Vigitel, mulheres", VERMELHO, vig["mulheres"]),
+                           serie("OMS", VERDE, arred(obes), rotulo=True, traco="pontilhado")]))
     s_vac = [serie("Poliomielite", BRANCO, arred(p["Poliomielite"]), rotulo=True),
              serie("Tríplice viral, 1ª dose", AZUL, arred(p["Tríplice Viral  D1"]), rotulo=True),
              serie("Tetravalente (até 2011) e pentavalente (desde 2013)", VERMELHO, arred(penta), rotulo=True),
@@ -426,24 +493,26 @@ def secoes(PRESIDENTES, SOMBRAS):
     s_ben = [serie("Beneficiários", BRANCO, {a: round(v / 1e6, 2) for a, v in benef.items()}, rotulo=True)]
     s_tax = [serie("% da população", BRANCO, taxa_ans, rotulo=True)]
     f_ans = "ANS (Caderno de Informação da Saúde Suplementar)"
-    sub_ben = "Milhões de vínculos em dezembro; uma pessoa pode ter mais de um" + SUB
-    sub_tax = "% da população em dezembro, cálculo da ANS" + SUB
-    tit_ben = "Beneficiários de planos de assistência médica, %d a %d" % (min(benef), max(benef))
-    tit_tax = "Beneficiários de planos de assistência médica, %d a %d" % (min(taxa_ans), max(taxa_ans))
+    rm = seg.rot_mes
+    dez = lambda d: "dezembro; último, %s" % rm(max(d)) if not max(d).endswith("-12") else "dezembro"  # noqa: E731
+    sub_ben = "Milhões de vínculos em " + dez(benef) + "; uma pessoa pode ter mais de um" + SUB
+    sub_tax = "% da população em " + dez(taxa_ans) + "; cálculo da ANS" + SUB
+    tit_ben = "Beneficiários de planos de assistência médica, %s a %s" % (min(benef)[:4], rm(max(benef)))
+    tit_tax = "Beneficiários de planos de assistência médica, %s a %s" % (min(taxa_ans)[:4], rm(max(taxa_ans)))
     g2.append(dict(base, id="lula12-sau-planos", unidade="n2", eixo=dict(min=0), varianteNoSubtitulo=False,
                    titulo=tit_ben, subtitulo=sub_ben, fonte=f_ans, series=s_ben,
                    variantes=[dict(rot="Milhões", series=s_ben, fonte=f_ans, titulo=tit_ben, subtitulo=sub_ben),
                               dict(rot="% da população", series=s_tax, fonte=f_ans, titulo=tit_tax, subtitulo=sub_tax,
                                    unidade="pct1")]))
     g2.append(dict(base, id="lula12-sau-medicos", unidade="n2", eixo=dict(min=0), buracoMax=48,
-                   titulo="Médicos por mil habitantes, %d a %d" % (min(min(med_mil), min(med_oms)), max(max(med_mil), max(med_oms))),
-                   subtitulo="CNES: médicos cadastrados em estabelecimentos, em dezembro; OMS: anos com dado" + SUB,
+                   titulo="Médicos por mil habitantes, %s a %s" % (min(min(med_mil), min(med_oms))[:4], rm(max(med_mil))),
+                   subtitulo="CNES: cadastrados em " + dez(med_mil) + "; OMS: anos com dado" + SUB,
                    fonte="Ministério da Saúde (CNES, via TabNet), OMS (NHWA), IBGE e FtM",
                    series=[serie("OMS", AZUL, arred(med_oms, 2), rotulo=True),
                            serie("CNES", BRANCO, arred(med_mil, 2), rotulo=True)]))
     g2.append(dict(base, id="lula12-sau-leitos", unidade="n2", eixo=dict(min=0),
-                   titulo="Leitos de internação por mil habitantes, SUS e não SUS, %d a %d" % (min(leitos), max(leitos)),
-                   subtitulo="Leitos em dezembro por mil habitantes; sem leitos complementares" + SUB,
+                   titulo="Leitos de internação por mil habitantes, SUS e não SUS, %s a %s" % (min(leitos)[:4], rm(max(leitos))),
+                   subtitulo="Em " + dez(leitos) + "; sem leitos complementares" + SUB,
                    fonte="Ministério da Saúde (CNES, via TabNet), IBGE e FtM",
                    series=[serie("SUS", BRANCO, arred(sus_mil, 2), rotulo=True),
                            serie("Não SUS", AZUL, arred(nsus_mil, 2), rotulo=True)]))
@@ -488,6 +557,7 @@ def secoes(PRESIDENTES, SOMBRAS):
                  ("planos % ANS", taxa_ans), ("planos % nossa", taxa_nossa), ("médicos CNES /mil", med_mil),
                  ("médicos OMS /mil", med_oms), ("leitos SUS /mil", sus_mil), ("leitos não SUS /mil", nsus_mil),
                  ("leitos total", {a: d["Quantidade existente"] for a, d in leitos.items()}),
+                 ("obesidade Vigitel", vig["total"]), ("obesidade OMS", obes),
                  ("gasto total %PIB", che), ("gasto governo", gov), ("gasto famílias", familias), ("gasto planos", planos),
                  ("água PNAD", agua_p), ("água PNADC", agua_c), ("esgoto rede PNAD", esgoto_p["rede"]), ("esgoto rede+fossa PNAD", esgoto_p["rede_fossa"]), ("esgoto PNADC", esgoto_c),
                  ("lixo PNAD", lixo_p), ("lixo PNADC", lixo_c), ("IA total", ia["ia"]), ("IA grave", ia["grave"])):
