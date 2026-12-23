@@ -1717,6 +1717,170 @@
        "tipo": "barra"
       }
      ]
+    },
+    {
+     "id": "big-tech-lucro-exterior",
+     "painel": "colunas",
+     "titulo": "Big Tech: lucro declarado no exterior, 2016 a 2025",
+     "subtitulo": "Lucro antes do IR fora dos EUA (foreign), em US$ bilhões, por ano fiscal; total em cima da coluna",
+     "unidade": "usd-bi",
+     "casas": 1,
+     "fonte": "SEC (10-K, XBRL) e FtM",
+     "nota": "Refaz e atualiza a figura 5 do Aspen Economic Strategy Group (Big Tech: reported foreign income, 2016 a 2023), com as mesmas oito empresas. O ano é o do fim do ano fiscal: junho para Microsoft e KLA, setembro para Apple, outubro para Applied Materials e dezembro para Meta, Alphabet e AMD; o da Nvidia, que termina em janeiro, conta no ano anterior. Prejuízo no exterior fica abaixo do zero e entra no total. O último ano é o mais recente com as oito empresas publicadas.",
+     "periodos": [
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025"
+     ],
+     "totais": [
+      83.6,
+      103.2,
+      115.7,
+      120.9,
+      94.1,
+      131.2,
+      128.8,
+      138.0,
+      153.0,
+      186.6
+     ],
+     "series": [
+      {
+       "nome": "Microsoft",
+       "cor": "#4F81BD",
+       "v": [
+        20.51,
+        23.06,
+        24.95,
+        27.89,
+        28.92,
+        36.13,
+        35.88,
+        36.39,
+        44.9,
+        54.41
+       ]
+      },
+      {
+       "nome": "Meta",
+       "cor": "#C0504D",
+       "v": [
+        6.15,
+        13.52,
+        16.56,
+        19.5,
+        8.95,
+        3.62,
+        3.79,
+        3.93,
+        4.32,
+        6.29
+       ]
+      },
+      {
+       "nome": "Alphabet",
+       "cor": "#9BBB59",
+       "v": [
+        12.1,
+        16.51,
+        19.13,
+        23.2,
+        10.51,
+        13.72,
+        10.02,
+        12.12,
+        11.74,
+        15.23
+       ]
+      },
+      {
+       "nome": "AMD",
+       "cor": "#8a8a86",
+       "v": [
+        0.15,
+        -0.07,
+        0.21,
+        0.04,
+        0.07,
+        0.15,
+        -0.9,
+        0.05,
+        -0.35,
+        -0.42
+       ]
+      },
+      {
+       "nome": "Apple",
+       "cor": "#1F497D",
+       "v": [
+        41.1,
+        44.7,
+        48.0,
+        44.3,
+        38.1,
+        68.7,
+        71.3,
+        72.9,
+        77.32,
+        82.01
+       ]
+      },
+      {
+       "nome": "Nvidia",
+       "cor": "#8EB4E3",
+       "v": [
+        1.3,
+        1.6,
+        2.05,
+        2.35,
+        2.97,
+        1.5,
+        0.7,
+        4.32,
+        6.57,
+        18.27
+       ]
+      },
+      {
+       "nome": "KLA",
+       "cor": "#632523",
+       "v": [
+        0.44,
+        0.56,
+        0.74,
+        0.75,
+        0.56,
+        1.11,
+        1.58,
+        1.77,
+        1.19,
+        1.57
+       ]
+      },
+      {
+       "nome": "Applied Materials",
+       "cor": "#FFFF00",
+       "v": [
+        1.81,
+        3.31,
+        4.01,
+        2.91,
+        4.07,
+        6.26,
+        6.43,
+        6.48,
+        7.32,
+        9.21
+       ]
+      }
+     ]
     }
    ]
   },

@@ -21,6 +21,9 @@ DE ONDE VEM CADA COISA
     IR pago em caixa, lucro antes do IR doméstico e estrangeiro, alíquota
     efetiva publicada e alíquota federal da conciliação. Vale o valor do 10-K
     mais recente para cada período (reapresentações).
+  - Big Tech no exterior: a mesma fonte da SEC para as oito empresas da figura 5
+    do Aspen Economic Strategy Group (Big Tech: reported foreign income, 2016 a
+    2023), até o último ano com as oito publicadas. Pedido dele em 23/12/2026.
   - Alíquotas nominais: OCDE, Corporate Tax Statistics (DSD_TAX_CIT@DF_CIT):
     federal (CIT, governo central) e combinada com a estadual média (CIT_C).
   - Arrecadação: OMB, Historical Tables (orçamento do ano fiscal 2027), tabela
@@ -33,7 +36,8 @@ CONFERÊNCIAS (abortam)
   - NIPA: doméstico + resto do mundo líquido = total; recebido - pago = líquido.
   - IRS: regiões + EUA + sem jurisdição = todas as jurisdições (lucro).
   - SEC: alíquota calculada contra a publicada; doméstico + estrangeiro = total;
-    alíquota federal da conciliação = 21% desde 2019.
+    alíquota federal da conciliação = 21% desde 2019. Big Tech: nenhum ano
+    faltando nas oito empresas.
   - Tesouro: soma dos 12 meses do MTS contra a OMB (anos fiscais 2016 a 2025);
     % do PIB calculado contra a tabela 2.3 da OMB (arredondada); PIB do ano
     fiscal pelo FRED contra a OMB.
@@ -42,6 +46,7 @@ CONFERÊNCIAS (abortam)
 """
 import csv
 import datetime
+import functools
 import io
 import json
 import os
@@ -50,12 +55,14 @@ import sys
 import urllib.request
 import zipfile
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SAIDA = os.path.join(RAIZ, "dados", "impostos-empresas-eua.json")
 
 AZUL, VERMELHO, VERDE, AZUL_ESCURO = "#4F81BD", "#C0504D", "#9BBB59", "#1F497D"
 AZUL_CLARO, VINHO, BRANCO, CINZA = "#8EB4E3", "#632523", "#FFFFFF", "#8a8a86"
+AMARELO = "#FFFF00"
 
 NAVEGADOR = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
                            "Chrome/131.0 Safari/537.36"}
@@ -65,6 +72,10 @@ JSON_H = {"User-Agent": "ftm-analises", "Accept": "application/json"}
 ANOS_CBC = range(2016, 2024)
 EMPRESAS = [("Apple", "0000320193"), ("Microsoft", "0000789019"), ("Alphabet", "0001652044"),
             ("Amazon", "0001018724"), ("Meta", "0001326801"), ("Nvidia", "0001045810"), ("Tesla", "0001318605")]
+# as oito da figura 5 do Aspen Economic Strategy Group, de baixo para cima na pilha
+BIG_TECH = [("Microsoft", "0000789019", AZUL), ("Meta", "0001326801", VERMELHO), ("Alphabet", "0001652044", VERDE),
+            ("AMD", "0000002488", CINZA), ("Apple", "0000320193", AZUL_ESCURO), ("Nvidia", "0001045810", AZUL_CLARO),
+            ("KLA", "0000319201", VINHO), ("Applied Materials", "0000006951", AMARELO)]
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 # nomes dos países do IRS em português (país que entrar no ranking sem nome aqui aborta)
@@ -391,6 +402,11 @@ PRETAX = ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItems
 PAGO = ["IncomeTaxesPaidNet", "IncomeTaxesPaid"]
 
 
+@functools.lru_cache(maxsize=None)
+def fatos_sec(cik):
+    return json.loads(baixar("https://data.sec.gov/api/xbrl/companyfacts/CIK%s.json" % cik, SEC_UA))
+
+
 def anuais(fatos, conceitos):
     """{fim: valor} dos períodos de ~1 ano nos 10-K; o 10-K mais recente vale; o 1º conceito tem prioridade."""
     gaap = fatos["facts"]["us-gaap"]
@@ -425,7 +441,7 @@ def rot_fim(fim):
 def mag7(oecd):
     dados = {}
     for nome, cik in EMPRESAS:
-        f = json.loads(baixar("https://data.sec.gov/api/xbrl/companyfacts/CIK%s.json" % cik, SEC_UA))
+        f = fatos_sec(cik)
         P, T = anuais(f, PRETAX), anuais(f, ["IncomeTaxExpenseBenefit"])
         C = anuais(f, PAGO)
         D = anuais(f, ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"])
@@ -549,6 +565,46 @@ def mag7(oecd):
     return [g_aliq, g_hist, g_ext]
 
 
+def exterior_big_tech():
+    """Atualiza a figura 5 do Aspen Economic Strategy Group (lucro no exterior de oito empresas, 2016 a 2023)."""
+    INI, valores = 2016, {}
+    for nome, cik, _ in BIG_TECH:
+        f = fatos_sec(cik)
+        P = anuais(f, PRETAX)
+        D = anuais(f, ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"])
+        F = {k: v for k, v in anuais(f, ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesForeign"]).items()
+             if ano_cal(k) >= INI}
+        for fim, v in F.items():
+            conferir(fim in P, "%s %s: sem lucro antes do IR total" % (nome, fim))
+            if fim in D:
+                conferir(abs(D[fim] + v - P[fim]) <= max(0.01 * abs(P[fim]), 2e7),
+                         "%s %s: doméstico + estrangeiro != total" % (nome, fim))
+        valores[nome] = {ano_cal(k): v / 1e9 for k, v in F.items()}
+        conferir(len(valores[nome]) == len(F), "%s: dois anos fiscais no mesmo ano" % nome)
+    ult = min(max(v) for v in valores.values())        # último ano com as oito
+    anos = list(range(INI, ult + 1))
+    for nome, v in valores.items():
+        conferir(all(a in v for a in anos), "%s: ano faltando entre %d e %d" % (nome, INI, ult))
+    conferir(ult >= 2025, "Big Tech: último ano completo %d" % ult)
+    tot = [sum(v[a] for v in valores.values()) for a in anos]
+    print("  Big Tech no exterior %d: US$ %.1f bi (%s)" % (ult, tot[-1], ", ".join(
+        "%s %.1f" % (n, v[ult]) for n, v in valores.items())))
+    print("  Big Tech no exterior, total por ano: " + ", ".join("%d %.1f" % x for x in zip(anos, tot)))
+    print("  já publicaram %d: %s" % (ult + 1, ", ".join(n for n, v in valores.items() if ult + 1 in v) or "nenhuma"))
+    return dict(
+        id="big-tech-lucro-exterior", painel="colunas",
+        titulo="Big Tech: lucro declarado no exterior, %d a %d" % (INI, ult),
+        subtitulo="Lucro antes do IR fora dos EUA (foreign), em US$ bilhões, por ano fiscal; total em cima da coluna",
+        unidade="usd-bi", casas=1, fonte="SEC (10-K, XBRL) e FtM",
+        nota="Refaz e atualiza a figura 5 do Aspen Economic Strategy Group (Big Tech: reported foreign income, 2016 a "
+             "2023), com as mesmas oito empresas. O ano é o do fim do ano fiscal: junho para Microsoft e KLA, setembro "
+             "para Apple, outubro para Applied Materials e dezembro para Meta, Alphabet e AMD; o da Nvidia, que "
+             "termina em janeiro, conta no ano anterior. Prejuízo no exterior fica abaixo do zero e entra no total. "
+             "O último ano é o mais recente com as oito empresas publicadas.",
+        periodos=[str(a) for a in anos], totais=[round(t, 1) for t in tot],
+        series=[dict(nome=n, cor=cor, v=[round(valores[n][a], 2) for a in anos]) for n, _, cor in BIG_TECH])
+
+
 # ---------- 5. Tesouro: imposto de renda das empresas ----------
 
 MTS4 = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_4"
@@ -665,7 +721,7 @@ def conferir_linhas(doc):
     for sec in doc["secoes"]:
         for g in sec["graficos"]:
             for v in g.get("variantes") or [g]:
-                if g.get("tipo") == "ranking" or v.get("categorias") or g.get("categorias"):
+                if g.get("tipo") == "ranking" or g.get("painel") or v.get("categorias") or g.get("categorias"):
                     continue
                 for s in v["series"]:
                     ms = [int(k[:4]) * 12 + int(k[5:7]) for k, _ in s["dados"]]
@@ -679,14 +735,17 @@ def main():
     oecd = oecd_cit()
     g_nipa, u_nipa = lucro_exterior()
     g_cbc, u_cbc = cbc(oecd)
+    with ThreadPoolExecutor(4) as ex:   # baixa os 10-K de uma vez; mag7 e exterior_big_tech reaproveitam
+        list(ex.map(fatos_sec, sorted({e[1] for e in EMPRESAS + BIG_TECH})))
     g_mag = mag7(oecd)
+    g_tech = exterior_big_tech()
     g_tes, u_tes = tesouro()
     fonte = "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA e FtM"
     doc = dict(
         assunto="Lucro no exterior e imposto das empresas dos EUA", grupo="Análises Variadas", formato="artigo",
         fonte=fonte, referencia=u_tes, atualizado=datetime.date.today().isoformat(),
         secoes=[
-            dict(titulo="Lucro no exterior", graficos=[g_nipa] + g_cbc[:3]),
+            dict(titulo="Lucro no exterior", graficos=[g_nipa] + g_cbc[:3] + [g_tech]),
             dict(titulo="Alíquota nominal e imposto pago", graficos=[g_cbc[3]] + g_mag),
             dict(titulo="Arrecadação do Tesouro", graficos=g_tes)])
     conferir_linhas(doc)
