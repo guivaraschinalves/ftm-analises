@@ -37,6 +37,8 @@ CONFERÊNCIAS (abortam)
   - Tesouro: soma dos 12 meses do MTS contra a OMB (anos fiscais 2016 a 2025);
     % do PIB calculado contra a tabela 2.3 da OMB (arredondada); PIB do ano
     fiscal pelo FRED contra a OMB.
+  - Linhas: nenhum salto entre pontos maior que o buracoMax do gráfico (o motor
+    cortaria a linha).
 """
 import csv
 import datetime
@@ -196,7 +198,7 @@ def lucro_exterior():
                   "levam dos EUA (payments to the rest of the world). Denominador: lucro das empresas com ajuste de "
                   "estoques e de depreciação (IVA e CCAdj), que soma o doméstico e o líquido do exterior.",
              variantes=[
-                 dict(rot="Trimestral, desde 2001", series=[
+                 dict(rot="Trimestral, desde 2001", buracoMax=3, series=[
                      serie("Recebido do exterior", BRANCO, q_rec, 1, rotulo=True, largura=4),
                      serie("Líquido (recebido menos pago)", AZUL, q_liq, 1, rotulo=True)]),
                  dict(rot="Anual, desde 1948", buracoMax=12, series=[
@@ -653,9 +655,24 @@ def tesouro():
              "trimestres, só no fim de cada trimestre.",
         variantes=[
             dict(rot="US$ bilhões", series=[serie("Em 12 meses", BRANCO, s12, 1, rotulo=True, largura=4, legenda=False)]),
-            dict(rot="% do PIB", unidade="%", series=[serie("% do PIB", BRANCO, p12, 2, rotulo=True, largura=4,
+            dict(rot="% do PIB", unidade="%", buracoMax=3, series=[serie("% do PIB", BRANCO, p12, 2, rotulo=True, largura=4,
                                                             legenda=False)])])
     return [g_ano, g_12], u12
+
+
+def conferir_linhas(doc):
+    """O motor só liga pontos a até buracoMax meses (padrão 1): sem isso a linha trimestral ou anual some."""
+    for sec in doc["secoes"]:
+        for g in sec["graficos"]:
+            for v in g.get("variantes") or [g]:
+                if g.get("tipo") == "ranking" or v.get("categorias") or g.get("categorias"):
+                    continue
+                for s in v["series"]:
+                    ms = [int(k[:4]) * 12 + int(k[5:7]) for k, _ in s["dados"]]
+                    salto = max((b - a for a, b in zip(ms, ms[1:])), default=0)
+                    limite = s.get("buracoMax") or v.get("buracoMax") or g.get("buracoMax") or 1
+                    conferir(salto <= limite, "%s / %s / %s: salto de %d meses com buracoMax %d (linha cortada)"
+                             % (g["id"], v.get("rot"), s["nome"], salto, limite))
 
 
 def main():
@@ -672,6 +689,7 @@ def main():
             dict(titulo="Lucro no exterior", graficos=[g_nipa] + g_cbc[:3]),
             dict(titulo="Alíquota nominal e imposto pago", graficos=[g_cbc[3]] + g_mag),
             dict(titulo="Arrecadação do Tesouro", graficos=g_tes)])
+    conferir_linhas(doc)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, allow_nan=False, indent=1)
     print("gravado %s" % os.path.relpath(SAIDA, RAIZ))

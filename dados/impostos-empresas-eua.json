@@ -19,6 +19,7 @@
      "variantes": [
       {
        "rot": "Trimestral, desde 2001",
+       "buracoMax": 3,
        "series": [
         {
          "nome": "Recebido do exterior",
@@ -4034,6 +4035,7 @@
       {
        "rot": "% do PIB",
        "unidade": "%",
+       "buracoMax": 3,
        "series": [
         {
          "nome": "% do PIB",
