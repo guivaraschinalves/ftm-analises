@@ -28,6 +28,7 @@ análise nova **não** entra lá sozinha.
 | Análise de Cenário | 28/10/26: Decisão do FOMC | `cenario-2026-10-28-fomc.json` | `cenario_fomc.py` | `cenario-2026-10-28-fomc.md` e `comentarios/` | sim |
 | O Ciclo Econômico | Os quatro quadrantes de Charles Gave | `gave.json` | `gave.py` (**sozinho**, todo dia) | (sem texto) | sim |
 | Eventos | Missão Global Miami | `missao-global-miami.json` | `missao_miami.py` (+ `missao_china.py`, `missao_di.py`, `missao_fiscal.py`, `missao_desequilibrios.py`) | `missao-global-miami.md` | não |
+| Análises Variadas | Lucro no exterior e imposto das empresas dos EUA | `impostos-empresas-eua.json` | `impostos_empresas_eua.py` | (sem texto) | não |
 | Análises Variadas | 12 anos de Lula | `lula-12-anos.json` | `lula_12_anos.py` | (sem texto) | não |
 | Análises Variadas | China Shock 2.0 | `china-shock-uk.json` | `china_shock_uk.py` | (sem texto) | sim |
 | Análises Variadas | Gasto público | `gasto-publico.json` | `gasto_publico.py` | (sem texto) | não |
@@ -60,6 +61,7 @@ entra na `FONTES` do `app.js`, no grupo certo e no topo dele.
 
 | Assunto | Dados | De onde vêm |
 |---|---|---|
+| **Lucro no exterior e imposto das empresas dos EUA** | `dados/impostos-empresas-eua.json` | BEA, NIPA tabela 6.16D via FRED (sem User-Agent: `CPROFIT`, `A445RC1Q027SBEA`, `B933RC1Q027SBEA`, `B934RC1Q027SBEA`, `B394RC1Q027SBEA` e as anuais `A051RC1A027NBEA`, `B933RC1A027NBEA`, `B394RC1A027NBEA`); IRS, Statistics of Income, relatórios país a país (Form 8975, tabelas 1A e 1B, `{aa}it01acbc.xlsx` e `{aa}it01bcbc.xlsx`, anos fiscais 2016 a 2023; o cabeçalho diz milhares, mas os valores estão em dólares); SEC, XBRL dos 10-K das Mag7 (companyfacts); OCDE, Corporate Tax Statistics (`DSD_TAX_CIT@DF_CIT`); OMB, Historical Tables 2.1, 2.3 e 10.1 (orçamento FY2027; trocar a URL no próximo orçamento); Tesouro, Monthly Treasury Statement tabela 4 (Fiscal Data) e PIB do FRED (`GDP`); `scripts/impostos_empresas_eua.py`, rodado à mão |
 | **Midterms de 2026 nos EUA** | `dados/midterms-2026.json` | Digitados de House Press Gallery, Senado e NGA (composição de antes da votação de 03/11/2026); mapa do us-atlas (Census Bureau); "Os resultados" lê a apuração da CNN (`scripts/midterms_resultados.py`); "As midterms de outros presidentes" lê as tabelas de midterms e de vetos da UCSB (`scripts/midterms_historia.py`); "O custo de vida" baixa FRED (sem User-Agent), BLS e o Wage Growth Tracker do Fed de Atlanta (`scripts/midterms_economia.py`); "Os motivos da virada" baixa Michigan (tabelas 2 e 5b), a boca de urna da CNN e a aprovação da UCSB (`scripts/midterms_motivos.py`); `scripts/midterms.py [--atualizar]`, rodado à mão |
 | **A bolsa nas eleições presidenciais** | `dados/eleicoes.json` | Baixados da API aberta do Ipeadata (Ibovespa diário desde 1993); `scripts/eleicoes.py`, rodado à mão |
 | **Os quatro quadrantes de Charles Gave** | `dados/gave.json` | Shiller (Yale), FRED, Banco Mundial e Ken French; `scripts/gave.py`, **sozinho** todo dia |

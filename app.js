@@ -94,7 +94,7 @@
                 "dados/cenario-2026-11-08.json", "dados/cenario-2026-10-28-fomc.json",
                 "dados/gave.json",
                 "dados/missao-global-miami.json",
-                "dados/lula-12-anos.json", "dados/china-shock-uk.json", "dados/gasto-publico.json", "dados/migracao-europa.json", "dados/ministros-fazenda.json",
+                "dados/impostos-empresas-eua.json", "dados/lula-12-anos.json", "dados/china-shock-uk.json", "dados/gasto-publico.json", "dados/migracao-europa.json", "dados/ministros-fazenda.json",
                 "dados/petroleo.json", "dados/argentina.json", "dados/orcamento-2027.json",
                 "dados/midterms-2026.json", "dados/ueno-bank.json", "dados/eleicoes.json",
                 "dados/defasagem-combustiveis.json"];
