@@ -523,34 +523,6 @@ def mag7(oecd):
             dict(rot="Acumulado desde %d" % INI, categorias=cats2, agrupadas=True, valores=True, series=[
                 cat("Provisão contábil", AZUL, book2, 1, tipo="barra"),
                 cat("Pago em caixa", AZUL_ESCURO, caixa2, 1, tipo="barra")] + refs(len(cats2)))])
-    # histórico da soma das sete
-    anos_ok = [a for a in range(2000, 2100) if all(a in dados[n] for n, _ in EMPRESAS)]
-    hb, hc = {}, {}
-    for a in anos_ok:
-        xs = [dados[n][a] for n, _ in EMPRESAS]
-        p = sum(x["p"] for x in xs)
-        hb["%d-01" % a] = 100 * sum(x["t"] for x in xs) / p
-        if all(x["c"] is not None for x in xs):
-            hc["%d-01" % a] = 100 * sum(x["c"] for x in xs) / p
-    f_h = {"%d-01" % a: v for a, v in oecd[("USA", "CIT")].items() if a >= anos_ok[0] and a <= anos_ok[-1]}
-    c_h = {"%d-01" % a: v for a, v in oecd[("USA", "CIT_C")].items() if a >= anos_ok[0] and a <= anos_ok[-1]}
-    print("  Mag7 histórico %d a %d: provisão %s; pago %s" % (anos_ok[0], anos_ok[-1],
-          ", ".join("%s %.1f" % (k[:4], v) for k, v in sorted(hb.items())[-4:]),
-          ", ".join("%s %.1f" % (k[:4], v) for k, v in sorted(hc.items())[-4:])))
-    g_hist = dict(
-        id="mag7-aliquota-historico", titulo="Mag7: alíquota efetiva da soma das sete empresas, %d a %d"
-                                             % (anos_ok[0], anos_ok[-1]),
-        subtitulo="Imposto de renda em % do lucro antes do IR somado; alíquota nominal dos EUA para comparar",
-        unidade="pct1", fonte=fonte, buracoMax=12,
-        eventos=[dict(em="2018-01", rot="Corte para 21%")],
-        nota="Soma de Apple, Microsoft, Alphabet, Amazon, Meta, Nvidia e Tesla, cada uma pelo ano fiscal que tem "
-             "mais meses no ano-calendário (o ano fiscal da Nvidia que termina em janeiro conta no ano anterior). "
-             "Em 2017 e 2018, conforme o ano fiscal, a provisão inclui o imposto único sobre o lucro acumulado no "
-             "exterior (transition tax), pago em parcelas por oito anos.",
-        series=[serie("Provisão contábil", BRANCO, hb, 1, rotulo=True, largura=4),
-                serie("Pago em caixa", AZUL, hc, 1, rotulo=True),
-                serie("Alíquota federal", VERDE, f_h, 1, rotulo=True, largura=2),
-                serie("Federal e estadual", AZUL_CLARO, c_h, 1, rotulo=True, largura=2)])
     g_ext = dict(
         id="mag7-lucro-exterior", titulo="Mag7: lucro antes do IR declarado no exterior",
         subtitulo="Em % do lucro antes do IR (doméstico mais estrangeiro)",
@@ -562,7 +534,7 @@ def mag7(oecd):
                  series=[cat("Lucro no exterior", AZUL, ext, 1, tipo="barra")]),
             dict(rot="Acumulado desde %d" % INI, categorias=cats2, agrupadas=True, valores=True,
                  series=[cat("Lucro no exterior", AZUL, ext2, 1, tipo="barra")])])
-    return [g_aliq, g_hist, g_ext]
+    return [g_aliq, g_ext]
 
 
 def exterior_big_tech():
