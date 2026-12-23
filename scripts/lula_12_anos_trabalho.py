@@ -21,6 +21,10 @@ o gráfico é um índice e diz "encadeada"):
   (o rendimento de cada trimestre móvel usa a média do INPC dos três meses).
 - Produtividade por hora efetivamente trabalhada (FGV): anual até 2012 e, daí em
   diante, média de quatro trimestres da série trimestral, encadeada em 2012.
+- IPOs: lista "Ofertas Públicas" da B3 (ações, units e BDRs; ICVM 400, ICVM 476 e
+  RCVM 160), pelo ano do início de negociação. A lista começa em 2004; os anos
+  anteriores ficam de fora, sem emenda com as ofertas da CVM, que marcam como
+  inicial oferta de empresa já listada e não trazem as de esforços restritos.
 
 Conferências: PNAD contra PNAD Contínua nos anos em comum (2012 a 2015); média
 dos quatro trimestres do ano contra a tabela anual do IBGE; rendimento real nosso
@@ -30,11 +34,11 @@ anuais do Observatório da Produtividade (FGV Ibre); carga do IRPJ+CSLL do
 Brasil igual a 34% desde 2003 na base da Tax Foundation.
 """
 import csv
+import datetime
 import io
 import json
 import re
 import urllib.request
-import zipfile
 from collections import defaultdict
 
 import lula_12_anos_seguranca as seg
@@ -51,9 +55,11 @@ FGV = ("https://ibre.fgv.br/sites/default/files/arquivos/u65/"
 TAXF = ("https://raw.githubusercontent.com/TaxFoundation/worldwide-corporate-tax-rates/master/"
         "final_data/final_data_long.csv")
 DB = "https://archive.doingbusiness.org/content/dam/doingBusiness/excel/db-2021/Historical-Data--DB04-DB20-.xlsx"
-CVM_OFERTAS = "https://dados.cvm.gov.br/dados/OFERTA/DISTRIB/DADOS/oferta_distribuicao.zip"
+B3 = "https://www.b3.com.br/"
+B3_OFERTAS = B3 + "pt_br/produtos-e-servicos/solucoes-para-emissores/ofertas-publicas/estatisticas/"
 CVM_CAD = "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"
 
+MESES_EXTENSO = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 F_PNAD = "IBGE (PNAD)"
 F_PNADC = "IBGE (PNAD Contínua)"
 SUB = "; sombra: governos Lula"
@@ -375,22 +381,29 @@ def cvm():
     for a in range(2000, 2027):
         d = "%d-12-31" % a
         cias[a] = sum(1 for x in cad if x["DT_REG"] and x["DT_REG"] <= d and (not x["DT_CANCEL"] or x["DT_CANCEL"] > d))
-    z = zipfile.ZipFile(io.BytesIO(baixar(CVM_OFERTAS, prazo=300)))
-    of = list(csv.DictReader(io.StringIO(z.read("oferta_distribuicao.csv").decode("latin-1")), delimiter=";"))
-    r160 = list(csv.DictReader(io.StringIO(z.read("oferta_resolucao_160.csv").decode("latin-1")), delimiter=";"))
-    ipos = defaultdict(set)
-    # uma oferta inicial por emissor e ano (a CVM lança a parte primária e a secundária em linhas separadas;
-    # parte das ofertas antigas vem sem CNPJ, então a chave é o CNPJ ou, na falta, o nome)
-    for x in of:
-        data = x["Data_Registro_Oferta"]
-        if x["Oferta_Inicial"] == "S" and x["Tipo_Ativo"].upper().startswith("AÇ") and data:
-            ipos[int(data[:4])].add(re.sub(r"\D", "", x["CNPJ_Emissor"]) or x["Nome_Emissor"].strip().upper())
-    for x in r160:
-        data = x["Data_Registro"]
-        if x["Oferta_inicial"] == "S" and x["Valor_Mobiliario"] == "Ações" and data and "Cancel" not in x["Status_Requerimento"]:
-            ipos[int(data[:4])].add(re.sub(r"\D", "", x["CNPJ_Emissor"]) or x["Nome_Emissor"].strip().upper())
-    n_ipos = {a: len(ipos.get(a, ())) for a in range(2000, 2027)}
-    return n_ipos, cias
+    return cias
+
+
+def ipos_b3():
+    """({ano: número de IPOs}, "AAAA-MM" da edição). O endereço da planilha muda a cada edição: sai da página."""
+    planilhas = {}
+    for link in re.findall(r'data/files/[^"]*Ofertas%20Publicas[^"]*\.xlsx', baixar(B3_OFERTAS).decode("utf-8")):
+        m = re.search(r"%20([A-Za-z]{3})[A-Za-z]*\.(\d\d)%20", link)  # "... - Outubro.26 _SITE_.xlsx"
+        if not m:
+            raise RuntimeError("B3: edição da planilha não reconhecida em %s" % link)
+        planilhas["20%s-%02d" % (m.group(2), seg.MESES.index(m.group(1).lower()) + 1)] = link
+    if not planilhas:
+        raise RuntimeError("B3: planilha de ofertas públicas não encontrada na página")
+    edicao = max(planilhas)
+    pl = Planilha(baixar(B3 + planilhas[edicao]))
+    f = pl.folha(next(n for n in pl.folhas if n.strip().endswith("_PT")))
+    if (f[3].get("F"), f[3].get("J")) != ("CLASSIFICAÇÃO", "INÍCIO DE NEGOCIAÇÃO"):
+        raise RuntimeError("B3: colunas da planilha mudaram: %s" % f[3])
+    ofertas = [(r["F"].strip(), (datetime.date(1899, 12, 30) + datetime.timedelta(int(num(r["J"])))).year)
+               for n, r in f.items() if n > 3 and r.get("F")]
+    if {c for c, _ in ofertas} != {"IPO", "FOLLOW-ON"} or min(a for _, a in ofertas) != 2004:
+        raise RuntimeError("B3: classificação ou primeiro ano da planilha mudou")
+    return {a: ofertas.count(("IPO", a)) for a in range(2004, int(edicao[:4]) + 1)}, edicao
 
 
 def irpj():
@@ -484,7 +497,8 @@ def secoes(PRESIDENTES, SOMBRAS):
     rn_pnadc = {k: rn_pnad[ANO_ENCADEIA] * v / m["rend_pnadc_nom"][elo] for k, v in m["rend_pnadc_nom"].items()}
     cag_v, cag_n = caged()
     nasc, saida, ativas = empresas()
-    ipos, cias = cvm()
+    cias = cvm()
+    ipos, ed_b3 = ipos_b3()
     cit, cit_ocde = irpj()
     db = doing_business()
 
@@ -579,14 +593,17 @@ def secoes(PRESIDENTES, SOMBRAS):
                    fonte="IBGE (Demografia das Empresas e Estatísticas de Empreendedorismo)",
                    series=[serie("Nascimentos", AZUL, {a: int(v) for a, v in nasc.items()}, rotulo=True),
                            serie("Saídas", VERMELHO, {a: int(v) for a, v in saida.items()}, rotulo=True)]))
-    s_ipo = [serie("IPOs", BRANCO, ipos, rotulo=True)]
-    s_cia = [serie("Companhias abertas", BRANCO, cias, rotulo=True)]
-    g2.append(dict(base, id="lula12-emp-ipos", unidade="n", eixo=dict(min=0),
-                   titulo="Ofertas públicas iniciais de ações e companhias abertas, 2000 a 2026",
-                   subtitulo="Número; registros na CVM; 2026 até a data de atualização" + SUB,
-                   fonte="CVM (Dados Abertos) e FtM", series=s_ipo,
-                   variantes=[dict(rot="IPOs", series=s_ipo, fonte="CVM (Dados Abertos) e FtM"),
-                              dict(rot="Companhias abertas", series=s_cia, fonte="CVM (Dados Abertos) e FtM")]))
+    v_ipo = dict(titulo="Ofertas públicas iniciais (IPOs) na B3, 2004 a %s" % ed_b3[:4],
+                 subtitulo="Número por ano; ações, units e BDRs; %s até %s" % (ed_b3[:4], MESES_EXTENSO[int(ed_b3[5:]) - 1]) + SUB,
+                 fonte="B3 (Ofertas Públicas, %s) e FtM" % rm(ed_b3), series=[serie("IPOs", BRANCO, ipos, rotulo=True)])
+    v_cia = dict(titulo="Companhias abertas com registro na CVM, 2000 a 2026",
+                 subtitulo="Número; registros na CVM; 2026 até a data de atualização" + SUB,
+                 fonte="CVM (Dados Abertos) e FtM", series=[serie("Companhias abertas", BRANCO, cias, rotulo=True)])
+    # o cabeçalho do cartão não muda com a aba, então ele cobre as duas
+    g2.append(dict(base, id="lula12-emp-ipos", unidade="n", eixo=dict(min=0), varianteNoSubtitulo=False,
+                   **dict(v_ipo, titulo="IPOs na B3 e companhias abertas na CVM, até %s" % ed_b3[:4],
+                          subtitulo="Número por ano; IPOs desde 2004, companhias abertas desde 2000" + SUB),
+                   variantes=[dict(rot="IPOs", **v_ipo), dict(rot="Companhias abertas", **v_cia)]))
     pares = [("BRA", "Brasil", BRANCO), ("CHL", "Chile", AZUL), ("MEX", "México", VERDE),
              ("COL", "Colômbia", VERMELHO), ("ARG", "Argentina", AZUL_CLARO)]
     s_cit = [serie(n, c, arred(cit[k]), rotulo=(k == "BRA"), **({"largura": 6} if k != "BRA" else {}))
