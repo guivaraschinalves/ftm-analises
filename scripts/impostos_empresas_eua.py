@@ -57,6 +57,8 @@ import zipfile
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
+import cingapura
+
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SAIDA = os.path.join(RAIZ, "dados", "impostos-empresas-eua.json")
 
@@ -712,12 +714,13 @@ def main():
     g_mag = mag7(oecd)
     g_tech = exterior_big_tech()
     g_tes, u_tes = tesouro()
-    fonte = "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA e FtM"
+    fonte = "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA, SingStat e FtM"
     doc = dict(
         assunto="Lucro no exterior e imposto das empresas dos EUA", grupo="Análises Variadas", formato="artigo",
         fonte=fonte, referencia=u_tes, atualizado=datetime.date.today().isoformat(),
         secoes=[
             dict(titulo="Lucro no exterior", graficos=[g_nipa] + g_cbc[:3] + [g_tech]),
+            cingapura.secao(),
             dict(titulo="Alíquota nominal e imposto pago", graficos=[g_cbc[3]] + g_mag),
             dict(titulo="Arrecadação do Tesouro", graficos=g_tes)])
     conferir_linhas(doc)
