@@ -6,12 +6,6 @@ dados/impostos-empresas-eua.json. Pedido dele em 23/12/2026 (só gráficos, sem
 texto). Rodado à mão: python3 scripts/impostos_empresas_eua.py
 
 DE ONDE VEM CADA COISA
-  - Lucro recebido do exterior: BEA, contas nacionais (NIPA, tabela 6.16D),
-    pelo FRED (sem User-Agent): lucro com IVA e CCAdj total (CPROFIT e
-    A051RC1A027NBEA), das indústrias domésticas (A445RC1Q027SBEA), recebido do
-    resto do mundo (B933RC1Q027SBEA e B933RC1A027NBEA), pago ao resto do mundo
-    (B934RC1Q027SBEA) e líquido (B394RC1Q027SBEA e B394RC1A027NBEA). O site do
-    BEA recusa o download direto da planilha neste servidor.
   - Multinacionais dos EUA por país: IRS, Statistics of Income, relatórios país
     a país (Form 8975), tabelas 1A (todas as entidades) e 1B (só as entidades
     com lucro), anos fiscais 2016 a 2023. O cabeçalho diz "milhares de dólares",
@@ -33,7 +27,6 @@ DE ONDE VEM CADA COISA
     quatro trimestres do BEA (FRED: GDP).
 
 CONFERÊNCIAS (abortam)
-  - NIPA: doméstico + resto do mundo líquido = total; recebido - pago = líquido.
   - IRS: regiões + EUA + sem jurisdição = todas as jurisdições (lucro).
   - SEC: alíquota calculada contra a publicada; doméstico + estrangeiro = total;
     alíquota federal da conciliação = 21% desde 2019. Big Tech: nenhum ano
@@ -160,7 +153,7 @@ def num(x):
         return None
 
 
-# ---------- 1. BEA (NIPA 6.16D) pelo FRED ----------
+# ---------- 1. FRED ----------
 
 def fred(sid):
     txt = baixar("https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + sid).decode()
@@ -171,53 +164,6 @@ def fred(sid):
             out[r["observation_date"]] = v
     conferir(out, "FRED %s vazio" % sid)
     return out
-
-
-def trimestral(d):
-    """'2026-07-01' -> '2026-09' (mês do fim do trimestre)."""
-    return {"%s-%02d" % (k[:4], int(k[5:7]) + 2): v for k, v in d.items()}
-
-
-def anual(d):
-    return {k[:4] + "-01": v for k, v in d.items()}
-
-
-def lucro_exterior():
-    tot, dom = fred("CPROFIT"), fred("A445RC1Q027SBEA")
-    rec, pag, liq = fred("B933RC1Q027SBEA"), fred("B934RC1Q027SBEA"), fred("B394RC1Q027SBEA")
-    for k in liq:
-        conferir(abs(dom[k] + liq[k] - tot[k]) <= 1.0, "NIPA: doméstico + resto do mundo != total em %s" % k)
-        conferir(abs(rec[k] - pag[k] - liq[k]) <= 1.0, "NIPA: recebido - pago != líquido em %s" % k)
-    tot_a, rec_a, liq_a = fred("A051RC1A027NBEA"), fred("B933RC1A027NBEA"), fred("B394RC1A027NBEA")
-    # o anual é a média dos trimestres (taxa anualizada): confere o último ano cheio
-    ano = max(k for k in rec_a)
-    media = sum(rec[k] for k in rec if k[:4] == ano[:4]) / 4
-    conferir(abs(media - rec_a[ano]) <= 1.0, "NIPA: anual recebido %.1f != média dos trimestres %.1f"
-             % (rec_a[ano], media))
-    q_rec = trimestral({k: 100 * rec[k] / tot[k] for k in rec})
-    q_liq = trimestral({k: 100 * liq[k] / tot[k] for k in liq})
-    a_rec = anual({k: 100 * rec_a[k] / tot_a[k] for k in rec_a})
-    a_liq = anual({k: 100 * liq_a[k] / tot_a[k] for k in liq_a})
-    u = max(rec)
-    print("  NIPA %s: recebido do exterior US$ %.0f bi (%.1f%% do lucro), líquido US$ %.0f bi (%.1f%%); total US$ %.0f bi"
-          % (u, rec[u], 100 * rec[u] / tot[u], liq[u], 100 * liq[u] / tot[u], tot[u]))
-    print("  NIPA anual: líquido %s %.1f%%, %s %.1f%%" % (min(a_liq), a_liq[min(a_liq)], max(a_liq), a_liq[max(a_liq)]))
-    fonte = "BEA (NIPA, tabela 6.16D), via FRED, e FtM"
-    g = dict(id="lucro-exterior-nipa", titulo="Lucro das empresas dos EUA vindo do exterior",
-             subtitulo="Em % do lucro total das empresas dos EUA (com IVA e CCAdj)",
-             unidade="pct1", fonte=fonte,
-             nota="Recebido do exterior: lucro de filiais no exterior e dividendos recebidos de empresas fora dos EUA "
-                  "(receipts from the rest of the world). Líquido: recebido menos o lucro que empresas estrangeiras "
-                  "levam dos EUA (payments to the rest of the world). Denominador: lucro das empresas com ajuste de "
-                  "estoques e de depreciação (IVA e CCAdj), que soma o doméstico e o líquido do exterior.",
-             variantes=[
-                 dict(rot="Trimestral, desde 2001", buracoMax=3, series=[
-                     serie("Recebido do exterior", BRANCO, q_rec, 1, rotulo=True, largura=4),
-                     serie("Líquido (recebido menos pago)", AZUL, q_liq, 1, rotulo=True)]),
-                 dict(rot="Anual, desde 1948", buracoMax=12, series=[
-                     serie("Recebido do exterior", BRANCO, a_rec, 1, rotulo=True, largura=4),
-                     serie("Líquido (recebido menos pago)", AZUL, a_liq, 1, rotulo=True)])])
-    return g, u
 
 
 # ---------- 2. IRS: relatórios país a país ----------
@@ -269,14 +215,21 @@ def cbc(oecd):
     B = {a: cbc_ano(a, "b") for a in ANOS_CBC}
     fonte = "IRS (Statistics of Income, Country-by-Country Report, Form 8975) e FtM"
 
-    def fatias(T):
+    def fatias(T, bi=False):
         fora, ie, sg = {}, {}, {}
         for a, L in T.items():
             t = L["All jurisdictions"]["lucro"]
-            fora["%d-01" % a] = 100 * (t - L["United States"]["lucro"]) / t
-            ie["%d-01" % a] = 100 * L["Ireland"]["lucro"] / t
-            sg["%d-01" % a] = 100 * L["Singapore"]["lucro"] / t
+            k = 1e-9 if bi else 100 / t   # US$ bilhões ou % do lucro de todas as jurisdições
+            fora["%d-01" % a] = k * (t - L["United States"]["lucro"])
+            ie["%d-01" % a] = k * L["Ireland"]["lucro"]
+            sg["%d-01" % a] = k * L["Singapore"]["lucro"]
         return fora, ie, sg
+
+    def variante(rot, valores, **extra):
+        fora, ie, sg = valores
+        return dict(rot=rot, series=[serie("Fora dos EUA", BRANCO, fora, 1, rotulo=True, largura=4),
+                                     serie("Irlanda", AZUL, ie, 1, rotulo=True),
+                                     serie("Cingapura", VERMELHO, sg, 1, rotulo=True)], **extra)
     fb, ieb, sgb = fatias(B)
     fa, iea, sga = fatias(A)
     u = max(ANOS_CBC)
@@ -286,19 +239,17 @@ def cbc(oecd):
     print("  IRS %d (todas): fora dos EUA %.1f%%, Irlanda %.1f%%, Cingapura %.1f%%" % (u, fa[k], iea[k], sga[k]))
     g_fatia = dict(
         id="cbc-lucro-exterior", titulo="Lucro das multinacionais dos EUA fora do país, na Irlanda e em Cingapura",
-        subtitulo="Em %% do lucro antes do IR de todas as jurisdições; anos fiscais de %d a %d" % (min(ANOS_CBC), u),
+        subtitulo="Lucro antes do IR; anos fiscais de %d a %d" % (min(ANOS_CBC), u),
         unidade="pct1", fonte=fonte, buracoMax=12,
         nota="Grupos multinacionais com controladora nos EUA e receita anual a partir de US$ 850 milhões, que "
              "entregam o relatório país a país (Form 8975) ao IRS. Lucro antes do imposto de renda declarado por "
              "jurisdição fiscal; inclui o que fica em entidades sem jurisdição fiscal (como sociedades "
-             "transparentes).",
+             "transparentes). Em %: parte do lucro de todas as jurisdições, com os EUA.",
         variantes=[
-            dict(rot="Só entidades com lucro", series=[
-                serie("Fora dos EUA", BRANCO, fb, 1, rotulo=True, largura=4),
-                serie("Irlanda", AZUL, ieb, 1, rotulo=True), serie("Cingapura", VERMELHO, sgb, 1, rotulo=True)]),
-            dict(rot="Lucro menos prejuízo", series=[
-                serie("Fora dos EUA", BRANCO, fa, 1, rotulo=True, largura=4),
-                serie("Irlanda", AZUL, iea, 1, rotulo=True), serie("Cingapura", VERMELHO, sga, 1, rotulo=True)])])
+            variante("Só entidades com lucro, %", (fb, ieb, sgb)),
+            variante("Só entidades com lucro, US$ bi", fatias(B, True), unidade="usd-bi"),
+            variante("Lucro menos prejuízo, %", (fa, iea, sga)),
+            variante("Lucro menos prejuízo, US$ bi", fatias(A, True), unidade="usd-bi")])
 
     # ranking dos países fora dos EUA (entidades com lucro)
     L = B[u]
@@ -707,7 +658,6 @@ def conferir_linhas(doc):
 
 def main():
     oecd = oecd_cit()
-    g_nipa, u_nipa = lucro_exterior()
     g_cbc, u_cbc = cbc(oecd)
     with ThreadPoolExecutor(4) as ex:   # baixa os 10-K de uma vez; mag7 e exterior_big_tech reaproveitam
         list(ex.map(fatos_sec, sorted({e[1] for e in EMPRESAS + BIG_TECH})))
@@ -719,7 +669,7 @@ def main():
         assunto="Lucro no exterior e imposto das empresas dos EUA", grupo="Análises Variadas", formato="artigo",
         fonte=fonte, referencia=u_tes, atualizado=datetime.date.today().isoformat(),
         secoes=[
-            dict(titulo="Lucro no exterior", graficos=[g_nipa] + g_cbc[:3] + [g_tech, cingapura.fluxo_eua()]),
+            dict(titulo="Lucro no exterior", graficos=g_cbc[:3] + [g_tech, cingapura.fluxo_eua()]),
             cingapura.secao(),
             dict(titulo="Alíquota nominal e imposto pago", graficos=[g_cbc[3]] + g_mag),
             dict(titulo="Arrecadação do Tesouro", graficos=g_tes)])
