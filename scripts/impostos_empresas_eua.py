@@ -51,6 +51,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
 import cingapura
+import fiscal_irlanda_cingapura
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SAIDA = os.path.join(RAIZ, "dados", "impostos-empresas-eua.json")
@@ -656,6 +657,9 @@ def conferir_linhas(doc):
                              % (g["id"], v.get("rot"), s["nome"], salto, limite))
 
 
+FONTE = "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA, SingStat, Eurostat, CSO, Conselho Fiscal da Irlanda e FtM"
+
+
 def main():
     oecd = oecd_cit()
     g_cbc, u_cbc = cbc(oecd)
@@ -664,13 +668,13 @@ def main():
     g_mag = mag7(oecd)
     g_tech = exterior_big_tech()
     g_tes, u_tes = tesouro()
-    fonte = "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA, SingStat e FtM"
     doc = dict(
         assunto="Lucro no exterior e imposto das empresas dos EUA", grupo="Análises Variadas", formato="artigo",
-        fonte=fonte, referencia=u_tes, atualizado=datetime.date.today().isoformat(),
+        fonte=FONTE, referencia=u_tes, atualizado=datetime.date.today().isoformat(),
         secoes=[
             dict(titulo="Lucro no exterior", graficos=g_cbc[:3] + [g_tech, cingapura.fluxo_eua()]),
             cingapura.secao(),
+            fiscal_irlanda_cingapura.secao(),
             dict(titulo="Alíquota nominal e imposto pago", graficos=[g_cbc[3]] + g_mag),
             dict(titulo="Arrecadação do Tesouro", graficos=g_tes)])
     conferir_linhas(doc)
