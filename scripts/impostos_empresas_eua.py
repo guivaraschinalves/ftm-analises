@@ -719,7 +719,7 @@ def main():
         assunto="Lucro no exterior e imposto das empresas dos EUA", grupo="Análises Variadas", formato="artigo",
         fonte=fonte, referencia=u_tes, atualizado=datetime.date.today().isoformat(),
         secoes=[
-            dict(titulo="Lucro no exterior", graficos=[g_nipa] + g_cbc[:3] + [g_tech]),
+            dict(titulo="Lucro no exterior", graficos=[g_nipa] + g_cbc[:3] + [g_tech, cingapura.fluxo_eua()]),
             cingapura.secao(),
             dict(titulo="Alíquota nominal e imposto pago", graficos=[g_cbc[3]] + g_mag),
             dict(titulo="Arrecadação do Tesouro", graficos=g_tes)])

@@ -7,8 +7,12 @@ PIB nominal M014871, câmbio médio mensal M700051 e comércio por produto T0100
 Sinal do BP: positivo = entrada de recursos (o SingStat publica a conta financeira e as reservas
 com o sinal contrário). US$ pelo câmbio médio do período; % do PIB em S$ sobre o PIB de 4 trimestres.
 
-impostos_empresas_eua.py importa secao(). Rodado sozinho, troca só a seção de Cingapura no JSON e não
-mexe nos outros gráficos:  python3 scripts/cingapura.py
+Também monta os dois gráficos de fluxo de investimento direto por país (dos EUA para o exterior e em
+Cingapura), de insumos/investimento-direto/fluxo-id-eua-e-singapura.xlsx: BEA (financial transactions,
+sem ajuste de custo corrente) e SingStat M085761, em US$ pelo câmbio médio do ano.
+
+impostos_empresas_eua.py importa secao() e fluxo_eua(). Rodado sozinho, troca só a seção de Cingapura e o
+gráfico do fluxo dos EUA no JSON, sem mexer nos outros:  python3 scripts/cingapura.py
 """
 import datetime
 import json
@@ -20,9 +24,11 @@ import zipfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLANILHA = os.path.join(RAIZ, "insumos", "cingapura", "balanco-de-pagamentos-cingapura.xlsx")
+FLUXOS = os.path.join(RAIZ, "insumos", "investimento-direto", "fluxo-id-eua-e-singapura.xlsx")
 SAIDA = os.path.join(RAIZ, "dados", "impostos-empresas-eua.json")
 AZUL, VERMELHO, VERDE, AZUL_ESC, AZUL_CLA = "#4F81BD", "#C0504D", "#9BBB59", "#1F497D", "#8EB4E3"
 ROXO, CINZA, LARANJA, BRANCO = "#8064A2", "#8a8a86", "#F79646", "#FFFFFF"
+VINHO, AMARELO = "#632523", "#FFFF00"
 MES = dict(zip("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(),
                "jan fev mar abr mai jun jul ago set out nov dez".split()))
 FONTE_BP, FONTE_COM = "SingStat (Balance of Payments) e FtM", "SingStat e Enterprise Singapore (Merchandise Trade) e FtM"
@@ -33,11 +39,11 @@ def conferir(ok, msg):
         sys.exit("ERRO cingapura: " + msg)
 
 
-def abas():
+def abas(planilha=PLANILHA):
     """{nome da aba: lista de linhas}, só com a biblioteca padrão."""
     ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
     rid = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
-    z = zipfile.ZipFile(PLANILHA)
+    z = zipfile.ZipFile(planilha)
     textos = []
     if "xl/sharedStrings.xml" in z.namelist():
         textos = ["".join(t.text or "" for t in si.iter(ns + "t")) for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(ns + "si")]
@@ -136,6 +142,47 @@ def posicao(pib, usd):
                 fonte="SingStat (International Investment Position) e FtM", variantes=vs, eixo=dict(folga=True))
 
 
+def fluxo_direto(aba, gid, titulo, fonte, paises, nota):
+    """Fluxo anual por país em colunas empilhadas, com o total em linha. paises: [(coluna, nome no site, cor)]."""
+    linhas = abas(FLUXOS)[aba]
+    cab = {v: k for k, v in linhas[0].items()}
+    anos = [int(l[0]) for l in linhas[1:]]
+    conferir(anos == list(range(anos[0], anos[-1] + 1)), gid + ": falta um ano")
+    paises = paises + [("Demais países (gráfico)", "Demais países", CINZA)]
+    ss = []
+    for col, nome, cor in paises:   # célula vazia = não divulgado: fica sem coluna
+        ss.append(dict(nome=nome, cor=cor, tipo="barra",
+                       dados=[[str(i), round(l[cab[col]], 1) or 0.0] for i, l in enumerate(linhas[1:]) if cab[col] in l]))
+    for l in linhas[1:]:
+        dif = sum(l.get(cab[c], 0) for c, _, _ in paises) - l[cab["Total"]]
+        conferir(abs(dif) < 1e-6, "%s: países não somam o total em %d: %g" % (gid, l[0], dif))
+    ss.append(dict(nome="Total", cor=BRANCO, dados=[[str(i), round(l[cab["Total"]], 1)] for i, l in enumerate(linhas[1:])],
+                   largura=5, rotulo=True))
+    # janela longa: rótulo de 5 em 5 anos no eixo (o ano fica na caixa do mouse)
+    return dict(id=gid, titulo=titulo, subtitulo="US$ bilhões por ano, %d a %d" % (anos[0], anos[-1]), unidade="usd-bi",
+                categorias=[str(a) if len(anos) <= 20 or a % 5 == 0 else "" for a in anos], categoriasLongas=[str(a) for a in anos], barra=0.8, fonte=fonte, nota=nota, series=ss, eixo=dict(folga=True))
+
+
+def fluxo_eua():
+    return fluxo_direto("EUA, US$ bi", "eua-fluxo-investimento-direto", "Fluxo de investimento direto dos EUA no exterior por país de destino",
+                        "BEA (U.S. Direct Investment Abroad) e FtM",
+                        [("Reino Unido", "Reino Unido", AZUL_ESC), ("Canadá", "Canadá", AZUL_CLA), ("Países Baixos", "Países Baixos", VERDE),
+                         ("Irlanda", "Irlanda", VINHO), ("Luxemburgo", "Luxemburgo", AMARELO), ("Bermudas", "Bermudas", VERMELHO),
+                         ("Singapura", "Cingapura", AZUL)],
+                        "Fluxo líquido, por país da filial imediata; valor negativo é retorno líquido aos EUA. Os sete países com maior soma "
+                        "de fluxos em valor absoluto no período. Cingapura não foi divulgada em 2004 e está em Demais países.")
+
+
+def fluxo_cingapura():
+    return fluxo_direto("Singapura, US$ bi", "cingapura-fluxo-investimento-direto", "Fluxo de investimento estrangeiro direto em Cingapura por país de origem",
+                        "SingStat (Foreign Direct Investment) e FtM",
+                        [("Estados Unidos", "Estados Unidos", AZUL), ("Japão", "Japão", VERMELHO),
+                         ("Américas Central, do Sul e Caribe", "Américas Central, do Sul e Caribe", AZUL_CLA), ("Irlanda", "Irlanda", VINHO),
+                         ("China", "China", AMARELO), ("Reino Unido", "Reino Unido", AZUL_ESC), ("Países Baixos", "Países Baixos", VERDE)],
+                        "Fluxo líquido; valor negativo é retirada líquida. Câmbio médio do ano. A fonte não abre por país as Américas Central, "
+                        "do Sul e Caribe.")
+
+
 def produtos(linhas, gid, titulo, exporta):
     cab = {v: k for k, v in linhas[0].items()}
     val = next(k for k in cab if re.match(r"US\$ bi, \d{4} \w{3} a ", k))
@@ -186,6 +233,7 @@ def secao():
                    [("Investimento direto no exterior", AZUL), ("Investimento direto no país", VERMELHO), ("Carteira no exterior", AZUL_ESC),
                     ("Carteira no país", VERDE), ("Outros investimentos", AZUL_CLA), ("Derivativos", CINZA)],
                    "Conta financeira", pib, usd, ini=min(pib["Investimento direto no exterior"]), nota=nota),
+        fluxo_cingapura(),
         posicao(tabela(ab["Posição de invest. % do PIB"]), tabela(ab["Posição de investimento US$ bi"])),
         produtos(ab["Produtos exportados"], "cingapura-exportados", "Os 20 produtos mais exportados por Cingapura", True),
         produtos(ab["Produtos importados"], "cingapura-importados", "Os 20 produtos mais importados por Cingapura", False)])
@@ -197,6 +245,8 @@ def main():
     nova = secao()
     resto = [s for s in doc["secoes"] if s["titulo"] != nova["titulo"]]
     doc["secoes"] = resto[:1] + [nova] + resto[1:]
+    lucro, eua = next(s for s in resto if s["titulo"] == "Lucro no exterior"), fluxo_eua()
+    lucro["graficos"] = [g for g in lucro["graficos"] if g["id"] != eua["id"]] + [eua]
     if "SingStat" not in doc["fonte"]:
         doc["fonte"] = doc["fonte"].replace(" e FtM", ", SingStat e FtM")
     doc["atualizado"] = datetime.date.today().isoformat()
@@ -204,9 +254,9 @@ def main():
     conferir_linhas(doc)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, allow_nan=False, indent=1)
-    for g in nova["graficos"]:
-        for v in g["variantes"]:
-            print(g["id"], v["rot"], v["itens"][:2] if "itens" in v else [(s["nome"], s["dados"][0], s["dados"][-1]) for s in v["series"]])
+    for g in [eua] + nova["graficos"]:
+        for v in g.get("variantes") or [g]:
+            print(g["id"], v.get("rot"), v["itens"][:2] if "itens" in v else [(s["nome"], s["dados"][0], s["dados"][-1]) for s in v["series"]])
 
 
 if __name__ == "__main__":
