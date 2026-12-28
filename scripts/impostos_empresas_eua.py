@@ -52,6 +52,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import cingapura
 import fiscal_irlanda_cingapura
+import micron
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SAIDA = os.path.join(RAIZ, "dados", "impostos-empresas-eua.json")
@@ -675,6 +676,7 @@ def main():
             dict(titulo="Lucro no exterior", graficos=g_cbc[:3] + [g_tech, cingapura.fluxo_eua()]),
             cingapura.secao(),
             fiscal_irlanda_cingapura.secao(),
+            micron.secao(),
             dict(titulo="Alíquota nominal e imposto pago", graficos=[g_cbc[3]] + g_mag),
             dict(titulo="Arrecadação do Tesouro", graficos=g_tes)])
     conferir_linhas(doc)
