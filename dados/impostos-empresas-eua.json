@@ -4,7 +4,7 @@
  "formato": "artigo",
  "fonte": "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA, SingStat, Eurostat, CSO, Conselho Fiscal da Irlanda e FtM",
  "referencia": "2026-11",
- "atualizado": "2026-12-28",
+ "atualizado": "2026-12-29",
  "secoes": [
   {
    "titulo": "Lucro no exterior",
@@ -28249,6 +28249,230 @@
           ]
          ],
          "rotulo": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Nvidia",
+   "graficos": [
+    {
+     "id": "nvidia-receita-cingapura",
+     "titulo": "Nvidia: receita faturada em Cingapura",
+     "subtitulo": "Por endereço de cobrança do cliente; trimestre fiscal encerrado no mês indicado",
+     "fonte": "Nvidia (relatórios 10-K e 10-Q) e FtM",
+     "nota": "Endereço de cobrança não é destino: no ano fiscal encerrado em jan/25, os envios a Cingapura foram menos de 2% da receita total. Jul/25 é o último trimestre publicado: desde out/25, a Nvidia separa a receita pela sede do cliente, sem linha para Cingapura. Jul/22 e os trimestres encerrados em janeiro saem por diferença entre acumulados.",
+     "variantes": [
+      {
+       "rot": "US$ bilhões",
+       "unidade": "ind",
+       "categorias": [
+        "",
+        "jul/22",
+        "",
+        "jan/23",
+        "",
+        "jul/23",
+        "",
+        "jan/24",
+        "",
+        "jul/24",
+        "",
+        "jan/25",
+        "",
+        "jul/25"
+       ],
+       "categoriasLongas": [
+        "abr/22",
+        "jul/22",
+        "out/22",
+        "jan/23",
+        "abr/23",
+        "jul/23",
+        "out/23",
+        "jan/24",
+        "abr/24",
+        "jul/24",
+        "out/24",
+        "jan/25",
+        "abr/25",
+        "jul/25"
+       ],
+       "barra": 0.7,
+       "valores": true,
+       "agrupadas": true,
+       "series": [
+        {
+         "nome": "Receita faturada em Cingapura",
+         "cor": "#4F81BD",
+         "tipo": "barra",
+         "legenda": false,
+         "dados": [
+          [
+           "0",
+           0.454
+          ],
+          [
+           "1",
+           0.973
+          ],
+          [
+           "2",
+           0.536
+          ],
+          [
+           "3",
+           0.325
+          ],
+          [
+           "4",
+           0.762
+          ],
+          [
+           "5",
+           1.042
+          ],
+          [
+           "6",
+           2.702
+          ],
+          [
+           "7",
+           2.325
+          ],
+          [
+           "8",
+           4.037
+          ],
+          [
+           "9",
+           5.622
+          ],
+          [
+           "10",
+           7.697
+          ],
+          [
+           "11",
+           6.328
+          ],
+          [
+           "12",
+           9.017
+          ],
+          [
+           "13",
+           10.156
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "rot": "% da receita total",
+       "unidade": "pct1",
+       "categorias": [
+        "",
+        "jul/22",
+        "",
+        "jan/23",
+        "",
+        "jul/23",
+        "",
+        "jan/24",
+        "",
+        "jul/24",
+        "",
+        "jan/25",
+        "",
+        "jul/25"
+       ],
+       "categoriasLongas": [
+        "abr/22",
+        "jul/22",
+        "out/22",
+        "jan/23",
+        "abr/23",
+        "jul/23",
+        "out/23",
+        "jan/24",
+        "abr/24",
+        "jul/24",
+        "out/24",
+        "jan/25",
+        "abr/25",
+        "jul/25"
+       ],
+       "barra": 0.7,
+       "valores": true,
+       "agrupadas": true,
+       "series": [
+        {
+         "nome": "Receita faturada em Cingapura",
+         "cor": "#4F81BD",
+         "tipo": "barra",
+         "legenda": false,
+         "dados": [
+          [
+           "0",
+           5.5
+          ],
+          [
+           "1",
+           14.5
+          ],
+          [
+           "2",
+           9.0
+          ],
+          [
+           "3",
+           5.4
+          ],
+          [
+           "4",
+           10.6
+          ],
+          [
+           "5",
+           7.7
+          ],
+          [
+           "6",
+           14.9
+          ],
+          [
+           "7",
+           10.5
+          ],
+          [
+           "8",
+           15.5
+          ],
+          [
+           "9",
+           18.7
+          ],
+          [
+           "10",
+           21.9
+          ],
+          [
+           "11",
+           16.1
+          ],
+          [
+           "12",
+           20.5
+          ],
+          [
+           "13",
+           21.7
+          ]
+         ]
         }
        ]
       }

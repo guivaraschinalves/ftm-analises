@@ -28,7 +28,7 @@ análise nova **não** entra lá sozinha.
 | Análise de Cenário | 28/10/26: Decisão do FOMC | `cenario-2026-10-28-fomc.json` | `cenario_fomc.py` | `cenario-2026-10-28-fomc.md` e `comentarios/` | sim |
 | O Ciclo Econômico | Os quatro quadrantes de Charles Gave | `gave.json` | `gave.py` (**sozinho**, todo dia) | (sem texto) | sim |
 | Eventos | Missão Global Miami | `missao-global-miami.json` | `missao_miami.py` (+ `missao_china.py`, `missao_di.py`, `missao_fiscal.py`, `missao_desequilibrios.py`) | `missao-global-miami.md` | não |
-| Análises Variadas | Lucro no exterior e imposto das empresas dos EUA | `impostos-empresas-eua.json` | `impostos_empresas_eua.py`, `cingapura.py`, `fiscal_irlanda_cingapura.py`, `micron.py` | (sem texto) | não |
+| Análises Variadas | Lucro no exterior e imposto das empresas dos EUA | `impostos-empresas-eua.json` | `impostos_empresas_eua.py`, `cingapura.py`, `fiscal_irlanda_cingapura.py`, `micron.py`, `nvidia_cingapura.py` | (sem texto) | não |
 | Análises Variadas | 12 anos de Lula | `lula-12-anos.json` | `lula_12_anos.py` | (sem texto) | não |
 | Análises Variadas | China Shock 2.0 | `china-shock-uk.json` | `china_shock_uk.py` | (sem texto) | sim |
 | Análises Variadas | Gasto público | `gasto-publico.json` | `gasto_publico.py` | (sem texto) | não |
