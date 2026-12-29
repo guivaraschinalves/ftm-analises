@@ -27557,6 +27557,288 @@
    "titulo": "Micron",
    "graficos": [
     {
+     "id": "micron-incentivos-cingapura",
+     "titulo": "Micron: imposto poupado com incentivos fiscais, sobretudo em Cingapura",
+     "subtitulo": "Por ano fiscal, antes e depois do imposto mínimo de 15%",
+     "fonte": "Micron (relatórios 10-K) e FtM",
+     "nota": "Lucro: antes do imposto, no mundo todo. O imposto mínimo de Cingapura vale para a Micron desde o ano fiscal de 2026, encerrado em 3/set/2026. 2023 e 2024: a empresa informa que o valor não foi relevante. A Micron cita incentivos em mais de um país, com Cingapura como o principal.",
+     "variantes": [
+      {
+       "rot": "% do lucro",
+       "unidade": "pct1",
+       "categorias": [
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026",
+        "2026"
+       ],
+       "barra": 0.7,
+       "categoriasLongas": [
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026, antes do mínimo de 15%",
+        "2026, depois do mínimo de 15%"
+       ],
+       "series": [
+        {
+         "nome": "Antes do imposto mínimo de 15%",
+         "cor": "#4F81BD",
+         "tipo": "barra",
+         "dados": [
+          [
+           "0",
+           14.3
+          ],
+          [
+           "1",
+           13.7
+          ],
+          [
+           "2",
+           10.7
+          ],
+          [
+           "3",
+           7.2
+          ],
+          [
+           "4",
+           12.2
+          ],
+          [
+           "5",
+           11.7
+          ],
+          [
+           "8",
+           10.9
+          ],
+          [
+           "9",
+           11.3
+          ]
+         ],
+         "valores": true
+        },
+        {
+         "nome": "Depois",
+         "cor": "#C0504D",
+         "tipo": "barra",
+         "dados": [
+          [
+           "10",
+           2.2
+          ]
+         ],
+         "valores": true
+        }
+       ]
+      },
+      {
+       "rot": "US$ bilhões",
+       "unidade": "ind",
+       "categorias": [
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026",
+        "2026"
+       ],
+       "barra": 0.7,
+       "categoriasLongas": [
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026, antes do mínimo de 15%",
+        "2026, depois do mínimo de 15%"
+       ],
+       "series": [
+        {
+         "nome": "Antes do imposto mínimo de 15%",
+         "cor": "#4F81BD",
+         "tipo": "barra",
+         "dados": [
+          [
+           "0",
+           0.742
+          ],
+          [
+           "1",
+           1.96
+          ],
+          [
+           "2",
+           0.756
+          ],
+          [
+           "3",
+           0.215
+          ],
+          [
+           "4",
+           0.758
+          ],
+          [
+           "5",
+           1.12
+          ],
+          [
+           "8",
+           1.05
+          ],
+          [
+           "9",
+           11.22
+          ]
+         ],
+         "valores": true
+        },
+        {
+         "nome": "Depois",
+         "cor": "#C0504D",
+         "tipo": "barra",
+         "dados": [
+          [
+           "10",
+           2.21
+          ]
+         ],
+         "valores": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "micron-provisao-cingapura",
+     "titulo": "Micron: imposto provisionado em Cingapura ante a arrecadação de Cingapura e dos EUA",
+     "subtitulo": "Ano fiscal de 2026; arrecadação em 12 meses até ago/2026",
+     "barra": 0.6,
+     "valores": true,
+     "agrupadas": true,
+     "fonte": "Micron (relatório 10-K), SingStat, Tesouro dos EUA, Fed e FtM",
+     "nota": "Provisionado: registrado no balanço, não pago; no mesmo ano fiscal, a Micron pagou US$ 0,48 bi em Cingapura. O imposto mínimo de 15% é informado pela Micron. O total é estimativa do FtM, com a alíquota de 17% de Cingapura, os incentivos e a diferença ante os 21% dos EUA; o teto é todo o imposto da empresa fora dos EUA, US$ 14,3 bi. Arrecadação de Cingapura convertida pelo câmbio médio de cada mês.",
+     "variantes": [
+      {
+       "rot": "% da arrecadação",
+       "unidade": "pct1",
+       "categorias": [
+        "Arrecadação total de Cingapura",
+        "Imposto das empresas nos EUA"
+       ],
+       "series": [
+        {
+         "nome": "Só o imposto mínimo de 15%",
+         "cor": "#8a8a86",
+         "tipo": "barra",
+         "dados": [
+          [
+           "0",
+           9.5
+          ],
+          [
+           "1",
+           2.5
+          ]
+         ]
+        },
+        {
+         "nome": "Total provisionado (estimativa)",
+         "cor": "#4F81BD",
+         "tipo": "barra",
+         "dados": [
+          [
+           "0",
+           14.5
+          ],
+          [
+           "1",
+           3.9
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "rot": "US$ bilhões",
+       "unidade": "ind",
+       "agrupadas": false,
+       "categorias": [
+        "Micron: mínimo de 15%",
+        "Micron: total (est.)",
+        "Cingapura: arrecadação",
+        "EUA: imposto das empresas"
+       ],
+       "categoriasLongas": [
+        "Micron: imposto mínimo de 15%",
+        "Micron: total provisionado em Cingapura (estimativa)",
+        "Cingapura: arrecadação total de impostos",
+        "EUA: arrecadação do imposto das empresas"
+       ],
+       "series": [
+        {
+         "nome": "Provisão da Micron",
+         "cor": "#4F81BD",
+         "tipo": "barra",
+         "dados": [
+          [
+           "0",
+           9.03
+          ],
+          [
+           "1",
+           13.867
+          ]
+         ],
+         "valores": true
+        },
+        {
+         "nome": "Arrecadação",
+         "cor": "#8a8a86",
+         "tipo": "barra",
+         "dados": [
+          [
+           "2",
+           95.464
+          ],
+          [
+           "3",
+           357.332
+          ]
+         ],
+         "valores": true
+        }
+       ]
+      }
+     ]
+    },
+    {
      "id": "micron-nand-receita",
      "titulo": "Micron: receita de memória NAND",
      "subtitulo": "Por trimestre fiscal, no mundo todo",
