@@ -2,7 +2,7 @@
  "assunto": "Lucro no exterior e imposto das empresas dos EUA",
  "grupo": "Análises Variadas",
  "formato": "artigo",
- "fonte": "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA, SingStat, Eurostat, CSO, Conselho Fiscal da Irlanda e FtM",
+ "fonte": "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA, SingStat, Eurostat, CSO, Conselho Fiscal da Irlanda, FACT Coalition e FtM",
  "referencia": "2026-11",
  "atualizado": "2026-12-29",
  "secoes": [
@@ -28474,6 +28474,1911 @@
           ]
          ]
         }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Paraísos fiscais",
+   "graficos": [
+    {
+     "id": "fact-reducao-por-paraiso",
+     "tipo": "ranking",
+     "titulo": "Redução de imposto das empresas dos EUA por paraíso fiscal, 2025",
+     "subtitulo": "69 empresas; anos fiscais iniciados em 2025",
+     "fonte": "FACT Coalition (balanços das empresas) e FtM",
+     "nota": "Efeito líquido em cada lugar, ante a alíquota de 21% dos EUA. Entram só empresas com lucro global de US$ 1 bi ou mais e redução líquida em paraísos fiscais; efeitos pequenos não são abertos por país. Lista de paraísos fiscais da FACT: a da autoridade fiscal da Austrália, mais Malta, Porto Rico e Emirados Árabes. Dados de 17/12/2026.",
+     "variantes": [
+      {
+       "rot": "US$ bilhões",
+       "unidade": "usd-bi2",
+       "itens": [
+        [
+         "Cingapura",
+         15.276,
+         "#C0504D",
+         true
+        ],
+        [
+         "Irlanda",
+         9.38,
+         "#4F81BD",
+         true
+        ],
+        [
+         "Suíça",
+         3.186,
+         "#8a8a86"
+        ],
+        [
+         "Porto Rico",
+         2.554,
+         "#8a8a86"
+        ],
+        [
+         "Bermudas",
+         1.611,
+         "#8a8a86"
+        ],
+        [
+         "Países Baixos",
+         1.381,
+         "#8a8a86"
+        ],
+        [
+         "Malta",
+         1.337,
+         "#8a8a86"
+        ],
+        [
+         "Emirados Árabes",
+         0.273,
+         "#8a8a86"
+        ],
+        [
+         "Jersey",
+         0.241,
+         "#8a8a86"
+        ],
+        [
+         "Luxemburgo",
+         0.135,
+         "#8a8a86"
+        ],
+        [
+         "Hong Kong",
+         0.128,
+         "#8a8a86"
+        ],
+        [
+         "Ilhas Cayman",
+         0.067,
+         "#8a8a86"
+        ],
+        [
+         "Chipre",
+         0.04,
+         "#8a8a86"
+        ]
+       ]
+      },
+      {
+       "rot": "% do total",
+       "unidade": "pct1",
+       "itens": [
+        [
+         "Cingapura",
+         42.9,
+         "#C0504D",
+         true
+        ],
+        [
+         "Irlanda",
+         26.3,
+         "#4F81BD",
+         true
+        ],
+        [
+         "Suíça",
+         8.9,
+         "#8a8a86"
+        ],
+        [
+         "Porto Rico",
+         7.2,
+         "#8a8a86"
+        ],
+        [
+         "Bermudas",
+         4.5,
+         "#8a8a86"
+        ],
+        [
+         "Países Baixos",
+         3.9,
+         "#8a8a86"
+        ],
+        [
+         "Malta",
+         3.8,
+         "#8a8a86"
+        ],
+        [
+         "Emirados Árabes",
+         0.8,
+         "#8a8a86"
+        ],
+        [
+         "Jersey",
+         0.7,
+         "#8a8a86"
+        ],
+        [
+         "Luxemburgo",
+         0.4,
+         "#8a8a86"
+        ],
+        [
+         "Hong Kong",
+         0.4,
+         "#8a8a86"
+        ],
+        [
+         "Ilhas Cayman",
+         0.2,
+         "#8a8a86"
+        ],
+        [
+         "Chipre",
+         0.1,
+         "#8a8a86"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fact-reducao-por-empresa",
+     "tipo": "ranking",
+     "unidade": "usd-bi2",
+     "titulo": "Redução de imposto em paraísos fiscais por empresa, 2025",
+     "subtitulo": "US$ bilhões, 15 maiores; anos fiscais iniciados em 2025",
+     "fonte": "FACT Coalition (balanços das empresas) e FtM",
+     "nota": "Efeito líquido em cada lugar, ante a alíquota de 21% dos EUA. Entram só empresas com lucro global de US$ 1 bi ou mais e redução líquida em paraísos fiscais; efeitos pequenos não são abertos por país. Dados de 17/12/2026.",
+     "variantes": [
+      {
+       "rot": "Total",
+       "itens": [
+        [
+         "Micron",
+         5.951,
+         "#4F81BD"
+        ],
+        [
+         "Apple",
+         5.238,
+         "#4F81BD"
+        ],
+        [
+         "Microsoft",
+         3.492,
+         "#4F81BD"
+        ],
+        [
+         "Broadcom",
+         2.837,
+         "#4F81BD"
+        ],
+        [
+         "Merck",
+         1.784,
+         "#4F81BD"
+        ],
+        [
+         "Apollo",
+         1.309,
+         "#4F81BD"
+        ],
+        [
+         "AbbVie",
+         1.201,
+         "#4F81BD"
+        ],
+        [
+         "Oracle",
+         1.093,
+         "#4F81BD"
+        ],
+        [
+         "Johnson & Johnson",
+         0.808,
+         "#4F81BD"
+        ],
+        [
+         "Applied Materials",
+         0.74,
+         "#4F81BD"
+        ],
+        [
+         "Hewlett Packard Enterprise",
+         0.74,
+         "#4F81BD"
+        ],
+        [
+         "Thermo Fisher Scientific",
+         0.674,
+         "#4F81BD"
+        ],
+        [
+         "PepsiCo",
+         0.661,
+         "#4F81BD"
+        ],
+        [
+         "Dell",
+         0.626,
+         "#4F81BD"
+        ],
+        [
+         "Bristol Myers Squibb",
+         0.532,
+         "#4F81BD"
+        ]
+       ]
+      },
+      {
+       "rot": "Cingapura",
+       "itens": [
+        [
+         "Micron",
+         5.951,
+         "#4F81BD"
+        ],
+        [
+         "Broadcom",
+         2.837,
+         "#4F81BD"
+        ],
+        [
+         "Apple",
+         2.671,
+         "#4F81BD"
+        ],
+        [
+         "Applied Materials",
+         0.74,
+         "#4F81BD"
+        ],
+        [
+         "Dell",
+         0.626,
+         "#4F81BD"
+        ],
+        [
+         "Visa",
+         0.397,
+         "#4F81BD"
+        ],
+        [
+         "Marvell Technology",
+         0.396,
+         "#4F81BD"
+        ],
+        [
+         "Mastercard",
+         0.258,
+         "#4F81BD"
+        ],
+        [
+         "PayPal",
+         0.249,
+         "#4F81BD"
+        ],
+        [
+         "Qualcomm",
+         0.195,
+         "#4F81BD"
+        ],
+        [
+         "PepsiCo",
+         0.139,
+         "#4F81BD"
+        ],
+        [
+         "KLA",
+         0.135,
+         "#4F81BD"
+        ],
+        [
+         "IBM",
+         0.13,
+         "#4F81BD"
+        ],
+        [
+         "Electronic Arts",
+         0.094,
+         "#4F81BD"
+        ],
+        [
+         "Edwards Lifesciences",
+         0.092,
+         "#4F81BD"
+        ]
+       ]
+      },
+      {
+       "rot": "Irlanda",
+       "itens": [
+        [
+         "Microsoft",
+         3.492,
+         "#4F81BD"
+        ],
+        [
+         "Apple",
+         2.567,
+         "#4F81BD"
+        ],
+        [
+         "Johnson & Johnson",
+         0.484,
+         "#4F81BD"
+        ],
+        [
+         "Analog Devices",
+         0.39,
+         "#4F81BD"
+        ],
+        [
+         "Regeneron",
+         0.366,
+         "#4F81BD"
+        ],
+        [
+         "Bristol Myers Squibb",
+         0.351,
+         "#4F81BD"
+        ],
+        [
+         "Accenture",
+         0.245,
+         "#4F81BD"
+        ],
+        [
+         "IBM",
+         0.24,
+         "#4F81BD"
+        ],
+        [
+         "Salesforce",
+         0.221,
+         "#4F81BD"
+        ],
+        [
+         "Stryker",
+         0.16,
+         "#4F81BD"
+        ],
+        [
+         "GE Vernova",
+         0.141,
+         "#4F81BD"
+        ],
+        [
+         "Gilead",
+         0.118,
+         "#4F81BD"
+        ],
+        [
+         "Boston Scientific",
+         0.109,
+         "#4F81BD"
+        ],
+        [
+         "PepsiCo",
+         0.095,
+         "#4F81BD"
+        ],
+        [
+         "Pfizer",
+         0.093,
+         "#4F81BD"
+        ]
+       ]
+      },
+      {
+       "rot": "Suíça",
+       "itens": [
+        [
+         "Merck",
+         1.085,
+         "#4F81BD"
+        ],
+        [
+         "Philip Morris",
+         0.427,
+         "#4F81BD"
+        ],
+        [
+         "Oracle",
+         0.356,
+         "#4F81BD"
+        ],
+        [
+         "Johnson & Johnson",
+         0.324,
+         "#4F81BD"
+        ],
+        [
+         "Biogen",
+         0.201,
+         "#4F81BD"
+        ],
+        [
+         "Bristol Myers Squibb",
+         0.181,
+         "#4F81BD"
+        ],
+        [
+         "Caterpillar",
+         0.177,
+         "#4F81BD"
+        ],
+        [
+         "Honeywell",
+         0.157,
+         "#4F81BD"
+        ],
+        [
+         "PepsiCo",
+         0.117,
+         "#4F81BD"
+        ],
+        [
+         "eBay",
+         0.075,
+         "#4F81BD"
+        ],
+        [
+         "Colgate-Palmolive",
+         0.035,
+         "#4F81BD"
+        ],
+        [
+         "Ralph Lauren",
+         0.025,
+         "#4F81BD"
+        ],
+        [
+         "Electronic Arts",
+         0.019,
+         "#4F81BD"
+        ],
+        [
+         "LabCorp",
+         0.014,
+         "#4F81BD"
+        ],
+        [
+         "Archer Daniels Midland",
+         0.013,
+         "#4F81BD"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fact-reducao-tabela",
+     "tipo": "tabela",
+     "titulo": "Redução de imposto em paraísos fiscais por empresa e lugar, 2025",
+     "subtitulo": "US$ milhões; negativo: aumento de imposto",
+     "fonte": "FACT Coalition (balanços das empresas) e FtM",
+     "nota": "Outros: Bermudas, Países Baixos, Malta, Emirados Árabes, Jersey, Luxemburgo, Hong Kong, Ilhas Cayman e Chipre. Dados de 17/12/2026.",
+     "variantes": [
+      {
+       "rot": "20 maiores",
+       "colunas": [
+        {
+         "rot": "Empresa"
+        },
+        {
+         "rot": "Total",
+         "num": true
+        },
+        {
+         "rot": "Cingapura",
+         "num": true
+        },
+        {
+         "rot": "Irlanda",
+         "num": true
+        },
+        {
+         "rot": "Suíça",
+         "num": true
+        },
+        {
+         "rot": "Porto Rico",
+         "num": true
+        },
+        {
+         "rot": "Outros",
+         "num": true
+        }
+       ],
+       "linhas": [
+        [
+         {
+          "t": "Micron",
+          "forte": true
+         },
+         {
+          "t": "5.951",
+          "forte": true
+         },
+         "5.951",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Apple",
+          "forte": true
+         },
+         {
+          "t": "5.238",
+          "forte": true
+         },
+         "2.671",
+         "2.567",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Microsoft",
+          "forte": true
+         },
+         {
+          "t": "3.492",
+          "forte": true
+         },
+         "–",
+         "3.492",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Broadcom",
+          "forte": true
+         },
+         {
+          "t": "2.837",
+          "forte": true
+         },
+         "2.837",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Merck",
+          "forte": true
+         },
+         {
+          "t": "1.784",
+          "forte": true
+         },
+         "–",
+         "–",
+         "1.085",
+         "–",
+         "699"
+        ],
+        [
+         {
+          "t": "Apollo",
+          "forte": true
+         },
+         {
+          "t": "1.309",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "1.309"
+        ],
+        [
+         {
+          "t": "AbbVie",
+          "forte": true
+         },
+         {
+          "t": "1.201",
+          "forte": true
+         },
+         "–",
+         "21",
+         "–",
+         "1.586",
+         "−406"
+        ],
+        [
+         {
+          "t": "Oracle",
+          "forte": true
+         },
+         {
+          "t": "1.093",
+          "forte": true
+         },
+         "–",
+         "–",
+         "356",
+         "–",
+         "737"
+        ],
+        [
+         {
+          "t": "Johnson & Johnson",
+          "forte": true
+         },
+         {
+          "t": "808",
+          "forte": true
+         },
+         "–",
+         "484",
+         "324",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Applied Materials",
+          "forte": true
+         },
+         {
+          "t": "740",
+          "forte": true
+         },
+         "740",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Hewlett Packard Enterprise",
+          "forte": true
+         },
+         {
+          "t": "740",
+          "forte": true
+         },
+         "76",
+         "–",
+         "–",
+         "597",
+         "67"
+        ],
+        [
+         {
+          "t": "Thermo Fisher Scientific",
+          "forte": true
+         },
+         {
+          "t": "674",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "674"
+        ],
+        [
+         {
+          "t": "PepsiCo",
+          "forte": true
+         },
+         {
+          "t": "661",
+          "forte": true
+         },
+         "139",
+         "95",
+         "117",
+         "–",
+         "310"
+        ],
+        [
+         {
+          "t": "Dell",
+          "forte": true
+         },
+         {
+          "t": "626",
+          "forte": true
+         },
+         "626",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Bristol Myers Squibb",
+          "forte": true
+         },
+         {
+          "t": "532",
+          "forte": true
+         },
+         "–",
+         "351",
+         "181",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Philip Morris",
+          "forte": true
+         },
+         {
+          "t": "427",
+          "forte": true
+         },
+         "–",
+         "–",
+         "427",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Visa",
+          "forte": true
+         },
+         {
+          "t": "397",
+          "forte": true
+         },
+         "397",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Marvell Technology",
+          "forte": true
+         },
+         {
+          "t": "396",
+          "forte": true
+         },
+         "396",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Analog Devices",
+          "forte": true
+         },
+         {
+          "t": "390",
+          "forte": true
+         },
+         "–",
+         "390",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "IBM",
+          "forte": true
+         },
+         {
+          "t": "370",
+          "forte": true
+         },
+         "130",
+         "240",
+         "–",
+         "–",
+         "–"
+        ]
+       ]
+      },
+      {
+       "rot": "Todas (69)",
+       "colunas": [
+        {
+         "rot": "Empresa"
+        },
+        {
+         "rot": "Total",
+         "num": true
+        },
+        {
+         "rot": "Cingapura",
+         "num": true
+        },
+        {
+         "rot": "Irlanda",
+         "num": true
+        },
+        {
+         "rot": "Suíça",
+         "num": true
+        },
+        {
+         "rot": "Porto Rico",
+         "num": true
+        },
+        {
+         "rot": "Outros",
+         "num": true
+        }
+       ],
+       "linhas": [
+        [
+         {
+          "t": "Micron",
+          "forte": true
+         },
+         {
+          "t": "5.951",
+          "forte": true
+         },
+         "5.951",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Apple",
+          "forte": true
+         },
+         {
+          "t": "5.238",
+          "forte": true
+         },
+         "2.671",
+         "2.567",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Microsoft",
+          "forte": true
+         },
+         {
+          "t": "3.492",
+          "forte": true
+         },
+         "–",
+         "3.492",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Broadcom",
+          "forte": true
+         },
+         {
+          "t": "2.837",
+          "forte": true
+         },
+         "2.837",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Merck",
+          "forte": true
+         },
+         {
+          "t": "1.784",
+          "forte": true
+         },
+         "–",
+         "–",
+         "1.085",
+         "–",
+         "699"
+        ],
+        [
+         {
+          "t": "Apollo",
+          "forte": true
+         },
+         {
+          "t": "1.309",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "1.309"
+        ],
+        [
+         {
+          "t": "AbbVie",
+          "forte": true
+         },
+         {
+          "t": "1.201",
+          "forte": true
+         },
+         "–",
+         "21",
+         "–",
+         "1.586",
+         "−406"
+        ],
+        [
+         {
+          "t": "Oracle",
+          "forte": true
+         },
+         {
+          "t": "1.093",
+          "forte": true
+         },
+         "–",
+         "–",
+         "356",
+         "–",
+         "737"
+        ],
+        [
+         {
+          "t": "Johnson & Johnson",
+          "forte": true
+         },
+         {
+          "t": "808",
+          "forte": true
+         },
+         "–",
+         "484",
+         "324",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Applied Materials",
+          "forte": true
+         },
+         {
+          "t": "740",
+          "forte": true
+         },
+         "740",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Hewlett Packard Enterprise",
+          "forte": true
+         },
+         {
+          "t": "740",
+          "forte": true
+         },
+         "76",
+         "–",
+         "–",
+         "597",
+         "67"
+        ],
+        [
+         {
+          "t": "Thermo Fisher Scientific",
+          "forte": true
+         },
+         {
+          "t": "674",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "674"
+        ],
+        [
+         {
+          "t": "PepsiCo",
+          "forte": true
+         },
+         {
+          "t": "661",
+          "forte": true
+         },
+         "139",
+         "95",
+         "117",
+         "–",
+         "310"
+        ],
+        [
+         {
+          "t": "Dell",
+          "forte": true
+         },
+         {
+          "t": "626",
+          "forte": true
+         },
+         "626",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Bristol Myers Squibb",
+          "forte": true
+         },
+         {
+          "t": "532",
+          "forte": true
+         },
+         "–",
+         "351",
+         "181",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Philip Morris",
+          "forte": true
+         },
+         {
+          "t": "427",
+          "forte": true
+         },
+         "–",
+         "–",
+         "427",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Visa",
+          "forte": true
+         },
+         {
+          "t": "397",
+          "forte": true
+         },
+         "397",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Marvell Technology",
+          "forte": true
+         },
+         {
+          "t": "396",
+          "forte": true
+         },
+         "396",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Analog Devices",
+          "forte": true
+         },
+         {
+          "t": "390",
+          "forte": true
+         },
+         "–",
+         "390",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "IBM",
+          "forte": true
+         },
+         {
+          "t": "370",
+          "forte": true
+         },
+         "130",
+         "240",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Regeneron",
+          "forte": true
+         },
+         {
+          "t": "366",
+          "forte": true
+         },
+         "–",
+         "366",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Alcoa",
+          "forte": true
+         },
+         {
+          "t": "315",
+          "forte": true
+         },
+         "–",
+         "–",
+         "11",
+         "–",
+         "304"
+        ],
+        [
+         {
+          "t": "GE Vernova",
+          "forte": true
+         },
+         {
+          "t": "266",
+          "forte": true
+         },
+         "31",
+         "141",
+         "−31",
+         "–",
+         "125"
+        ],
+        [
+         {
+          "t": "Mastercard",
+          "forte": true
+         },
+         {
+          "t": "258",
+          "forte": true
+         },
+         "258",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "PayPal",
+          "forte": true
+         },
+         {
+          "t": "249",
+          "forte": true
+         },
+         "249",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Accenture",
+          "forte": true
+         },
+         {
+          "t": "245",
+          "forte": true
+         },
+         "–",
+         "245",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "American Express",
+          "forte": true
+         },
+         {
+          "t": "241",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "241"
+        ],
+        [
+         {
+          "t": "Booking Holdings",
+          "forte": true
+         },
+         {
+          "t": "233",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "233"
+        ],
+        [
+         {
+          "t": "Honeywell",
+          "forte": true
+         },
+         {
+          "t": "231",
+          "forte": true
+         },
+         "–",
+         "–",
+         "157",
+         "74",
+         "–"
+        ],
+        [
+         {
+          "t": "Salesforce",
+          "forte": true
+         },
+         {
+          "t": "221",
+          "forte": true
+         },
+         "–",
+         "221",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Yum! Brands",
+          "forte": true
+         },
+         {
+          "t": "218",
+          "forte": true
+         },
+         "26",
+         "–",
+         "13",
+         "–",
+         "179"
+        ],
+        [
+         {
+          "t": "Coca-Cola",
+          "forte": true
+         },
+         {
+          "t": "203",
+          "forte": true
+         },
+         "–",
+         "−20",
+         "–",
+         "223",
+         "–"
+        ],
+        [
+         {
+          "t": "Biogen",
+          "forte": true
+         },
+         {
+          "t": "201",
+          "forte": true
+         },
+         "–",
+         "–",
+         "201",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Qualcomm",
+          "forte": true
+         },
+         {
+          "t": "195",
+          "forte": true
+         },
+         "195",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Caterpillar",
+          "forte": true
+         },
+         {
+          "t": "177",
+          "forte": true
+         },
+         "–",
+         "–",
+         "177",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "S&P Global",
+          "forte": true
+         },
+         {
+          "t": "156",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "156"
+        ],
+        [
+         {
+          "t": "Stryker",
+          "forte": true
+         },
+         {
+          "t": "153",
+          "forte": true
+         },
+         "–",
+         "160",
+         "–",
+         "−7",
+         "–"
+        ],
+        [
+         {
+          "t": "Occidental",
+          "forte": true
+         },
+         {
+          "t": "143",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "143"
+        ],
+        [
+         {
+          "t": "KLA",
+          "forte": true
+         },
+         {
+          "t": "135",
+          "forte": true
+         },
+         "135",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Gilead",
+          "forte": true
+         },
+         {
+          "t": "118",
+          "forte": true
+         },
+         "–",
+         "118",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "McKesson",
+          "forte": true
+         },
+         {
+          "t": "117",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "117"
+        ],
+        [
+         {
+          "t": "Electronic Arts",
+          "forte": true
+         },
+         {
+          "t": "113",
+          "forte": true
+         },
+         "94",
+         "–",
+         "19",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Boston Scientific",
+          "forte": true
+         },
+         {
+          "t": "109",
+          "forte": true
+         },
+         "–",
+         "109",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Archer Daniels Midland",
+          "forte": true
+         },
+         {
+          "t": "99",
+          "forte": true
+         },
+         "86",
+         "–",
+         "13",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Edwards Lifesciences",
+          "forte": true
+         },
+         {
+          "t": "92",
+          "forte": true
+         },
+         "92",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Starbucks",
+          "forte": true
+         },
+         {
+          "t": "80",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "80"
+        ],
+        [
+         {
+          "t": "Eli Lilly",
+          "forte": true
+         },
+         {
+          "t": "77",
+          "forte": true
+         },
+         "–",
+         "77",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Tapestry",
+          "forte": true
+         },
+         {
+          "t": "75",
+          "forte": true
+         },
+         "75",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "eBay",
+          "forte": true
+         },
+         {
+          "t": "75",
+          "forte": true
+         },
+         "–",
+         "–",
+         "75",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Target",
+          "forte": true
+         },
+         {
+          "t": "72",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "72"
+        ],
+        [
+         {
+          "t": "HP Inc.",
+          "forte": true
+         },
+         {
+          "t": "66",
+          "forte": true
+         },
+         "66",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Zoetis",
+          "forte": true
+         },
+         {
+          "t": "63",
+          "forte": true
+         },
+         "–",
+         "63",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "PTC",
+          "forte": true
+         },
+         {
+          "t": "57",
+          "forte": true
+         },
+         "–",
+         "26",
+         "–",
+         "–",
+         "31"
+        ],
+        [
+         {
+          "t": "Pfizer",
+          "forte": true
+         },
+         {
+          "t": "55",
+          "forte": true
+         },
+         "−119",
+         "93",
+         "–",
+         "81",
+         "–"
+        ],
+        [
+         {
+          "t": "GE Aerospace",
+          "forte": true
+         },
+         {
+          "t": "54",
+          "forte": true
+         },
+         "54",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Keurig Dr Pepper",
+          "forte": true
+         },
+         {
+          "t": "51",
+          "forte": true
+         },
+         "–",
+         "51",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "SLB",
+          "forte": true
+         },
+         {
+          "t": "51",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "51"
+        ],
+        [
+         {
+          "t": "CVS",
+          "forte": true
+         },
+         {
+          "t": "47",
+          "forte": true
+         },
+         "–",
+         "47",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Baker Hughes",
+          "forte": true
+         },
+         {
+          "t": "43",
+          "forte": true
+         },
+         "–",
+         "–",
+         "−14",
+         "–",
+         "57"
+        ],
+        [
+         {
+          "t": "Mondelēz International",
+          "forte": true
+         },
+         {
+          "t": "36",
+          "forte": true
+         },
+         "37",
+         "–",
+         "−1",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Colgate-Palmolive",
+          "forte": true
+         },
+         {
+          "t": "35",
+          "forte": true
+         },
+         "–",
+         "–",
+         "35",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "AppLovin",
+          "forte": true
+         },
+         {
+          "t": "34",
+          "forte": true
+         },
+         "34",
+         "–",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Arista Networks",
+          "forte": true
+         },
+         {
+          "t": "33",
+          "forte": true
+         },
+         "–",
+         "33",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Ralph Lauren",
+          "forte": true
+         },
+         {
+          "t": "25",
+          "forte": true
+         },
+         "–",
+         "–",
+         "25",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "AMETEK",
+          "forte": true
+         },
+         {
+          "t": "18",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "18"
+        ],
+        [
+         {
+          "t": "Ball",
+          "forte": true
+         },
+         {
+          "t": "16",
+          "forte": true
+         },
+         "–",
+         "–",
+         "–",
+         "–",
+         "16"
+        ],
+        [
+         {
+          "t": "LabCorp",
+          "forte": true
+         },
+         {
+          "t": "14",
+          "forte": true
+         },
+         "–",
+         "–",
+         "14",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Gen Digital",
+          "forte": true
+         },
+         {
+          "t": "11",
+          "forte": true
+         },
+         "–",
+         "11",
+         "–",
+         "–",
+         "–"
+        ],
+        [
+         {
+          "t": "Hershey",
+          "forte": true
+         },
+         {
+          "t": "2",
+          "forte": true
+         },
+         "–",
+         "–",
+         "2",
+         "–",
+         "–"
+        ]
        ]
       }
      ]

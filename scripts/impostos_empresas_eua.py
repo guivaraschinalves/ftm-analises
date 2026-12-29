@@ -54,6 +54,7 @@ import cingapura
 import fiscal_irlanda_cingapura
 import micron
 import nvidia_cingapura
+import fact_paraisos
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SAIDA = os.path.join(RAIZ, "dados", "impostos-empresas-eua.json")
@@ -649,7 +650,7 @@ def conferir_linhas(doc):
     for sec in doc["secoes"]:
         for g in sec["graficos"]:
             for v in g.get("variantes") or [g]:
-                if g.get("tipo") == "ranking" or g.get("painel") or v.get("categorias") or g.get("categorias"):
+                if g.get("tipo") in ("ranking", "tabela") or g.get("painel") or v.get("categorias") or g.get("categorias"):
                     continue
                 for s in v["series"]:
                     ms = [int(k[:4]) * 12 + int(k[5:7]) for k, _ in s["dados"]]
@@ -659,7 +660,7 @@ def conferir_linhas(doc):
                              % (g["id"], v.get("rot"), s["nome"], salto, limite))
 
 
-FONTE = "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA, SingStat, Eurostat, CSO, Conselho Fiscal da Irlanda e FtM"
+FONTE = "BEA, IRS, SEC, OCDE, OMB, Tesouro dos EUA, SingStat, Eurostat, CSO, Conselho Fiscal da Irlanda, FACT Coalition e FtM"
 
 
 def main():
@@ -679,6 +680,7 @@ def main():
             fiscal_irlanda_cingapura.secao(),
             micron.secao(),
             nvidia_cingapura.secao(),
+            fact_paraisos.secao(),
             dict(titulo="Alíquota nominal e imposto pago", graficos=[g_cbc[3]] + g_mag),
             dict(titulo="Arrecadação do Tesouro", graficos=g_tes)])
     conferir_linhas(doc)
