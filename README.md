@@ -19,7 +19,7 @@ análise nova **não** entra lá sozinha.
 | Grupo | Análise | Dados (`dados/`) | Script (`scripts/`) | Texto (`textos/`) | Assinantes |
 |---|---|---|---|---|---|
 | Análise de Cenário | 18/12/26: Relatório de Política Monetária e contas externas | `rpm-contas-externas-dezembro.json` | `rpm_contas_externas_dezembro.py` | `rpm-contas-externas-dezembro.md` | sim |
-| Análise de Cenário | 18/12/26: O BCE e o Banco do Japão sobem juros, o Banco da Inglaterra segura | `bce-boe-dezembro.json` | `bce_boe_dezembro.py` | `bce-boe-dezembro.md` | não |
+| Análise de Cenário | 18/12/26: O BCE e o Banco do Japão sobem juros, o Banco da Inglaterra segura | `bce-boe-dezembro.json` | `bce_boe_dezembro.py` | `bce-boe-dezembro.md` | sim |
 | Análise de Cenário | 10/12/26: O mundo sobe juros | `mundo-sobe-juros.json` | `mundo_sobe_juros.py` | `mundo-sobe-juros.md` | sim |
 | Análise de Cenário | 09/12/26: Decisão do FOMC | `cenario-2026-12-09-fomc.json` | `cenario_fomc_dezembro.py` | (sem texto) | não |
 | Análise de Cenário | Relatório Wealth/FtM de Dezembro | `relatorio-wealth-2026-12.json` | `wealth_dezembro.py` (+ `wealth_dezembro_brasil.py`) | `relatorio-wealth-2026-12.md` e `comentarios/` | sim |
@@ -29,7 +29,7 @@ análise nova **não** entra lá sozinha.
 | O Ciclo Econômico | Os quatro quadrantes de Charles Gave | `gave.json` | `gave.py` (**sozinho**, todo dia) | (sem texto) | sim |
 | Eventos | Missão Global Miami | `missao-global-miami.json` | `missao_miami.py` (+ `missao_china.py`, `missao_di.py`, `missao_fiscal.py`, `missao_desequilibrios.py`) | `missao-global-miami.md` | não |
 | Análises Variadas | Lucro no exterior e imposto das empresas dos EUA | `impostos-empresas-eua.json` | `impostos_empresas_eua.py`, `cingapura.py`, `fiscal_irlanda_cingapura.py`, `micron.py`, `nvidia_cingapura.py`, `fact_paraisos.py` | (sem texto) | não |
-| Análises Variadas | 12 anos de Lula | `lula-12-anos.json` | `lula_12_anos.py` | (sem texto) | não |
+| Análises Variadas | 12 anos de Lula | `lula-12-anos.json` | `lula_12_anos.py` | (sem texto) | sim |
 | Análises Variadas | China Shock 2.0 | `china-shock-uk.json` | `china_shock_uk.py` | (sem texto) | sim |
 | Análises Variadas | Gasto público | `gasto-publico.json` | `gasto_publico.py` | (sem texto) | não |
 | Análises Variadas | Migração na Europa | `migracao-europa.json` | `migracao_europa.py` | `migracao-europa.md` | não |
